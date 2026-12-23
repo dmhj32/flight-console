@@ -1,1 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Road &amp; Ops Console — Western Colorado</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-shell: #0b1118;
+      --glass-bg: rgba(15, 25, 38, 0.78);
+      --glass-border: rgba(56, 189, 248, 0.16);
+    }
+    html, body {
+      background-color: var(--bg-shell);
+      color: #e6edf3;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(16, 28, 43, 0.86) 0%, rgba(10, 18, 29, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .glass-card-active {
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25), 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
+    .meter-track { background: rgba(30, 41, 59, 0.85); border-radius: 999px; overflow: hidden; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot { animation: pulseDot 1.8s infinite ease-in-out; }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-[#0b1118] text-slate-100">
 
+  <!-- TOP HEADER BAR -->
+  <header class="h-16 px-4 border-b border-slate-800/90 bg-[#0d1520]/95 flex items-center justify-between gap-3 shrink-0">
+    <!-- Brand + Status -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex flex-col leading-tight">
+        <div class="flex items-center gap-2">
+          <span class="font-mono font-extrabold text-lg tracking-wider text-white">ROAD &amp; OPS CONSOLE</span>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>LIVE
+          </span>
+        </div>
+        <span class="text-[11px] font-mono tracking-widest text-slate-400 uppercase">// WESTERN CO · FRUITA · GJ · MONTROSE</span>
+      </div>
+    </div>
+
+    <!-- Modular View Tabs -->
+    <nav id="subtab-bar" class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700/70">
+      <button type="button" data-subtab="hub" class="subtab-btn px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider uppercase cursor-pointer transition">[ OPS HUB ]</button>
+      <button type="button" data-subtab="cameras" class="subtab-btn px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider uppercase cursor-pointer transition">[ CAMERAS ]</button>
+      <button type="button" data-subtab="scanners" class="subtab-btn px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider uppercase cursor-pointer transition">[ SCANNERS ]</button>
+      <button type="button" data-subtab="wx" class="subtab-btn px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider uppercase cursor-pointer transition">[ ROAD WX ]</button>
+      <button type="button" data-subtab="incidents" class="subtab-btn px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider uppercase cursor-pointer transition">[ INCIDENTS ]</button>
+    </nav>
+
+    <!-- Clocks + 3-Way App Switcher -->
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="hidden xl:flex flex-col items-end leading-tight mr-1">
+        <div id="clock-display" class="font-mono text-sm font-extrabold text-cyan-300 tabular-nums">--:--:-- MST | --:--:-- UTC</div>
+        <div class="font-mono text-[11px] text-slate-400">FRUITA, CO · <span id="hdr-temp" class="text-slate-200 font-semibold">29°F</span></div>
+      </div>
+
+      <button
+        type="button"
+        onclick="openSettingsModal()"
+        title="Configure Feed & Stream URLs"
+        class="px-2.5 py-2 rounded-lg font-mono text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-cyan-400/60 hover:text-cyan-200 cursor-pointer transition"
+      >FEEDS</button>
+
+      <nav aria-label="Console Switcher" class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700/70">
+        <a href="index.html#hub" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap">MAIN HUB</a>
+        <a href="index.html#aviation" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap">AVIATION</a>
+        <a href="road-ops.html" aria-current="page" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 whitespace-nowrap">ROAD &amp; OPS</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 min-h-0 p-3 overflow-hidden">
+
+    <!-- TAB 1: OPS HUB (Default Bento Layout) -->
+    <section id="view-hub" class="tab-view h-full grid grid-cols-12 gap-3">
+      <!-- Left: Dispatch Scanners (3 cols) -->
+      <div class="col-span-3 glass-card rounded-2xl p-3 flex flex-col min-h-0">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-cyan-300">Live Dispatch Scanners</h2>
+          <span id="scanner-badge" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">STANDBY</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-2.5 bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
+          <div>
+            <div class="text-[10px] font-mono text-slate-400 uppercase">Active Freq</div>
+            <div id="active-freq" class="font-mono text-base font-extrabold text-white tabular-nums">154.905 MHz</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono text-slate-400 uppercase">Volume</div>
+            <input id="vol-slider" type="range" min="0" max="100" value="70" class="w-full accent-cyan-400 cursor-pointer mt-1.5" />
+          </div>
+        </div>
+
+        <div id="scanner-list-hub" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-0.5"></div>
+
+        <div class="mt-2.5 pt-2 border-t border-slate-800/90 flex items-center justify-between gap-2">
+          <button id="btn-audio-toggle" type="button" onclick="toggleAudioPlayback()" class="flex-1 py-2 rounded-lg font-mono text-xs font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/30 cursor-pointer transition">
+            ▶ Engage Stream
+          </button>
+          <button type="button" onclick="switchSubtab('scanners')" class="px-3 py-2 rounded-lg font-mono text-xs font-bold uppercase bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-400/50 cursor-pointer transition">
+            All
+          </button>
+        </div>
+      </div>
+
+      <!-- Center: COtrip Cameras (6 cols) -->
+      <div class="col-span-6 glass-card rounded-2xl p-3 flex flex-col min-h-0">
+        <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-cyan-300">COtrip Live Road Cameras</h2>
+            <span class="text-[11px] font-mono text-slate-400">TAP TO EXPAND</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button data-route="ALL" class="route-filter px-2.5 py-1 rounded-md font-mono text-[11px] font-bold border cursor-pointer transition">ALL</button>
+            <button data-route="I-70" class="route-filter px-2.5 py-1 rounded-md font-mono text-[11px] font-bold border cursor-pointer transition">I-70</button>
+            <button data-route="US-50" class="route-filter px-2.5 py-1 rounded-md font-mono text-[11px] font-bold border cursor-pointer transition">US-50</button>
+            <button data-route="US-550" class="route-filter px-2.5 py-1 rounded-md font-mono text-[11px] font-bold border cursor-pointer transition">US-550</button>
+            <button type="button" onclick="refreshAllCameras()" class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/25 cursor-pointer">↻ 15s</button>
+          </div>
+        </div>
+
+        <div id="camera-grid-hub" class="flex-1 grid grid-cols-2 grid-rows-2 gap-2.5 min-h-0"></div>
+      </div>
+
+      <!-- Right: Corridors + Road Wx + Alerts (3 cols) -->
+      <div class="col-span-3 flex flex-col gap-3 min-h-0">
+        <!-- Corridors -->
+        <div class="glass-card rounded-2xl p-3 flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-cyan-300">Corridor Speeds</h2>
+            <span class="font-mono text-[11px] text-slate-400">CDOT</span>
+          </div>
+          <div id="corridor-list" class="space-y-2 overflow-y-auto custom-scroll pr-0.5"></div>
+        </div>
+
+        <!-- Road Wx Strip -->
+        <div class="glass-card rounded-2xl p-3 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-amber-300">Road Weather</h2>
+            <button type="button" onclick="switchSubtab('wx')" class="font-mono text-[11px] text-cyan-300 hover:underline cursor-pointer">EXPAND</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950/60 rounded-lg p-2 border border-slate-800/80">
+              <div class="text-[10px] font-mono text-slate-400">PAVEMENT</div>
+              <div class="font-mono text-base font-extrabold text-amber-300 tabular-nums">23°F</div>
+            </div>
+            <div class="bg-slate-950/60 rounded-lg p-2 border border-slate-800/80">
+              <div class="text-[10px] font-mono text-slate-400">WIND</div>
+              <div class="font-mono text-base font-extrabold text-cyan-300 tabular-nums">G22</div>
+            </div>
+            <div class="bg-slate-950/60 rounded-lg p-2 border border-slate-800/80">
+              <div class="text-[10px] font-mono text-slate-400">VIS</div>
+              <div class="font-mono text-base font-extrabold text-emerald-300 tabular-nums">4.5MI</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Alerts -->
+        <div class="glass-card rounded-2xl p-3 shrink-0">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-rose-400">Active Alerts</h2>
+            <button type="button" onclick="switchSubtab('incidents')" class="font-mono text-[11px] text-rose-300 hover:underline cursor-pointer">ALL (3)</button>
+          </div>
+          <div id="alerts-mini" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CAMERAS -->
+    <section id="view-cameras" class="tab-view hidden h-full glass-card rounded-2xl p-4 flex flex-col min-h-0">
+      <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-cyan-300">COtrip Camera Matrix — Western Colorado</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="refreshAllCameras()" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 cursor-pointer">↻ Refresh Frames</button>
+          <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer">Proxy / JSON Config</button>
+        </div>
+      </div>
+      <div id="camera-grid-full" class="flex-1 grid grid-cols-3 gap-3 overflow-y-auto custom-scroll pr-1"></div>
+    </section>
+
+    <!-- TAB 3: SCANNERS -->
+    <section id="view-scanners" class="tab-view hidden h-full grid grid-cols-12 gap-3 min-h-0">
+      <div class="col-span-8 glass-card rounded-2xl p-4 flex flex-col min-h-0">
+        <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-cyan-300 mb-3">Police, Fire &amp; CSP Dispatch Channels</h2>
+        <div id="scanner-grid-full" class="grid grid-cols-2 gap-3 overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+      <div class="col-span-4 glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div>
+          <h3 class="font-mono text-xs font-extrabold tracking-widest uppercase text-amber-300 mb-2">Audio Engine &amp; Fallback</h3>
+          <p class="text-sm text-slate-300 leading-relaxed mb-3">
+            Browser-hosted scanner relays require a user tap to unlock audio. Channels marked <span class="font-mono text-amber-300">ENCRYPTED / RELAY</span> show clean status instead of hanging.
+          </p>
+          <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 font-mono text-xs space-y-1.5">
+            <div>CHANNEL: <span id="dbg-channel" class="text-cyan-300">CSP 4C GRAND JUNCTION</span></div>
+            <div>STATE: <span id="dbg-state" class="text-emerald-300">READY</span></div>
+            <div>STREAM URL: <span id="dbg-url" class="text-slate-400 break-all">Not configured</span></div>
+          </div>
+        </div>
+        <audio id="scanner-audio" preload="none"></audio>
+        <button type="button" onclick="openSettingsModal()" class="w-full py-2.5 rounded-xl font-mono text-xs font-extrabold uppercase bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 hover:bg-cyan-500/30 cursor-pointer">
+          Edit Stream URLs
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 4: ROAD WX -->
+    <section id="view-wx" class="tab-view hidden h-full grid grid-cols-12 gap-3 min-h-0">
+      <div class="col-span-7 glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-cyan-300">Pavement &amp; Traction Telemetry</h2>
+          <span class="font-mono text-xs text-amber-300 font-bold">FROST / CHAIN WATCH</span>
+        </div>
+        <div id="wx-meters" class="space-y-4 my-auto"></div>
+      </div>
+      <div class="col-span-5 glass-card rounded-2xl p-4 flex flex-col">
+        <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-amber-300 mb-3">NWS Western CO Advisories</h2>
+        <div class="space-y-2.5 text-sm">
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/40">
+            <div class="font-mono text-xs font-extrabold text-amber-300">WINTER WEATHER ADVISORY</div>
+            <div class="text-slate-200 mt-1">Grand Mesa, Vail Pass &amp; Red Mountain Pass — blowing snow, 3–7" accumulation.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/35">
+            <div class="font-mono text-xs font-extrabold text-cyan-300">CANYON CROSSWINDS</div>
+            <div class="text-slate-200 mt-1">De Beque &amp; Book Cliffs — gusts to 38 mph on high-profile vehicles.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: INCIDENTS -->
+    <section id="view-incidents" class="tab-view hidden h-full glass-card rounded-2xl p-4 overflow-y-auto custom-scroll">
+      <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-rose-400 mb-3">Active CDOT Closures, Chain Laws &amp; Incidents</h2>
+      <div id="incidents-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+    </section>
+  </main>
+
+  <!-- COMPACT BOTTOM STATUS BAR (~40px) -->
+  <footer class="h-10 px-4 border-t border-slate-800/90 bg-[#090f17] flex items-center justify-between font-mono text-xs font-bold tracking-wide shrink-0">
+    <div class="flex items-center gap-4">
+      <span class="text-slate-300">GITHUB PAGES // ROAD CONSOLE</span>
+      <span class="text-emerald-400">COTRIP [OK]</span>
+      <span id="status-dispatch" class="text-cyan-300">DISPATCH [STANDBY]</span>
+      <span class="text-emerald-400">NWS [OK]</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span id="last-poll" class="text-slate-400 tabular-nums">POLL: --:--:--</span>
+      <span class="text-slate-300">CHROMEOS FLEX 1920x1080</span>
+      <button type="button" onclick="toggleFullscreen()" class="text-cyan-300 hover:text-white cursor-pointer">[FULLSCREEN]</button>
+    </div>
+  </footer>
+
+  <!-- TAP-TO-EXPAND OVERLAY MODAL -->
+  <div id="expand-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-6" onclick="closeModalOnBackdrop(event, 'expand-modal')">
+    <div class="glass-card rounded-2xl max-w-4xl w-full p-5 border border-cyan-400/40">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <div id="modal-title" class="font-mono text-lg font-extrabold text-white"></div>
+          <div id="modal-meta" class="font-mono text-xs text-cyan-300"></div>
+        </div>
+        <button type="button" onclick="closeModal('expand-modal')" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600 cursor-pointer">✕ CLOSE</button>
+      </div>
+      <div id="modal-body" class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- FEED SETTINGS MODAL -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-6" onclick="closeModalOnBackdrop(event, 'settings-modal')">
+    <div class="glass-card rounded-2xl max-w-xl w-full p-5 border border-cyan-400/40">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-mono text-base font-extrabold text-cyan-300 uppercase">Feed &amp; Stream Configuration</h3>
+        <button type="button" onclick="closeModal('settings-modal')" class="px-2.5 py-1 rounded-lg font-mono text-xs bg-slate-800 text-slate-200 cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-mono text-xs text-slate-400 mb-1">Optional Cloudflare Worker / COtrip Proxy Base URL</label>
+          <input id="cfg-proxy" type="url" placeholder="https://faa-proxy.your-worker.workers.dev" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
+        </div>
+        <div>
+          <label class="block font-mono text-xs text-slate-400 mb-1">CSP 4C Grand Junction Audio Stream URL (MP3/AAC)</label>
+          <input id="cfg-stream-csp" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
+        </div>
+        <div>
+          <label class="block font-mono text-xs text-slate-400 mb-1">Mesa Co / Fruita Fire Stream URL</label>
+          <input id="cfg-stream-fire" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('settings-modal')" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Cancel</button>
+        <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 cursor-pointer">Save Local</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CAMERAS = [
+      { id: 'i70-19', route: 'I-70', label: 'I-70 MP 19.5 · FRUITA', age: '2m ago', status: 'OK' },
+      { id: 'i70-31', route: 'I-70', label: 'I-70 MP 31.2 · GRAND JUNCTION', age: '3m ago', status: 'OK' },
+      { id: 'i70-62', route: 'I-70', label: 'I-70 MP 62.1 · DE BEQUE CANYON', age: '6m ago', status: 'WARN' },
+      { id: 'us50-38', route: 'US-50', label: 'US-50 MP 38.0 · WHITEWATER', age: '4m ago', status: 'OK' },
+      { id: 'us550-82', route: 'US-550', label: 'US-550 · RED MOUNTAIN PASS', age: '11m ago', status: 'ALERT' },
+      { id: 'i70-118', route: 'I-70', label: 'I-70 MP 118 · GLENWOOD CANYON', age: '5m ago', status: 'WARN' },
+    ];
+
+    const SCANNERS = [
+      { id: 'csp', name: 'CSP 4C GRAND JUNCTION', freq: '154.905 MHz', band: 'State Patrol', state: 'ACTIVE', cfgKey: 'streamCsp' },
+      { id: 'fire', name: 'MESA CO / FRUITA FIRE & EMS', freq: '800MHz TG 1204', band: 'Fire / EMS', state: 'STANDBY', cfgKey: 'streamFire' },
+      { id: 'gjpd', name: 'GJPD DISPATCH (CH 1)', freq: '800MHz TG 1102', band: 'Police', state: 'STANDBY', cfgKey: '' },
+      { id: 'csp4d', name: 'CSP TROOP 4D / MONTROSE', freq: '154.920 MHz', band: 'State Patrol', state: 'RELAY / CHECK', cfgKey: '' },
+    ];
+
+    const CORRIDORS = [
+      { name: 'I-70 W · FRUITA ↔ UT LINE', speed: '75 MPH', pct: 95, color: 'bg-emerald-400' },
+      { name: 'I-70 E · GJ ↔ DE BEQUE', speed: '68 MPH', pct: 84, color: 'bg-emerald-400' },
+      { name: 'I-70 E · GLENWOOD CANYON', speed: '41 MPH', pct: 55, color: 'bg-amber-400' },
+      { name: 'US-50 · GJ ↔ MONTROSE', speed: '54 MPH', pct: 72, color: 'bg-cyan-400' },
+      { name: 'US-550 · RED MTN PASS', speed: '18 MPH', pct: 28, color: 'bg-rose-400' },
+    ];
+
+    const INCIDENTS = [
+      { tag: 'CHAIN LAW', route: 'US-550 RED MTN PASS', color: 'rose', desc: 'Commercial traction/chain law active. Expect delays and icy grades.' },
+      { tag: 'LANE BLOCKED', route: 'I-70 MP 118 GLENWOOD', color: 'amber', desc: 'Spin-out reported in right lane; CSP on scene.' },
+      { tag: 'MAINTENANCE', route: 'I-70 MP 19 FRUITA', color: 'cyan', desc: 'De-icing & shoulder sweeping operations in progress.' },
+    ];
+
+    const WX_METERS = [
+      { label: 'PAVEMENT TEMP VS FREEZE', value: '23°F (-9°F SPREAD)', pct: 78, color: 'bg-amber-400' },
+      { label: 'CROSSWIND GUST INDEX', value: '22 MPH GUSTS', pct: 52, color: 'bg-cyan-400' },
+      { label: 'VISIBILITY / BLOWING SNOW', value: '4.5 MI', pct: 64, color: 'bg-emerald-400' },
+      { label: 'TRACTION / CHAIN RISK', value: 'ELEVATED', pct: 74, color: 'bg-rose-400' },
+    ];
+
+    let activeRoute = 'ALL';
+    let activeScannerId = 'csp';
+    let isPlaying = false;
+    let cacheBust = Date.now();
+
+    function loadConfig() {
+      try { return JSON.parse(localStorage.getItem('roadOpsConfig') || '{}'); }
+      catch { return {}; }
+    }
+
+    function makePlaceholderCamSvg(title, route) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1c2e"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+        <rect width="800" height="450" fill="url(#g)"/>
+        <polygon points="340,450 460,450 412,230 388,230" fill="#334155"/>
+        <line x1="400" y1="230" x2="400" y2="450" stroke="#e2e8f0" stroke-dasharray="14 12" stroke-width="4"/>
+        <text x="24" y="42" fill="#38bdf8" font-family="monospace" font-size="20" font-weight="bold">${route} · COTRIP SNAPSHOT</text>
+        <text x="24" y="422" fill="#cbd5e1" font-family="monospace" font-size="18">${title}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function renderCameras() {
+      const filtered = activeRoute === 'ALL' ? CAMERAS : CAMERAS.filter(c => c.route === activeRoute);
+      const hubCams = filtered.slice(0, 4);
+      const badgeCls = s => s === 'OK' ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/40'
+        : s === 'WARN' ? 'text-amber-300 bg-amber-500/15 border-amber-400/40'
+        : 'text-rose-300 bg-rose-500/15 border-rose-400/40';
+
+      const cardHtml = cam => `
+        <button type="button" onclick="openCameraModal('${cam.id}')" class="group relative rounded-xl overflow-hidden border border-slate-700/80 hover:border-cyan-400/70 bg-slate-950 text-left cursor-pointer transition min-h-[140px]">
+          <img src="${makePlaceholderCamSvg(cam.label, cam.route)}&t=${cacheBust}" alt="${cam.label}" class="w-full h-full object-cover opacity-90 group-hover:scale-[1.02] transition" />
+          <div class="absolute inset-x-0 top-0 p-2 flex items-center justify-between bg-gradient-to-b from-black/75 to-transparent">
+            <span class="font-mono text-[11px] font-bold text-white">${cam.label}</span>
+            <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border ${badgeCls(cam.status)}">${cam.age}</span>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 px-2 py-1 bg-gradient-to-t from-black/80 to-transparent font-mono text-[10px] text-cyan-200">
+            TAP TO EXPAND
+          </div>
+        </button>`;
+
+      document.getElementById('camera-grid-hub').innerHTML = hubCams.map(cardHtml).join('');
+      document.getElementById('camera-grid-full').innerHTML = CAMERAS.map(cardHtml).join('');
+
+      document.querySelectorAll('.route-filter').forEach(btn => {
+        const on = btn.dataset.route === activeRoute;
+        btn.className = `route-filter px-2.5 py-1 rounded-md font-mono text-[11px] font-bold border cursor-pointer transition ${
+          on ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/60' : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white'
+        }`;
+      });
+    }
+
+    function renderScanners() {
+      const html = SCANNERS.map(sc => {
+        const selected = sc.id === activeScannerId;
+        return `
+          <button type="button" onclick="selectScanner('${sc.id}')" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${
+            selected ? 'glass-card-active bg-cyan-950/35' : 'bg-slate-950/55 border-slate-800 hover:border-slate-600'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-extrabold text-white">${sc.name}</span>
+              <span class="w-2.5 h-2.5 rounded-full ${selected && isPlaying ? 'bg-emerald-400 live-dot' : 'bg-slate-600'}"></span>
+            </div>
+            <div class="flex items-center justify-between mt-1 font-mono text-[11px] text-slate-400">
+              <span>${sc.freq}</span>
+              <span class="${sc.state === 'ACTIVE' ? 'text-emerald-300' : 'text-amber-300'}">${sc.state}</span>
+            </div>
+          </button>`;
+      }).join('');
+      document.getElementById('scanner-list-hub').innerHTML = html;
+      document.getElementById('scanner-grid-full').innerHTML = html;
+
+      const current = SCANNERS.find(s => s.id === activeScannerId) || SCANNERS[0];
+      const cfg = loadConfig();
+      const url = scUrl(current, cfg);
+      document.getElementById('active-freq').textContent = current.freq;
+      document.getElementById('dbg-channel').textContent = current.name;
+      document.getElementById('dbg-url').textContent = url || 'Not configured (click Edit Stream URLs)';
+      document.getElementById('scanner-badge').textContent = isPlaying ? 'LIVE' : 'STANDBY';
+      document.getElementById('status-dispatch').textContent = `DISPATCH [${isPlaying ? current.name : 'STANDBY'}]`;
+    }
+
+    function scUrl(sc, cfg) {
+      if (sc.cfgKey === 'streamCsp') return cfg.streamCsp || '';
+      if (sc.cfgKey === 'streamFire') return cfg.streamFire || '';
+      return '';
+    }
+
+    function selectScanner(id) {
+      activeScannerId = id;
+      renderScanners();
+      if (isPlaying) startAudioForCurrent();
+    }
+
+    function toggleAudioPlayback() {
+      if (isPlaying) {
+        isPlaying = false;
+        const audio = document.getElementById('scanner-audio');
+        audio.pause();
+        document.getElementById('btn-audio-toggle').textContent = '▶ Engage Stream';
+        document.getElementById('dbg-state').textContent = 'STOPPED';
+        renderScanners();
+      } else {
+        startAudioForCurrent();
+      }
+    }
+
+    function startAudioForCurrent() {
+      const current = SCANNERS.find(s => s.id === activeScannerId) || SCANNERS[0];
+      const cfg = loadConfig();
+      const url = scUrl(current, cfg);
+      const audio = document.getElementById('scanner-audio');
+      audio.volume = Number(document.getElementById('vol-slider').value) / 100;
+      isPlaying = true;
+      document.getElementById('btn-audio-toggle').textContent = '■ Stop Stream';
+
+      if (!url) {
+        document.getElementById('dbg-state').textContent = 'NO URL (UI MONITOR MODE)';
+        renderScanners();
+        return;
+      }
+      audio.src = url;
+      audio.play().then(() => {
+        document.getElementById('dbg-state').textContent = 'PLAYING';
+      }).catch(() => {
+        document.getElementById('dbg-state').textContent = 'BLOCKED / OFFLINE';
+      });
+      renderScanners();
+    }
+
+    function renderCorridorsAlertsAndWx() {
+      document.getElementById('corridor-list').innerHTML = CORRIDORS.map(c => `
+        <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800/80">
+          <div class="flex items-center justify-between font-mono text-[11px] font-bold mb-1">
+            <span class="text-slate-200 truncate">${c.name}</span>
+            <span class="text-white tabular-nums ml-2">${c.speed}</span>
+          </div>
+          <div class="meter-track h-2">
+            <div class="${c.color} h-full" style="width:${c.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('alerts-mini').innerHTML = INCIDENTS.map(i => `
+        <button type="button" onclick="switchSubtab('incidents')" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-rose-400/50 font-mono text-[11px] text-slate-200 truncate cursor-pointer">
+          <span class="text-rose-400 font-bold">${i.tag}:</span> ${i.route}
+        </button>
+      `).join('');
+
+      document.getElementById('incidents-list').innerHTML = INCIDENTS.map(i => `
+        <div class="glass-card rounded-xl p-4 border border-slate-700/80">
+          <div class="font-mono text-xs font-extrabold text-rose-300 uppercase">${i.tag} · ${i.route}</div>
+          <p class="text-sm text-slate-200 mt-2">${i.desc}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('wx-meters').innerHTML = WX_METERS.map(m => `
+        <div>
+          <div class="flex justify-between font-mono text-xs font-bold mb-1.5">
+            <span class="text-slate-300">${m.label}</span>
+            <span class="text-white">${m.value}</span>
+          </div>
+          <div class="meter-track h-3.5">
+            <div class="${m.color} h-full" style="width:${m.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function switchSubtab(name) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${name}`)?.classList.remove('hidden');
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        const active = btn.dataset.subtab === name;
+        btn.className = `subtab-btn px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold tracking-wider uppercase cursor-pointer transition ${
+          active ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50' : 'text-slate-400 hover:text-white border border-transparent'
+        }`;
+      });
+    }
+
+    function refreshAllCameras() {
+      cacheBust = Date.now();
+      renderCameras();
+      updatePollStamp();
+    }
+
+    function openCameraModal(id) {
+      const cam = CAMERAS.find(c => c.id === id);
+      if (!cam) return;
+      document.getElementById('modal-title').textContent = cam.label;
+      document.getElementById('modal-meta').textContent = `${cam.route} · UPDATED ${cam.age.toUpperCase()}`;
+      document.getElementById('modal-body').innerHTML = `<img src="${makePlaceholderCamSvg(cam.label, cam.route)}" alt="${cam.label}" class="w-full max-h-[70vh] object-contain" />`;
+      document.getElementById('expand-modal').classList.remove('hidden');
+      document.getElementById('expand-modal').classList.add('flex');
+    }
+
+    function openSettingsModal() {
+      const cfg = loadConfig();
+      document.getElementById('cfg-proxy').value = cfg.proxy || '';
+      document.getElementById('cfg-stream-csp').value = cfg.streamCsp || '';
+      document.getElementById('cfg-stream-fire').value = cfg.streamFire || '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('settings-modal').classList.add('flex');
+    }
+
+    function saveSettings() {
+      const cfg = {
+        proxy: document.getElementById('cfg-proxy').value.trim(),
+        streamCsp: document.getElementById('cfg-stream-csp').value.trim(),
+        streamFire: document.getElementById('cfg-stream-fire').value.trim(),
+      };
+      localStorage.setItem('roadOpsConfig', JSON.stringify(cfg));
+      closeModal('settings-modal');
+      renderScanners();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const mst = now.toLocaleTimeString('en-US', { timeZone: 'America/Denver', hour12: false });
+      const utc = now.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false });
+      document.getElementById('clock-display').textContent = `${mst} MST | ${utc} UTC`;
+    }
+
+    function updatePollStamp() {
+      const mst = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Denver', hour12: false });
+      document.getElementById('last-poll').textContent = `POLL: ${mst}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchSubtab(btn.dataset.subtab));
+      });
+      document.querySelectorAll('.route-filter').forEach(btn => {
+        btn.addEventListener('click', () => { activeRoute = btn.dataset.route; renderCameras(); });
+      });
+      document.getElementById('vol-slider').addEventListener('input', e => {
+        document.getElementById('scanner-audio').volume = Number(e.target.value) / 100;
+      });
+      switchSubtab('hub');
+      renderCameras();
+      renderScanners();
+      renderCorridorsAlertsAndWx();
+      updateClocks();
+      updatePollStamp();
+      setInterval(updateClocks, 1000);
+      setInterval(refreshAllCameras, 15000);
+    });
+  </script>
+</body>
+</html>
