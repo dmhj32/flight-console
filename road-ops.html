@@ -200,7 +200,7 @@
         <div class="glass-card rounded-2xl p-3 shrink-0">
           <div class="flex items-center justify-between mb-1.5">
             <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-rose-400">Active Alerts</h2>
-            <button type="button" onclick="switchSubtab('incidents')" class="font-mono text-[11px] text-rose-300 hover:underline cursor-pointer">ALL (3)</button>
+            <button type="button" onclick="switchSubtab('incidents')" id="alerts-count-btn" class="font-mono text-[11px] text-rose-300 hover:underline cursor-pointer">ALL (3)</button>
           </div>
           <div id="alerts-mini" class="space-y-1.5"></div>
         </div>
@@ -279,7 +279,7 @@
   <footer class="h-10 px-4 border-t border-slate-800/90 bg-[#090f17] flex items-center justify-between font-mono text-xs font-bold tracking-wide shrink-0">
     <div class="flex items-center gap-4">
       <span class="text-slate-300">GITHUB PAGES // ROAD CONSOLE</span>
-      <span class="text-emerald-400">COTRIP [OK]</span>
+      <span id="status-cotrip" class="text-emerald-400">COTRIP [SYNCING]</span>
       <span id="status-dispatch" class="text-cyan-300">DISPATCH [STANDBY]</span>
       <span class="text-emerald-400">NWS [OK]</span>
     </div>
@@ -313,8 +313,8 @@
       </div>
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block font-mono text-xs text-slate-400 mb-1">Optional Cloudflare Worker / COtrip Proxy Base URL</label>
-          <input id="cfg-proxy" type="url" placeholder="https://faa-proxy.your-worker.workers.dev" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
+          <label class="block font-mono text-xs text-slate-400 mb-1">Cloudflare Worker Base URL</label>
+          <input id="cfg-proxy" type="url" placeholder="https://faa-proxy.dmhj32.workers.dev" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
         </div>
         <div>
           <label class="block font-mono text-xs text-slate-400 mb-1">CSP 4C Grand Junction Audio Stream URL (MP3/AAC)</label>
@@ -378,6 +378,10 @@
     function loadConfig() {
       try { return JSON.parse(localStorage.getItem('roadOpsConfig') || '{}'); }
       catch { return {}; }
+    }
+
+    function getProxyBase() {
+      return (loadConfig().proxy || 'https://faa-proxy.dmhj32.workers.dev').replace(/\/+$/, '');
     }
 
     function makePlaceholderCamSvg(title, route) {
@@ -500,6 +504,46 @@
       renderScanners();
     }
 
+    function mapGeoJsonIncidents(data) {
+      const feats = Array.isArray(data?.features) ? data.features : [];
+      return feats.slice(0, 12).map(f => {
+        const p = f.properties || {};
+        const route = p.routeName || 'CDOT';
+        const start = p.startMarker != null ? ` MP ${p.startMarker}` : '';
+        const type = (p.type || p.category || 'ALERT').toUpperCase();
+        const sev = (p.severity || '').toLowerCase();
+        const color = sev === 'major' || type.includes('CHAIN') || type.includes('CLOSURE') ? 'rose'
+          : sev === 'moderate' ? 'amber' : 'cyan';
+        return {
+          tag: type,
+          route: `${route}${start}`,
+          color,
+          desc: p.travelerInformationMessage || p.additionalImpacts?.[0] || 'Active CDOT road advisory.'
+        };
+      });
+    }
+
+    async function fetchLiveCotrip() {
+      const statusEl = document.getElementById('status-cotrip');
+      try {
+        const res = await fetch(`${getProxyBase()}/incidents`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const live = mapGeoJsonIncidents(json);
+        if (live.length) {
+          INCIDENTS.splice(0, INCIDENTS.length, ...live);
+        }
+        statusEl.className = 'text-emerald-400';
+        statusEl.textContent = 'COTRIP [OK]';
+        updatePollStamp();
+        renderCorridorsAlertsAndWx();
+      } catch (err) {
+        console.warn('COtrip live fetch fallback:', err);
+        statusEl.className = 'text-amber-400';
+        statusEl.textContent = 'COTRIP [CACHED]';
+      }
+    }
+
     function renderCorridorsAlertsAndWx() {
       document.getElementById('corridor-list').innerHTML = CORRIDORS.map(c => `
         <div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800/80">
@@ -513,7 +557,9 @@
         </div>
       `).join('');
 
-      document.getElementById('alerts-mini').innerHTML = INCIDENTS.map(i => `
+      document.getElementById('alerts-count-btn').textContent = `ALL (${INCIDENTS.length})`;
+
+      document.getElementById('alerts-mini').innerHTML = INCIDENTS.slice(0, 3).map(i => `
         <button type="button" onclick="switchSubtab('incidents')" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-rose-400/50 font-mono text-[11px] text-slate-200 truncate cursor-pointer">
           <span class="text-rose-400 font-bold">${i.tag}:</span> ${i.route}
         </button>
@@ -584,6 +630,7 @@
       localStorage.setItem('roadOpsConfig', JSON.stringify(cfg));
       closeModal('settings-modal');
       renderScanners();
+      fetchLiveCotrip();
     }
 
     function closeModal(id) {
@@ -627,10 +674,12 @@
       renderCameras();
       renderScanners();
       renderCorridorsAlertsAndWx();
+      fetchLiveCotrip();
       updateClocks();
       updatePollStamp();
       setInterval(updateClocks, 1000);
       setInterval(refreshAllCameras, 15000);
+      setInterval(fetchLiveCotrip, 120000);
     });
   </script>
 </body>
