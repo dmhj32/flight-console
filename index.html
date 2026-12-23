@@ -770,7 +770,6 @@
         `Wind ${st.windDir}° at ${Math.round(st.windKt)} kt, gusts ${Math.round(st.gustKt)} kt. Vis ${st.vis}. Sky ${st.sky}. Temp ${cToF(st.tempC)}°F, Dew ${cToF(st.dewC)}°F. Alt ${st.altInHg.toFixed(2)} inHg.`;
       document.getElementById('taf-raw').textContent = st.taf;
 
-      // Winds Aloft
       const levels = [
         { label: 'SFC:', mult: 1.0, shift: 0, note: '' },
         { label: '100 FT:', mult: 1.14, shift: 5, note: '' },
@@ -802,7 +801,6 @@
       aloftWarn.textContent = anyExceeds ? 'EXCEEDS 20.8 KT LIMIT ALOFT' : 'ALL LEVELS WITHIN 20.8 KT';
       aloftWarn.className = `text-xs font-mono font-bold mt-1 shrink-0 truncate ${anyExceeds ? 'text-rose-300' : 'text-emerald-300'}`;
 
-      // Local Weather & 7-Day Forecast
       const wxInfo = wmoToInfo(st.wxCode);
       document.getElementById('wx-current-icon').textContent = wxInfo.icon;
       document.getElementById('wx-current-temp').textContent = `${cToF(st.tempC)}°F`;
@@ -819,7 +817,6 @@
         </div>
       `).join('');
 
-      // Pressure Sparkline
       document.getElementById('pressure-readout').textContent = `${st.altInHg.toFixed(2)} inHg`;
       const series = st.pressureSeries;
       const delta = series[series.length - 1] - series[0];
@@ -841,7 +838,6 @@
       document.getElementById('pressure-dot').setAttribute('cx', last[0]);
       document.getElementById('pressure-dot').setAttribute('cy', last[1]);
 
-      // Advisories / NOTAMs
       document.getElementById('notams-heading').textContent = `Advisories (${st.notams.length})`;
       document.getElementById('notams-list').innerHTML = st.notams.map((n, idx) => `
         <button
@@ -1082,3 +1078,163 @@
             }
           }
           if (wx.hourly?.pressure_msl?.length >= 7) {
+            const pSlice = wx.hourly.pressure_msl.slice(0, 7).filter((v) => typeof v === 'number');
+            if (pSlice.length >= 2) {
+              st.pressureSeries = pSlice.map((hpa) => Number((hpa * 0.02953).toFixed(2)));
+            }
+          }
+          if (wx.hourly?.precipitation_probability?.length) {
+            st.precipChance = wx.hourly.precipitation_probability[0] ?? 0;
+          }
+          if (wx.daily?.time?.length && wx.daily?.temperature_2m_max?.length && wx.daily?.temperature_2m_min?.length) {
+            const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            const built = wx.daily.time.map((dateStr, i) => {
+              const code = wx.daily.weather_code?.[i] ?? 2;
+              const info = wmoToInfo(code);
+              const dt = new Date(dateStr + 'T12:00:00');
+              const hiC = wx.daily.temperature_2m_max[i];
+              const loC = wx.daily.temperature_2m_min[i];
+              if (typeof hiC !== 'number' || typeof loC !== 'number') return null;
+              return {
+                day: i === 0 ? 'TODAY' : days[dt.getDay()],
+                icon: info.icon,
+                label: info.label,
+                hi: cToF(hiC),
+                lo: cToF(loC),
+                precip: wx.daily.precipitation_probability_max?.[i] ?? 0,
+              };
+            }).filter(Boolean);
+            if (built.length) st.dailyForecast = built;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const kpRes = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
+        if (kpRes.ok) {
+          const rows = await kpRes.json();
+          const parsed = rows.slice(1).slice(-10).map((r) => parseFloat(r[1])).filter((n) => !Number.isNaN(n));
+          if (parsed.length) kpValues = parsed;
+        }
+      } catch (_) {}
+
+      document.getElementById('metar-feed-tag').textContent = usedFaaProxy ? 'LIVE FAA PROXY' : 'FALLBACK CACHE';
+      renderStation();
+      renderKpChart();
+
+      const nowStr = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Denver',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }).format(new Date());
+      document.getElementById('status-updated-text').textContent = `LIVE - UPDATED ${nowStr} MST`;
+      setTimeout(() => icon.classList.remove('animate-spin'), 450);
+    }
+
+    document.getElementById('card-expand-metar').addEventListener('click', () => {
+      const st = STATIONS[activeStationKey];
+      openModal(
+        st.flightCat,
+        `${st.icao} — Full METAR Report`,
+        `<div class="space-y-4">
+          <div class="p-4 rounded-lg bg-slate-950/80 border border-slate-700 font-mono text-xl lg:text-2xl font-bold text-white leading-relaxed break-words">${st.metar}</div>
+          <div class="text-lg text-slate-200 leading-relaxed">
+            Wind <strong>${st.windDir}°</strong> at <strong>${Math.round(st.windKt)} kt</strong> (gusts <strong>${Math.round(st.gustKt)} kt</strong>) • Visibility <strong>${st.vis}</strong> • Sky <strong>${st.sky}</strong> • Temp <strong>${cToF(st.tempC)}°F</strong> / Dew Point <strong>${cToF(st.dewC)}°F</strong> • Altimeter <strong>${st.altInHg.toFixed(2)} inHg</strong>
+          </div>
+        </div>`
+      );
+    });
+
+    document.getElementById('card-expand-taf').addEventListener('click', () => {
+      const st = STATIONS[activeStationKey];
+      openModal(
+        'TAF',
+        `${st.icao} — Terminal Aerodrome Forecast`,
+        `<div class="p-4 rounded-lg bg-slate-950/80 border border-slate-700 font-mono text-lg lg:text-xl font-semibold text-slate-100 leading-relaxed whitespace-pre-line">${st.taf}</div>`
+      );
+    });
+
+    document.getElementById('btn-open-radar-modal').addEventListener('click', () => {
+      const st = STATIONS[activeStationKey];
+      openModal(
+        'RADAR',
+        `${st.icao} — Rain, Snow & Precipitation Radar (Windy.com)`,
+        `<div class="w-full h-[65vh] rounded-lg overflow-hidden border border-slate-700 bg-slate-950">
+          <iframe
+            class="w-full h-full border-0"
+            src="https://embed.windy.com/embed2.html?lat=${st.lat}&lon=${st.lon}&detailLat=${st.lat}&detailLon=${st.lon}&width=900&height=600&zoom=8&level=surface&overlay=rain&product=ecmwf&metricWind=kt&metricTemp=%C2%B0F"
+            title="Live Precipitation Radar"
+          ></iframe>
+        </div>`
+      );
+    });
+
+    document.querySelectorAll('.station-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStationKey = btn.dataset.station;
+        renderStation();
+        fetchLiveFeeds();
+      });
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', fetchLiveFeeds);
+
+    document.getElementById('btn-toggle-streamlines').addEventListener('click', (e) => {
+      streamlinesEnabled = !streamlinesEnabled;
+      e.currentTarget.textContent = `STREAM: ${streamlinesEnabled ? 'ON' : 'OFF'}`;
+      e.currentTarget.className = streamlinesEnabled
+        ? 'px-2 py-0.5 rounded border border-sky-400/50 bg-sky-500/20 text-sky-200 font-bold cursor-pointer'
+        : 'px-2 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-400 cursor-pointer';
+    });
+
+    document.getElementById('btn-toggle-windy').addEventListener('click', (e) => {
+      windyEmbedEnabled = !windyEmbedEnabled;
+      radarCanvas.classList.toggle('hidden', windyEmbedEnabled);
+      document.getElementById('windy-frame').classList.toggle('hidden', !windyEmbedEnabled);
+      e.currentTarget.className = windyEmbedEnabled
+        ? 'px-2 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 font-bold cursor-pointer'
+        : 'px-2 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-300 hover:text-white cursor-pointer';
+      renderStation();
+    });
+
+    document.getElementById('btn-radar-zoom-in').addEventListener('click', () => {
+      radarZoom = Math.min(1.6, Number((radarZoom + 0.15).toFixed(2)));
+      document.getElementById('radar-zoom-readout').textContent = `${radarZoom.toFixed(1)}x`;
+    });
+
+    document.getElementById('btn-radar-zoom-out').addEventListener('click', () => {
+      radarZoom = Math.max(0.8, Number((radarZoom - 0.15).toFixed(2)));
+      document.getElementById('radar-zoom-readout').textContent = `${radarZoom.toFixed(1)}x`;
+    });
+
+    const showMainHub = (hub) => {
+      document.getElementById('view-aviation').classList.toggle('hidden', hub);
+      document.getElementById('view-main-hub').classList.toggle('hidden', !hub);
+      document.getElementById('tab-main-hub').className = hub
+        ? 'px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer'
+        : 'px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white cursor-pointer';
+      document.getElementById('tab-aviation').className = !hub
+        ? 'px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer'
+        : 'px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white cursor-pointer';
+      if (!hub) resizeRadarCanvas();
+    };
+    document.getElementById('tab-main-hub').addEventListener('click', () => showMainHub(true));
+    document.getElementById('tab-aviation').addEventListener('click', () => showMainHub(false));
+    document.getElementById('btn-return-aviation').addEventListener('click', () => showMainHub(false));
+
+    window.addEventListener('resize', resizeRadarCanvas);
+    window.addEventListener('load', () => {
+      renderCompassTicks();
+      resizeRadarCanvas();
+      renderStation();
+      renderKpChart();
+      updateClocks();
+      setInterval(updateClocks, 1000);
+      setInterval(fetchLiveFeeds, 300000);
+      fetchLiveFeeds();
+      requestAnimationFrame(drawRadarFrame);
+    });
+  </script>
+</body>
+</html>
