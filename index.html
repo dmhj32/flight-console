@@ -141,6 +141,7 @@
         >
           AVIATION
         </button>
+        <a href="road-ops.html" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white hover:border-sky-400/60 transition-all cursor-pointer whitespace-nowrap">ROAD &amp; OPS</a>
       </div>
 
       <div class="h-8 w-px bg-slate-700/70 hidden md:block"></div>
@@ -1235,6 +1236,10 @@
       fetchLiveFeeds();
       requestAnimationFrame(drawRadarFrame);
     });
+    window.addEventListener('DOMContentLoaded', () => {
+  if (location.hash === '#hub') document.getElementById('tab-main-hub')?.click();
+  if (location.hash === '#aviation') document.getElementById('tab-aviation')?.click();
+});
   </script>
 </body>
 </html>
