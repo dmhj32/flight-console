@@ -87,38 +87,41 @@
         grid-template-columns: 1fr !important;
       }
       .radar-stage {
-        min-height: 320px;
+        min-height: 340px;
       }
     }
   </style>
 </head>
-<body class="bento-shell flex flex-col p-2.5 gap-2.5">
+<body class="bento-shell flex flex-col p-2.5 gap-2">
 
-  <!-- ==================== 1. TOP HEADER BAR (60px) ==================== -->
-  <header class="glass-card h-[60px] shrink-0 px-4 flex items-center justify-between gap-3">
+  <!-- ==================== 1. TOP HEADER BAR (68px) ==================== -->
+  <header class="glass-card h-[68px] shrink-0 px-4 flex items-center justify-between gap-3">
     <div class="flex items-center gap-3.5 min-w-0">
       <div class="min-w-0">
         <div class="flex items-center gap-2.5">
-          <h1 id="header-station-title" class="text-lg lg:text-xl font-extrabold tracking-wide text-white truncate">
+          <h1 id="header-station-title" class="text-xl lg:text-2xl font-extrabold tracking-wide text-white truncate leading-none">
             KGJT - GRAND JUNCTION REGIONAL
           </h1>
           <span
             id="header-flight-badge"
-            class="px-2.5 py-0.5 rounded text-[11px] font-mono font-extrabold tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0"
+            class="px-2.5 py-0.5 rounded text-xs font-mono font-extrabold tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0"
           >
             VFR (VIS 10SM | CLR)
           </span>
         </div>
-        <div class="flex items-center gap-3 text-[11px] font-mono text-slate-300 mt-0.5">
-          <span class="flex items-center gap-1">
-            <span class="text-sky-400">◔</span>
+        <!-- Larger, bolder UTC, MST, and ELEV readout -->
+        <div class="flex items-center gap-4 text-sm lg:text-base font-mono font-bold mt-1 leading-none">
+          <span class="flex items-center gap-1.5 text-sky-300">
+            <span>◔</span>
             <span id="clock-utc">--:-- UTC</span>
           </span>
-          <span class="flex items-center gap-1">
-            <span class="text-emerald-400">◔</span>
+          <span class="text-slate-600">•</span>
+          <span class="flex items-center gap-1.5 text-emerald-300">
+            <span>◔</span>
             <span id="clock-mst">--:-- MST</span>
           </span>
-          <span id="header-elev" class="text-slate-400 hidden sm:inline">ELEV 4,858 FT</span>
+          <span class="text-slate-600 hidden sm:inline">•</span>
+          <span id="header-elev" class="text-slate-100 hidden sm:inline">ELEV 4,858 FT</span>
         </div>
       </div>
     </div>
@@ -128,27 +131,27 @@
         <button
           id="tab-main-hub"
           type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white hover:border-sky-400/60 transition-all cursor-pointer"
+          class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white hover:border-sky-400/60 transition-all cursor-pointer"
         >
           MAIN HUB
         </button>
         <button
           id="tab-aviation"
           type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer"
+          class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer"
         >
           AVIATION
         </button>
       </div>
 
-      <div class="h-7 w-px bg-slate-700/70 hidden md:block"></div>
+      <div class="h-8 w-px bg-slate-700/70 hidden md:block"></div>
 
       <div class="flex flex-col items-end">
         <span class="text-[9px] font-mono uppercase tracking-widest text-slate-400 mb-0.5">Quick Airport</span>
         <div class="flex items-center gap-1.5">
-          <button data-station="KGJT" class="station-btn px-3 py-1 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KGJT</button>
-          <button data-station="KRIL" class="station-btn px-3 py-1 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KRIL</button>
-          <button data-station="KMTJ" class="station-btn px-3 py-1 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KMTJ</button>
+          <button data-station="KGJT" class="station-btn px-3 py-1.5 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KGJT</button>
+          <button data-station="KRIL" class="station-btn px-3 py-1.5 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KRIL</button>
+          <button data-station="KMTJ" class="station-btn px-3 py-1.5 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KMTJ</button>
           <button
             id="btn-refresh"
             type="button"
@@ -165,19 +168,19 @@
   </header>
 
   <!-- ==================== AVIATION TAB VIEW ==================== -->
-  <div id="view-aviation" class="flex-1 min-h-0 flex flex-col gap-2.5">
+  <div id="view-aviation" class="flex-1 min-h-0 flex flex-col gap-2">
 
-    <!-- 2. TOP ROW: Slightly smaller Wind & Radar | Larger METAR & TAF -->
-    <section class="top-bento-grid grid grid-cols-[22fr_38fr_40fr] gap-2.5 h-[55%] min-h-[320px]">
+    <!-- 2. TOP ROW: Narrower Wind & Compass (21fr) | Larger NEXRAD (43fr) | Extra-Large METAR & TAF (36fr) -->
+    <section class="top-bento-grid grid grid-cols-[21fr_43fr_36fr] gap-2 h-[57%] min-h-[340px]">
 
-      <!-- Top-Left: Compact WIND & COMPASS -->
+      <!-- Top-Left: Narrower WIND & COMPASS with LARGE dial, lettering, and wind limit bar -->
       <div class="glass-card p-2.5 flex flex-col justify-between min-h-0">
         <div class="flex items-center justify-between">
-          <h2 class="text-[11px] font-extrabold uppercase tracking-widest text-slate-200">Wind &amp; Compass</h2>
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-200">Wind &amp; Compass</h2>
           <span id="compass-station-tag" class="text-[10px] font-mono text-sky-300 bg-slate-900/80 border border-slate-700/70 px-1.5 py-0.5 rounded">KGJT</span>
         </div>
 
-        <div class="relative w-[124px] h-[124px] mx-auto my-0.5 shrink-0">
+        <div class="relative w-[178px] h-[178px] mx-auto shrink-0 my-0.5">
           <svg viewBox="0 0 200 200" class="w-full h-full">
             <defs>
               <radialGradient id="compassFace" cx="50%" cy="50%" r="50%">
@@ -186,65 +189,61 @@
                 <stop offset="100%" stop-color="#22354c" />
               </radialGradient>
             </defs>
-            <circle cx="100" cy="100" r="94" fill="url(#compassFace)" stroke="#475569" stroke-width="2" />
+            <circle cx="100" cy="100" r="95" fill="url(#compassFace)" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.7" />
             <circle cx="100" cy="100" r="68" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" />
             <g id="compass-ticks"></g>
-            <text x="100" y="29" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="14" font-weight="800">N</text>
-            <text x="172" y="105" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" font-weight="700">E</text>
-            <text x="100" y="180" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" font-weight="700">S</text>
-            <text x="28" y="105" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="12" font-weight="700">W</text>
+            <text x="100" y="29" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="15" font-weight="800">N</text>
+            <text x="172" y="105" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="13" font-weight="700">E</text>
+            <text x="100" y="180" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="13" font-weight="700">S</text>
+            <text x="28" y="105" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="13" font-weight="700">W</text>
             <g id="compass-arrow" class="needle-smooth" style="transform: rotate(240deg);">
-              <line x1="100" y1="30" x2="100" y2="162" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
-              <polygon points="100,19 91,37 109,37" fill="#38bdf8" />
-              <polygon points="100,174 94,158 106,158" fill="#0ea5e9" opacity="0.85" />
+              <line x1="100" y1="28" x2="100" y2="162" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" />
+              <polygon points="100,17 90,37 110,37" fill="#38bdf8" />
+              <polygon points="100,175 94,158 106,158" fill="#0ea5e9" opacity="0.85" />
             </g>
-            <circle cx="100" cy="100" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+            <circle cx="100" cy="100" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2" />
             <circle cx="100" cy="100" r="3" fill="#e0f2fe" />
           </svg>
         </div>
 
-        <div class="font-mono leading-tight">
-          <div class="flex items-baseline justify-between gap-1">
-            <div id="wind-hero-readout" class="text-base lg:text-lg font-extrabold text-white tracking-tight">
-              240° @ 14 KT
-            </div>
-            <div id="gust-hero-readout" class="text-base font-extrabold text-amber-400">
-              G 22 KT
-            </div>
+        <div class="font-mono leading-tight text-center">
+          <div id="wind-hero-readout" class="text-2xl font-extrabold text-white tracking-tight">
+            240° @ 14 KT
           </div>
-          <div class="flex items-center justify-between text-[10px] text-slate-400 mt-0.5">
-            <span id="crosswind-readout">X-WIND: 11 KT</span>
-            <span id="wind-mph-readout">16.1 MPH</span>
+          <div class="flex items-center justify-center gap-3 mt-0.5">
+            <span id="gust-hero-readout" class="text-lg font-extrabold text-amber-400">G 22 KT</span>
+            <span class="text-slate-600">|</span>
+            <span id="wind-mph-readout" class="text-xs font-bold text-slate-300">16.1 MPH</span>
+          </div>
+          <div id="crosswind-readout" class="text-[11px] font-semibold text-slate-400 mt-0.5">
+            CROSSWIND: 11 KT
           </div>
         </div>
 
-        <div class="pt-1 border-t border-slate-700/60">
-          <div class="flex items-center justify-between text-[9px] font-mono mb-1">
-            <span class="font-bold text-slate-200 tracking-wider">MINI 4 PRO LIMIT</span>
+        <div class="pt-1.5 border-t border-slate-700/60">
+          <div class="flex items-center justify-between text-[10px] font-mono mb-1">
+            <span class="font-bold text-slate-200">MINI 4 PRO LIMIT</span>
             <span class="text-amber-300 font-bold">20.8 KT MAX</span>
           </div>
-          <div class="relative h-3 rounded-full overflow-hidden bg-slate-900 border border-slate-700 flex">
+          <div class="relative h-3.5 rounded-full overflow-hidden bg-slate-900 border border-slate-700 flex">
             <div class="h-full bg-emerald-500" style="width: 50%;"></div>
             <div class="h-full bg-amber-400" style="width: 19.3%;"></div>
             <div class="h-full bg-rose-500" style="width: 30.7%;"></div>
             <div class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_6px_#fff]" style="left: 69.3%;"></div>
-            <div id="wind-limit-pin" class="absolute -top-0.5 w-2.5 h-3.5 rounded-sm bg-sky-200 border border-slate-950 -translate-x-1/2 transition-all duration-500" style="left: 73%;"></div>
+            <div id="wind-limit-pin" class="absolute -top-0.5 w-2.5 h-4 rounded-sm bg-sky-200 border border-slate-950 -translate-x-1/2 transition-all duration-500" style="left: 73%;"></div>
           </div>
-          <div class="flex justify-between text-[8px] font-mono text-slate-400 mt-0.5">
-            <span>0</span><span>10 KT</span><span>20 KT</span><span>30 KT</span>
-          </div>
-          <div id="wind-limit-warning" class="mt-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-[9px] font-mono font-bold text-amber-300 truncate">
-            ⚠ 22 KT - EXCEEDS MAX LIMIT
+          <div id="wind-limit-warning" class="mt-1.5 px-2 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-bold text-amber-300 text-center truncate">
+            ⚠ 22 KT - EXCEEDS MAX LIMIT (20.8 KT)
           </div>
         </div>
       </div>
 
-      <!-- Top-Center: Slightly smaller LIVE REGIONAL NEXRAD & WIND PARTICLES -->
+      <!-- Top-Center: Larger LIVE REGIONAL NEXRAD & WIND PARTICLES -->
       <div class="glass-card p-2.5 flex flex-col min-h-0 radar-stage">
         <div class="flex items-center justify-between gap-2 pb-1.5 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-            <h2 class="text-[11px] font-extrabold uppercase tracking-widest text-slate-100 truncate">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
+            <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-100 truncate">
               Live Regional NEXRAD &amp; Wind Particles
             </h2>
           </div>
@@ -269,11 +268,11 @@
             loading="lazy"
           ></iframe>
 
-          <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-950/80 border border-slate-700/80 text-[10px] font-mono text-slate-200 pointer-events-none">
+          <div class="absolute top-2 left-2 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700/80 text-[11px] font-mono text-slate-200 pointer-events-none">
             ⊕ Western CO • <span id="radar-station-label">KGJT</span>
           </div>
 
-          <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-950/80 border border-slate-700/80 text-[9px] font-mono text-emerald-300 pointer-events-none flex items-center gap-2">
+          <div class="absolute bottom-2 right-2 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700/80 text-[10px] font-mono text-emerald-300 pointer-events-none flex items-center gap-2">
             <span>NEXRAD LOOP</span>
             <span class="text-slate-600">|</span>
             <span id="radar-zoom-readout">1.0x</span>
@@ -281,46 +280,46 @@
         </div>
       </div>
 
-      <!-- Top-Right: Larger METAR & TAF with Tap-to-Expand Overlay -->
+      <!-- Top-Right: Extra-Large METAR & TAF with Tap-to-Expand Overlay -->
       <div class="glass-card p-3 flex flex-col justify-between gap-2 min-h-0">
         <div class="flex items-center justify-between shrink-0">
           <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-100">METAR &amp; TAF</h2>
-          <span id="metar-feed-tag" class="text-[10px] font-mono text-emerald-300">LIVE FAA PROXY</span>
+          <span id="metar-feed-tag" class="text-[10px] font-mono font-bold text-emerald-300">LIVE FAA PROXY</span>
         </div>
 
         <button
           id="card-expand-metar"
           type="button"
-          class="text-left bg-slate-950/70 hover:bg-slate-900/90 border border-slate-700/70 hover:border-sky-400/60 rounded-lg p-3 transition-colors cursor-pointer"
+          class="text-left bg-slate-950/75 hover:bg-slate-900/95 border border-slate-700/70 hover:border-sky-400/60 rounded-lg p-3 transition-colors cursor-pointer"
         >
           <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] font-mono uppercase tracking-wider text-sky-300 font-bold">METAR</span>
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-300 font-bold">METAR</span>
             <span class="text-[10px] font-mono text-slate-400">⤢ TAP TO EXPAND</span>
           </div>
-          <div id="metar-raw" class="font-mono text-sm lg:text-[16px] font-bold text-white leading-snug break-words">
+          <div id="metar-raw" class="font-mono text-base lg:text-[18px] font-extrabold text-white leading-snug break-words">
             KGJT 211520Z 24014G22KT 10SM CLR 18/04 A2992 RMK AO2
           </div>
           <div class="mt-2 flex items-center gap-2">
-            <span id="metar-cat-pill" class="px-2 py-0.5 rounded text-[11px] font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+            <span id="metar-cat-pill" class="px-2 py-0.5 rounded text-xs font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
               VFR
             </span>
-            <span id="metar-obs-time" class="text-[11px] font-mono text-slate-400">Updated live</span>
+            <span id="metar-obs-time" class="text-xs font-mono text-slate-400">Updated live</span>
           </div>
-          <p id="metar-summary" class="mt-1.5 text-sm text-slate-200 leading-snug">
-            Wind 240° at 14 kt, gusts 22 kt. Visibility 10 SM. Sky Clear. Temp 64°F, Dew Point 39°F. Altimeter 29.92 inHg.
+          <p id="metar-summary" class="mt-1.5 text-sm font-medium text-slate-200 leading-snug">
+            Wind 240° at 14 kt, gusts 22 kt. Vis 10SM. Sky CLR. Temp 64°F, Dew 39°F. Alt 29.92 inHg.
           </p>
         </button>
 
         <button
           id="card-expand-taf"
           type="button"
-          class="text-left bg-slate-950/70 hover:bg-slate-900/90 border border-slate-700/70 hover:border-sky-400/60 rounded-lg p-3 flex-1 min-h-0 flex flex-col transition-colors cursor-pointer"
+          class="text-left bg-slate-950/75 hover:bg-slate-900/95 border border-slate-700/70 hover:border-sky-400/60 rounded-lg p-3 flex-1 min-h-0 flex flex-col transition-colors cursor-pointer"
         >
           <div class="flex items-center justify-between mb-1 shrink-0 w-full">
-            <span class="text-[11px] font-mono uppercase tracking-wider text-sky-300 font-bold">TAF</span>
+            <span class="text-xs font-mono uppercase tracking-wider text-sky-300 font-bold">TAF</span>
             <span class="text-[10px] font-mono text-slate-400">⤢ TAP TO EXPAND</span>
           </div>
-          <div id="taf-raw" class="font-mono text-xs lg:text-[14px] text-slate-100 leading-relaxed overflow-y-auto slim-scroll whitespace-pre-line w-full">
+          <div id="taf-raw" class="font-mono text-sm lg:text-[16px] font-bold text-slate-100 leading-relaxed overflow-y-auto slim-scroll whitespace-pre-line w-full">
             TAF KGJT 211120Z 2112/2212 23012KT P6SM SKC
             FM211800 24015G24KT P6SM FEW070
             FM220300 21010KT P6SM SKC
@@ -329,109 +328,108 @@
       </div>
     </section>
 
-    <!-- 3. BOTTOM ROW (4 Columns): Winds Aloft | Local Weather & 7-Day | Env & Space | NOTAMs -->
-    <section class="bottom-bento-grid grid grid-cols-[22fr_25fr_23fr_30fr] gap-2.5 flex-1 min-h-[215px]">
+    <!-- 3. BOTTOM ROW (4 Balanced Columns with LARGE, full content) -->
+    <section class="bottom-bento-grid grid grid-cols-[24fr_26fr_23fr_27fr] gap-2 flex-1 min-h-[235px]">
 
-      <!-- Bottom-1: Compact WINDS ALOFT -->
-      <div class="glass-card p-2.5 flex flex-col justify-between min-h-0">
+      <!-- Bottom-1: WINDS ALOFT (AGL) — Larger text & thicker bars -->
+      <div class="glass-card p-3 flex flex-col justify-between min-h-0">
         <div class="flex items-center justify-between mb-1">
-          <h2 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-200">
-            Winds Aloft (AGL)
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-100">
+            Winds Aloft (AGL) - Mini 4 Pro
           </h2>
-          <span class="text-[9px] font-mono text-sky-300">MAX 400'</span>
+          <span class="text-[10px] font-mono font-bold text-sky-300">MAX 400'</span>
         </div>
-        <div id="aloft-rows" class="flex-1 flex flex-col justify-between gap-1.5 font-mono text-[10px]"></div>
-        <div id="aloft-warning" class="text-[9px] font-mono text-rose-300 mt-1 truncate">
-          EXCEEDS DRONE LIMIT 20.8 KT
+        <div id="aloft-rows" class="flex-1 flex flex-col justify-around gap-1.5 font-mono"></div>
+        <div id="aloft-warning" class="text-xs font-mono font-bold text-rose-300 mt-1 truncate">
+          EXCEEDS DRONE LIMIT 20.8 KT ALOFT
         </div>
       </div>
 
-      <!-- Bottom-2: NEW Local Weather & 7-Day Forecast (Weather.com / AccuWeather Style) -->
-      <div class="glass-card p-2.5 flex flex-col justify-between min-h-0">
+      <!-- Bottom-2: LOCAL WEATHER & 7-DAY — Larger font & fuller rows -->
+      <div class="glass-card p-3 flex flex-col justify-between min-h-0">
         <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
-          <h2 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-100 truncate">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-100 truncate">
             Local Weather &amp; 7-Day
           </h2>
           <button
             id="btn-open-radar-modal"
             type="button"
-            class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-[9px] font-mono font-bold text-sky-200 cursor-pointer shrink-0"
+            class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-[10px] font-mono font-bold text-sky-200 cursor-pointer shrink-0"
           >
             RAIN / SNOW RADAR ⤢
           </button>
         </div>
 
-        <div class="flex items-center justify-between bg-slate-950/60 border border-slate-700/50 rounded-lg px-2.5 py-1.5 mb-1.5 shrink-0">
-          <div class="flex items-center gap-2">
-            <span id="wx-current-icon" class="text-2xl leading-none">⛅</span>
+        <div class="flex items-center justify-between bg-slate-950/65 border border-slate-700/60 rounded-lg px-3 py-1.5 mb-1.5 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <span id="wx-current-icon" class="text-3xl leading-none">⛅</span>
             <div>
-              <div id="wx-current-temp" class="text-xl font-extrabold font-mono text-white leading-none">64°F</div>
-              <div id="wx-current-desc" class="text-[10px] text-slate-300 font-medium">Partly Cloudy</div>
+              <div id="wx-current-temp" class="text-2xl font-extrabold font-mono text-white leading-none">64°F</div>
+              <div id="wx-current-desc" class="text-xs text-slate-200 font-semibold">Partly Cloudy</div>
             </div>
           </div>
-          <div class="text-right font-mono text-[10px] text-slate-300 leading-tight">
+          <div class="text-right font-mono text-xs text-slate-200 leading-snug">
             <div>PRECIP: <strong id="wx-current-precip" class="text-sky-300">0%</strong></div>
             <div>H/L: <strong id="wx-current-hl" class="text-white">--° / --°</strong></div>
           </div>
         </div>
 
-        <div id="wx-forecast-list" class="flex-1 min-h-0 overflow-y-auto slim-scroll flex flex-col gap-1 pr-0.5 font-mono text-[10px]">
-          <!-- 7-day forecast rows rendered dynamically -->
-        </div>
+        <div id="wx-forecast-list" class="flex-1 min-h-0 overflow-y-auto slim-scroll flex flex-col justify-between gap-0.5 pr-0.5 font-mono text-xs"></div>
       </div>
 
-      <!-- Bottom-3: Compact ENVIRONMENT & SPACE WEATHER -->
-      <div class="glass-card p-2.5 flex flex-col justify-between min-h-0">
-        <div class="flex items-center justify-between mb-1">
-          <h2 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-200 truncate">
+      <!-- Bottom-3: ENVIRONMENT & SPACE — Larger readouts & tall Kp chart -->
+      <div class="glass-card p-3 flex flex-col justify-between min-h-0 gap-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-100 truncate">
             Environment &amp; Space
           </h2>
-          <span id="gps-status-pill" class="text-[9px] font-mono font-bold text-emerald-400">
+          <span id="gps-status-pill" class="text-[10px] font-mono font-bold text-emerald-400">
             GPS: EXCELLENT
           </span>
         </div>
 
-        <div class="flex flex-col gap-2 flex-1 min-h-0">
-          <div class="flex flex-col justify-between bg-slate-950/55 border border-slate-700/50 rounded-lg p-2 flex-1">
-            <div class="flex items-start justify-between font-mono">
-              <div class="text-[9px] uppercase tracking-wider text-slate-400">Pressure (6h)</div>
-              <div class="text-right">
-                <div id="pressure-readout" class="text-[11px] font-extrabold text-sky-300">29.92 inHg</div>
-                <div id="pressure-trend" class="text-[8px] text-slate-400">(STEADY)</div>
-              </div>
+        <div class="flex flex-col justify-between bg-slate-950/60 border border-slate-700/60 rounded-lg p-2.5 flex-1">
+          <div class="flex items-start justify-between font-mono gap-2">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Barometric Pressure</div>
+              <div id="pressure-readout" class="text-xl font-extrabold text-sky-300 leading-tight">29.92 inHg</div>
+              <div id="pressure-trend" class="text-[10px] font-bold text-slate-300">(STEADY)</div>
             </div>
-            <svg id="pressure-chart" viewBox="0 0 200 50" class="w-full h-[38px] overflow-visible">
-              <line x1="0" y1="12" x2="200" y2="12" stroke="#334155" stroke-width="0.6" stroke-dasharray="2 2" />
-              <line x1="0" y1="28" x2="200" y2="28" stroke="#334155" stroke-width="0.6" stroke-dasharray="2 2" />
-              <line x1="0" y1="44" x2="200" y2="44" stroke="#334155" stroke-width="0.6" stroke-dasharray="2 2" />
-              <polyline id="pressure-line" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="" />
-              <circle id="pressure-dot" cx="192" cy="24" r="3" fill="#7dd3fc" />
+            <svg id="pressure-chart" viewBox="0 0 160 54" class="w-[120px] h-[48px] overflow-visible shrink-0 mt-1">
+              <line x1="0" y1="12" x2="160" y2="12" stroke="#334155" stroke-width="0.7" stroke-dasharray="2 2" />
+              <line x1="0" y1="28" x2="160" y2="28" stroke="#334155" stroke-width="0.7" stroke-dasharray="2 2" />
+              <line x1="0" y1="44" x2="160" y2="44" stroke="#334155" stroke-width="0.7" stroke-dasharray="2 2" />
+              <polyline id="pressure-line" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="" />
+              <circle id="pressure-dot" cx="152" cy="24" r="3.5" fill="#7dd3fc" />
             </svg>
-            <div id="env-temp-dew" class="font-mono text-[9px] text-slate-300 flex justify-between">
-              <span>TEMP: 64°F</span>
-              <span>DEW: 39°F</span>
-            </div>
           </div>
+          <div id="env-temp-dew" class="font-mono text-xs font-bold text-slate-200 flex justify-between pt-1 border-t border-slate-800">
+            <span>TEMP: 64°F</span>
+            <span>DEW: 39°F</span>
+          </div>
+        </div>
 
-          <div class="flex flex-col justify-between bg-slate-950/55 border border-slate-700/50 rounded-lg p-2 h-[74px] shrink-0">
-            <div class="flex items-center justify-between font-mono">
-              <span class="text-[9px] uppercase tracking-wider text-slate-400">Kp-Index</span>
-              <span id="kp-badge-val" class="text-[9px] font-extrabold text-emerald-300">Kp 2 (QUIET)</span>
-            </div>
-            <div id="kp-bars" class="flex-1 flex items-end justify-between gap-1 pt-1.5 pb-0.5"></div>
+        <div class="flex items-center justify-between gap-3 bg-slate-950/60 border border-slate-700/60 rounded-lg px-2.5 py-2 h-[88px] shrink-0">
+          <div class="flex flex-col justify-between h-full flex-1">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">NOAA Kp-Index</span>
+            <div id="kp-bars" class="flex-1 flex items-end justify-between gap-1 pt-1 pb-0.5"></div>
+          </div>
+          <div class="text-right font-mono shrink-0">
+            <div id="kp-badge-val" class="text-xl font-extrabold text-emerald-300 leading-none">Kp 2</div>
+            <div id="kp-status-word" class="text-[10px] font-bold text-slate-300 mt-1">(QUIET)</div>
           </div>
         </div>
       </div>
 
-      <!-- Bottom-4: Larger ACTIVE NOTAMs with Tap-to-Expand Pop-Up -->
-      <div class="glass-card p-2.5 flex flex-col min-h-0">
+      <!-- Bottom-4: ACTIVE NOTAMs — Larger bold amber cards -->
+      <div class="glass-card p-3 flex flex-col min-h-0">
         <div class="flex items-center justify-between mb-1.5 shrink-0">
           <h2 id="notams-heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-100">
             Active NOTAMs (3)
           </h2>
-          <span class="text-[9px] font-mono text-sky-300">⤢ TAP ANY TO EXPAND</span>
+          <span class="text-[10px] font-mono text-sky-300">⤢ TAP ANY TO EXPAND</span>
         </div>
-        <div id="notams-list" class="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto slim-scroll pr-0.5"></div>
+        <div id="notams-list" class="flex-1 min-h-0 flex flex-col justify-between gap-1.5 overflow-y-auto slim-scroll pr-0.5"></div>
       </div>
     </section>
   </div>
@@ -454,17 +452,20 @@
     </button>
   </section>
 
-  <!-- ==================== 4. BOTTOM STATUS BAR ==================== -->
-  <footer class="glass-card shrink-0 px-4 py-1.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-slate-300">
-    <div class="flex items-center gap-4">
+  <!-- ==================== 4. COMPACT BAR, LARGER STATUS TEXT ==================== -->
+  <footer class="glass-card shrink-0 h-[40px] px-4 flex items-center justify-between gap-3 font-mono text-sm lg:text-[15px] font-bold text-slate-100">
+    <div class="flex items-center gap-3 truncate">
       <span>SUNRISE: <strong id="sunrise-text" class="text-white">07:22 MST</strong></span>
+      <span class="text-slate-600">•</span>
       <span>SUNSET: <strong id="sunset-text" class="text-white">16:59 MST</strong></span>
+      <span class="text-slate-600 hidden md:inline">•</span>
+      <span id="status-date-text" class="text-sky-200 hidden md:inline">DEC 22, 2026</span>
     </div>
-    <div class="flex items-center gap-2 text-emerald-300 font-bold">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+    <div class="flex items-center gap-2 text-emerald-300 font-extrabold shrink-0">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
       <span id="status-updated-text">LIVE - UPDATED JUST NOW</span>
     </div>
-    <div class="text-slate-400 tracking-wider">
+    <div class="text-slate-200 tracking-wide hidden lg:block shrink-0">
       TOUCH SCREEN INTERACTIVE • CALIBRATED
     </div>
   </footer>
@@ -610,7 +611,6 @@
       return { icon: '🌤️', label: 'Fair' };
     }
 
-    // ---------- MODAL HELPERS ----------
     const modal = document.getElementById('expand-modal');
     const modalBadge = document.getElementById('modal-badge');
     const modalTitle = document.getElementById('modal-title');
@@ -649,23 +649,16 @@
         line.setAttribute('y1', (100 + r1 * Math.sin(rad)).toFixed(1));
         line.setAttribute('x2', (100 + r2 * Math.cos(rad)).toFixed(1));
         line.setAttribute('y2', (100 + r2 * Math.sin(rad)).toFixed(1));
-        line.setAttribute('stroke', major ? '#cbd5e1' : '#475569');
-        line.setAttribute('stroke-width', major ? '1.8' : '1');
+        line.setAttribute('stroke', major ? '#e2e8f0' : '#475569');
+        line.setAttribute('stroke-width', major ? '2' : '1');
         g.appendChild(line);
       }
     }
 
     function updateClocks() {
       const now = new Date();
-      const utcHM = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`;
-      const mstStr = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Denver',
-        hour12: false,
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(now);
-      document.getElementById('clock-utc').textContent = utcHM;
-      document.getElementById('clock-mst').textContent = `${mstStr} MST`;
+      const utcHM = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`; const mstStr = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', hour12: false, hour: '2-digit', minute: '2-digit', }).format(now); const dateStr = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', month: 'short', day: 'numeric', year: 'numeric', }).format(now).toUpperCase(); document.getElementById('clock-utc').textContent = utcHM; document.getElementById('clock-mst').textContent = `${mstStr} MST`;
+      document.getElementById('status-date-text').textContent = dateStr;
     }
 
     function cToF(c) {
@@ -675,49 +668,41 @@
     function renderStation() {
       const st = STATIONS[activeStationKey];
       document.getElementById('header-station-title').textContent = st.title;
-      document.getElementById('header-elev').textContent = `ELEV ${st.elevFt.toLocaleString()} FT`;
-      document.getElementById('header-flight-badge').textContent = `${st.flightCat} (VIS ${st.vis} | ${st.sky})`;
+      document.getElementById('header-elev').textContent = `ELEV ${st.elevFt.toLocaleString()} FT`; document.getElementById('header-flight-badge').textContent = `${st.flightCat} (VIS ${st.vis} \vert{}${st.sky})`;
       document.getElementById('compass-station-tag').textContent = st.icao;
       document.getElementById('radar-station-label').textContent = st.icao;
 
       document.querySelectorAll('.station-btn').forEach((btn) => {
         const selected = btn.dataset.station === st.icao;
-        btn.className = `station-btn px-3 py-1 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all ${
+        btn.className = `station-btn px-3 py-1.5 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all ${
           selected
             ? 'bg-sky-500/25 text-sky-200 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.28)]'
             : 'bg-slate-900/80 text-slate-400 border-slate-700 hover:text-slate-100'
         }`;
       });
 
-      document.getElementById('compass-arrow').style.transform = `rotate(${st.windDir}deg)`;
-      document.getElementById('wind-hero-readout').textContent = `${String(st.windDir).padStart(3, '0')}° @ ${Math.round(st.windKt)} KT`;
-      document.getElementById('gust-hero-readout').textContent = `G ${Math.round(st.gustKt)} KT`;
-      document.getElementById('crosswind-readout').textContent = `X-WIND: ${Math.round(st.crosswindKt)} KT`;
-      document.getElementById('wind-mph-readout').textContent = `${(st.windKt * 1.15078).toFixed(1)} MPH`;
+      document.getElementById('compass-arrow').style.transform = `rotate(${st.windDir}deg)`; document.getElementById('wind-hero-readout').textContent = `${String(st.windDir).padStart(3, '0')}° @ ${Math.round(st.windKt)} KT`; document.getElementById('gust-hero-readout').textContent = `G ${Math.round(st.gustKt)} KT`;
+      document.getElementById('crosswind-readout').textContent = `CROSSWIND: ${Math.round(st.crosswindKt)} KT`; document.getElementById('wind-mph-readout').textContent = `${(st.windKt * 1.15078).toFixed(1)} MPH`;
 
       const peakKt = Math.max(st.windKt, st.gustKt);
       const pinPct = Math.max(2, Math.min(98, (peakKt / 30) * 100));
-      document.getElementById('wind-limit-pin').style.left = `${pinPct}%`;
-
-      const warnEl = document.getElementById('wind-limit-warning');
-      if (peakKt > 20.8) {
-        warnEl.textContent = `⚠ ${Math.round(peakKt)} KT - EXCEEDS MAX LIMIT`;
-        warnEl.className = 'mt-1 px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-[9px] font-mono font-bold text-rose-300 truncate';
+      document.getElementById('wind-limit-pin').style.left = `${pinPct}\%`;  const warnEl = document.getElementById('wind-limit-warning'); if (peakKt > 20.8) { warnEl.textContent = `⚠ ${Math.round(peakKt)} KT - EXCEEDS MAX LIMIT`;
+        warnEl.className = 'mt-1.5 px-2 py-1 rounded bg-rose-500/20 border border-rose-500/50 text-[10px] font-mono font-bold text-rose-300 text-center truncate';
       } else if (peakKt >= 15) {
         warnEl.textContent = `▲ ${Math.round(peakKt)} KT - CAUTION ZONE`;
-        warnEl.className = 'mt-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-[9px] font-mono font-bold text-amber-300 truncate';
+        warnEl.className = 'mt-1.5 px-2 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-bold text-amber-300 text-center truncate';
       } else {
         warnEl.textContent = `✓ ${Math.round(peakKt)} KT - WITHIN LIMITS`;
-        warnEl.className = 'mt-1 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[9px] font-mono font-bold text-emerald-300 truncate';
+        warnEl.className = 'mt-1.5 px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-300 text-center truncate';
       }
 
       document.getElementById('metar-raw').textContent = st.metar;
       document.getElementById('metar-cat-pill').textContent = st.flightCat;
       document.getElementById('metar-summary').textContent =
-        `Wind ${st.windDir}° at ${Math.round(st.windKt)} kt, gusts ${Math.round(st.gustKt)} kt. Vis ${st.vis}. Sky ${st.sky}. Temp ${cToF(st.tempC)}°F, Dew ${cToF(st.dewC)}°F. Alt ${st.altInHg.toFixed(2)} inHg.`;
+        `Wind ${st.windDir}° at${Math.round(st.windKt)} kt, gusts ${Math.round(st.gustKt)} kt. Vis ${st.vis}. Sky ${st.sky}. Temp ${cToF(st.tempC)}°F, Dew ${cToF(st.dewC)}°F. Alt ${st.altInHg.toFixed(2)} inHg.`;
       document.getElementById('taf-raw').textContent = st.taf;
 
-      // Winds Aloft
+      // Winds Aloft (larger text & thicker bars)
       const levels = [
         { label: 'SFC:', mult: 1.0, shift: 0, note: '' },
         { label: '100 FT:', mult: 1.14, shift: 5, note: '' },
@@ -734,42 +719,40 @@
         if (exceeds) anyExceeds = true;
         const barColor = exceeds ? 'bg-rose-500' : kt >= 15 ? 'bg-amber-400' : 'bg-emerald-400';
         return `
-          <div class="grid grid-cols-[56px_1fr_54px_34px] items-center gap-1.5">
-            <span class="text-[10px] text-slate-300 truncate ${lvl.note === 'MAX' ? 'text-rose-300 font-bold' : ''}">${lvl.label}</span>
-            <div class="h-2.5 rounded-sm bg-slate-900 border border-slate-700/70 overflow-hidden">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between text-xs lg:text-[13px] font-bold">
+              <span class="${lvl.note === 'MAX' ? 'text-rose-300' : 'text-slate-100'}">${lvl.label} ${Math.round(kt)} KT${lvl.note === 'MAX' ? ` <span class="text-amber-300">G${Math.round(gust)}</span>` : ''}</span>
+              <span class="text-sky-300">→ ${dir}°</span>
+            </div>
+            <div class="h-3.5 rounded bg-slate-900 border border-slate-700/80 overflow-hidden">
               <div class="h-full ${barColor} transition-all duration-500" style="width: ${pct.toFixed(0)}%;"></div>
             </div>
-            <span class="text-[10px] font-bold text-right ${exceeds ? 'text-amber-300' : 'text-slate-100'}">${Math.round(kt)} KT</span>
-            <span class="text-[9px] text-sky-300 text-right">${dir}°</span>
           </div>
         `;
       }).join('');
       const aloftWarn = document.getElementById('aloft-warning');
       aloftWarn.textContent = anyExceeds ? 'EXCEEDS 20.8 KT LIMIT ALOFT' : 'ALL LEVELS WITHIN 20.8 KT';
-      aloftWarn.className = `text-[9px] font-mono mt-1 truncate ${anyExceeds ? 'text-rose-300' : 'text-emerald-300'}`;
+      aloftWarn.className = `text-xs font-mono font-bold mt-1 truncate ${anyExceeds ? 'text-rose-300' : 'text-emerald-300'}`;
 
       // Local Weather & 7-Day Forecast
       const wxInfo = wmoToInfo(st.wxCode);
       document.getElementById('wx-current-icon').textContent = wxInfo.icon;
-      document.getElementById('wx-current-temp').textContent = `${cToF(st.tempC)}°F`;
-      document.getElementById('wx-current-desc').textContent = wxInfo.label;
-      document.getElementById('wx-current-precip').textContent = `${st.precipChance}%`;
+      document.getElementById('wx-current-temp').textContent = `${cToF(st.tempC)}°F`; document.getElementById('wx-current-desc').textContent = wxInfo.label; document.getElementById('wx-current-precip').textContent = `${st.precipChance}%`;
       if (st.dailyForecast.length > 0) {
         document.getElementById('wx-current-hl').textContent =
-          `${st.dailyForecast[0].hi}° / ${st.dailyForecast[0].lo}°`;
+          `${st.dailyForecast[0].hi}° /${st.dailyForecast[0].lo}°`;
         document.getElementById('wx-forecast-list').innerHTML = st.dailyForecast.map((d) => `
-          <div class="grid grid-cols-[44px_24px_1fr_42px_52px] items-center gap-1 px-1.5 py-0.5 rounded bg-slate-950/45 border border-slate-800/80">
-            <span class="font-bold text-slate-200">${d.day}</span>
-            <span class="text-sm text-center">${d.icon}</span>
-            <span class="text-[9px] text-slate-400 truncate">${d.label}</span>
-            <span class="text-[9px] text-sky-300 text-right">💧${d.precip}%</span>
-            <span class="text-right font-bold text-slate-100">${d.hi}°<span class="text-slate-500">/${d.lo}°</span></span>
+          <div class="grid grid-cols-[54px_26px_68px_1fr] items-center gap-1.5 px-2 py-0.5 rounded bg-slate-950/50 border border-slate-800/80 font-bold">
+            <span class="text-slate-100">${d.day}</span>
+            <span class="text-base text-center leading-none">${d.icon}</span>
+            <span class="text-slate-100">${d.hi}°<span class="text-slate-400">/${d.lo}°</span></span>
+            <span class="text-sky-300 text-right">💧 ${d.precip}%</span>
           </div>
         `).join('');
       } else {
-        document.getElementById('wx-current-hl').textContent = `${cToF(st.tempC) + 4}° / ${cToF(st.tempC) - 16}°`;
+        document.getElementById('wx-current-hl').textContent = `${cToF(st.tempC) + 4}° /${cToF(st.tempC) - 16}°`;
         document.getElementById('wx-forecast-list').innerHTML =
-          `<div class="text-center text-slate-400 py-4 text-[10px]">Loading 7-day Open-Meteo forecast...</div>`;
+          `<div class="text-center text-slate-400 py-4 text-xs">Loading 7-day Open-Meteo forecast...</div>`;
       }
 
       // Pressure Sparkline
@@ -779,14 +762,14 @@
       document.getElementById('pressure-trend').textContent =
         delta > 0.02 ? '(RISING)' : delta < -0.02 ? '(FALLING)' : '(STEADY)';
       document.getElementById('env-temp-dew').innerHTML =
-        `<span>TEMP: ${cToF(st.tempC)}°F</span><span>DEW: ${cToF(st.dewC)}°F</span>`;
+        `<span>TEMP: ${cToF(st.tempC)}°F</span><span>DEW:${cToF(st.dewC)}°F</span>`;
 
       const minP = Math.min(...series);
       const maxP = Math.max(...series);
       const spanP = Math.max(0.03, maxP - minP);
       const coords = series.map((v, i) => {
-        const x = 6 + (i / Math.max(1, series.length - 1)) * 188;
-        const y = 42 - ((v - minP) / spanP) * 30;
+        const x = 6 + (i / Math.max(1, series.length - 1)) * 148;
+        const y = 44 - ((v - minP) / spanP) * 32;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       });
       document.getElementById('pressure-line').setAttribute('points', coords.join(' '));
@@ -794,7 +777,7 @@
       document.getElementById('pressure-dot').setAttribute('cx', last[0]);
       document.getElementById('pressure-dot').setAttribute('cy', last[1]);
 
-      // Active NOTAMs (larger text + tap to open big overlay)
+      // Active NOTAMs
       document.getElementById('notams-heading').textContent = `Active NOTAMs (${st.notams.length})`;
       document.getElementById('notams-list').innerHTML = st.notams.map((n, idx) => `
         <button
@@ -804,10 +787,10 @@
         >
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-start gap-2 min-w-0">
-              <span class="text-amber-400 text-base shrink-0 mt-0.5">⚠</span>
+              <span class="text-amber-400 text-lg shrink-0 mt-0.5">⚠</span>
               <div class="min-w-0">
-                <div class="font-mono text-xs lg:text-[13px] font-bold text-amber-300 leading-snug">${n.title}</div>
-                <div class="font-mono text-[11px] text-slate-300 mt-0.5">${n.sub}</div>
+                <div class="font-mono text-xs lg:text-[14px] font-extrabold text-amber-300 leading-snug">${n.title}</div>
+                <div class="font-mono text-xs text-slate-300 mt-0.5">${n.sub}</div>
               </div>
             </div>
             <span class="text-slate-400 text-sm shrink-0">⤢</span>
@@ -820,7 +803,7 @@
           const n = st.notams[Number(btn.dataset.notamIdx)];
           openModal(
             'NOTAM',
-            `${st.icao} — ${n.sub}`,
+            `${st.icao} —${n.sub}`,
             `<div class="space-y-4">
               <div class="font-mono text-xl lg:text-2xl font-extrabold text-amber-300 leading-snug">${n.title}</div>
               <div class="p-4 rounded-lg bg-slate-950/70 border border-slate-700/70 text-lg text-slate-100 leading-relaxed">${n.detail}</div>
@@ -831,188 +814,33 @@
 
       const windy = document.getElementById('windy-frame');
       if (windyEmbedEnabled) {
-        windy.src = `https://embed.windy.com/embed2.html?lat=${st.lat}&lon=${st.lon}&detailLat=${st.lat}&detailLon=${st.lon}&width=800&height=500&zoom=8&level=surface&overlay=wind&product=ecmwf&metricWind=kt&metricTemp=%C2%B0F`;
-      }
-    }
-
-    function renderKpChart() {
-      const container = document.getElementById('kp-bars');
-      const latest = kpValues[kpValues.length - 1] || 2;
-      const badge = document.getElementById('kp-badge-val');
-      const gpsPill = document.getElementById('gps-status-pill');
-
+        windy.src = `https://embed.windy.com/embed2.html?lat=${st.lat}&lon=${st.lon}&detailLat=${st.lat}&detailLon=${st.lon}&width=800&height=500&zoom=8&level=surface&overlay=wind&product=ecmwf&metricWind=kt&metricTemp=\%C2\%B0F`; } }  function renderKpChart() { const container = document.getElementById('kp-bars'); const latest = kpValues[kpValues.length - 1] \vert{}\vert{} 2; const badge = document.getElementById('kp-badge-val'); const statusWord = document.getElementById('kp-status-word'); const gpsPill = document.getElementById('gps-status-pill');  badge.textContent = `Kp ${Math.round(latest)}`;
       if (latest >= 5) {
-        badge.textContent = `Kp ${Math.round(latest)} (STORM)`;
-        badge.className = 'text-[9px] font-extrabold text-rose-400';
+        badge.className = 'text-xl font-extrabold text-rose-400 leading-none';
+        statusWord.textContent = '(STORM)';
         gpsPill.textContent = 'GPS: DEGRADED';
-        gpsPill.className = 'text-[9px] font-mono font-bold text-rose-400';
+        gpsPill.className = 'text-[10px] font-mono font-bold text-rose-400';
       } else if (latest >= 4) {
-        badge.textContent = `Kp ${Math.round(latest)} (UNSETTLED)`;
-        badge.className = 'text-[9px] font-extrabold text-amber-300';
+        badge.className = 'text-xl font-extrabold text-amber-300 leading-none';
+        statusWord.textContent = '(UNSETTLED)';
         gpsPill.textContent = 'GPS: CAUTION';
-        gpsPill.className = 'text-[9px] font-mono font-bold text-amber-300';
+        gpsPill.className = 'text-[10px] font-mono font-bold text-amber-300';
       } else {
-        badge.textContent = `Kp ${Math.round(latest)} (QUIET)`;
-        badge.className = 'text-[9px] font-extrabold text-emerald-300';
+        badge.className = 'text-xl font-extrabold text-emerald-300 leading-none';
+        statusWord.textContent = '(QUIET)';
         gpsPill.textContent = 'GPS: EXCELLENT';
-        gpsPill.className = 'text-[9px] font-mono font-bold text-emerald-400';
+        gpsPill.className = 'text-[10px] font-mono font-bold text-emerald-400';
       }
 
       container.innerHTML = kpValues.slice(-10).map((val) => {
-        const h = Math.max(12, Math.min(100, (val / 9) * 100));
+        const h = Math.max(14, Math.min(100, (val / 9) * 100));
         const color = val >= 5 ? 'bg-rose-500' : val >= 4 ? 'bg-amber-400' : 'bg-emerald-500';
-        return `<div class="flex-1 rounded-t ${color}" style="height: ${h.toFixed(0)}%;" title="Kp ${val.toFixed(1)}"></div>`;
-      }).join('');
-    }
-
-    const radarCanvas = document.getElementById('radar-canvas');
-    const radarCtx = radarCanvas.getContext('2d');
-    const particles = Array.from({ length: 65 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      speed: 0.002 + Math.random() * 0.003,
-      len: 10 + Math.random() * 14,
-    }));
-
-    function resizeRadarCanvas() {
-      const rect = radarCanvas.parentElement.getBoundingClientRect();
-      radarCanvas.width = Math.max(260, Math.floor(rect.width));
-      radarCanvas.height = Math.max(180, Math.floor(rect.height));
-    }
-
-    function drawRadarFrame(timeMs) {
-      if (windyEmbedEnabled) {
-        requestAnimationFrame(drawRadarFrame);
-        return;
-      }
-      const w = radarCanvas.width;
-      const h = radarCanvas.height;
-      const st = STATIONS[activeStationKey];
-      const t = timeMs * 0.0004;
-
-      radarCtx.fillStyle = '#1b2632';
-      radarCtx.fillRect(0, 0, w, h);
-
-      radarCtx.save();
-      radarCtx.translate(w / 2, h / 2);
-      radarCtx.scale(radarZoom, radarZoom);
-      radarCtx.translate(-w / 2, -h / 2);
-
-      radarCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-      radarCtx.lineWidth = 2;
-      radarCtx.beginPath();
-      radarCtx.moveTo(0, h * 0.68);
-      radarCtx.quadraticCurveTo(w * 0.35, h * 0.62, w * 0.56, h * 0.45);
-      radarCtx.lineTo(w, h * 0.22);
-      radarCtx.stroke();
-
-      radarCtx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
-      radarCtx.lineWidth = 1.5;
-      radarCtx.beginPath();
-      radarCtx.moveTo(w * 0.44, h);
-      radarCtx.lineTo(w * 0.56, h * 0.45);
-      radarCtx.lineTo(w * 0.68, h * 0.88);
-      radarCtx.stroke();
-
-      const cells = [
-        { cx: 0.58, cy: 0.36, r: 82, color: 'rgba(34, 197, 94, 0.36)' },
-        { cx: 0.61, cy: 0.38, r: 50, color: 'rgba(250, 204, 21, 0.48)' },
-        { cx: 0.63, cy: 0.40, r: 24, color: 'rgba(239, 68, 68, 0.62)' },
-        { cx: 0.49, cy: 0.54, r: 54, color: 'rgba(56, 189, 248, 0.28)' },
-      ];
-      cells.forEach((c, i) => {
-        const dx = Math.sin(t + i) * 16;
-        const dy = Math.cos(t * 0.8 + i) * 10;
-        const grad = radarCtx.createRadialGradient(w * c.cx + dx, h * c.cy + dy, 4, w * c.cx + dx, h * c.cy + dy, c.r);
-        grad.addColorStop(0, c.color);
-        grad.addColorStop(1, 'rgba(34, 197, 94, 0)');
-        radarCtx.fillStyle = grad;
-        radarCtx.beginPath();
-        radarCtx.arc(w * c.cx + dx, h * c.cy + dy, c.r, 0, Math.PI * 2);
-        radarCtx.fill();
-      });
-
-      const labels = [
-        { name: 'Fruita', x: 0.39, y: 0.54 },
-        { name: 'Grand Junction', x: 0.50, y: 0.63 },
-        { name: 'Palisade', x: 0.69, y: 0.54 },
-        { name: 'Rifle', x: 0.57, y: 0.31 },
-        { name: 'Montrose', x: 0.57, y: 0.87 },
-      ];
-      radarCtx.font = '600 11px Inter, sans-serif';
-      labels.forEach((lbl) => {
-        const px = w * lbl.x;
-        const py = h * lbl.y;
-        radarCtx.fillStyle = '#0f172a';
-        radarCtx.beginPath();
-        radarCtx.arc(px - 6, py - 4, 3, 0, Math.PI * 2);
-        radarCtx.fill();
-        radarCtx.fillStyle = 'rgba(241, 245, 249, 0.9)';
-        radarCtx.fillText(lbl.name, px, py);
-      });
-
-      if (streamlinesEnabled) {
-        const rad = ((st.windDir - 90) * Math.PI) / 180;
-        const vx = Math.cos(rad);
-        const vy = Math.sin(rad);
-        radarCtx.strokeStyle = 'rgba(186, 230, 253, 0.32)';
-        radarCtx.lineWidth = 1.25;
-        particles.forEach((p) => {
-          p.x += vx * p.speed;
-          p.y += vy * p.speed;
-          if (p.x > 1.05) p.x = -0.05;
-          if (p.x < -0.05) p.x = 1.05;
-          if (p.y > 1.05) p.y = -0.05;
-          if (p.y < -0.05) p.y = 1.05;
-          const sx = p.x * w;
-          const sy = p.y * h;
-          radarCtx.beginPath();
-          radarCtx.moveTo(sx, sy);
-          radarCtx.lineTo(sx - vx * p.len, sy - vy * p.len);
-          radarCtx.stroke();
-        });
-      }
-
-      radarCtx.restore();
-      requestAnimationFrame(drawRadarFrame);
-    }
-
-    async function fetchLiveFeeds() {
-      const icon = document.getElementById('refresh-icon');
-      icon.classList.add('animate-spin');
-      const st = STATIONS[activeStationKey];
-      let usedFaaProxy = false;
-
-      // 1. Live FAA METAR & TAF via Cloudflare Worker proxy
-      try {
-        const faaRes = await fetch(FAA_PROXY_URL);
-        if (faaRes.ok) {
-          const reports = await faaRes.json();
-          if (Array.isArray(reports)) {
-            reports.forEach((rep) => {
-              const code = rep.icaoId;
-              if (!STATIONS[code]) return;
-              if (rep.rawOb) {
-                STATIONS[code].metar = rep.rawOb;
-                usedFaaProxy = true;
-              }
-              if (rep.rawTaf) STATIONS[code].taf = rep.rawTaf;
-              if (rep.fltCat) STATIONS[code].flightCat = rep.fltCat;
-              if (typeof rep.wdir === 'number') STATIONS[code].windDir = rep.wdir;
-              if (typeof rep.wspd === 'number') STATIONS[code].windKt = rep.wspd;
-              if (typeof rep.wgst === 'number') STATIONS[code].gustKt = rep.wgst;
-              if (typeof rep.temp === 'number') STATIONS[code].tempC = rep.temp;
-              if (typeof rep.dewp === 'number') STATIONS[code].dewC = rep.dewp;
-              if (typeof rep.altim === 'number') {
-                STATIONS[code].altInHg = Number((rep.altim * 0.02953).toFixed(2));
-              }
-              if (rep.visib !== undefined) STATIONS[code].vis = `${rep.visib}SM`;
+        return `<div class="flex-1 rounded-t ${color}" style="height: ${h.toFixed(0)}%;" title="Kp ${val.toFixed(1)}"></div>`; }).join(''); }  const radarCanvas = document.getElementById('radar-canvas'); const radarCtx = radarCanvas.getContext('2d'); const particles = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), speed: 0.002 + Math.random() * 0.003, len: 10 + Math.random() * 14, }));  function resizeRadarCanvas() { const rect = radarCanvas.parentElement.getBoundingClientRect(); radarCanvas.width = Math.max(260, Math.floor(rect.width)); radarCanvas.height = Math.max(180, Math.floor(rect.height)); }  function drawRadarFrame(timeMs) { if (windyEmbedEnabled) { requestAnimationFrame(drawRadarFrame); return; } const w = radarCanvas.width; const h = radarCanvas.height; const st = STATIONS[activeStationKey]; const t = timeMs * 0.0004;  radarCtx.fillStyle = '#1b2632'; radarCtx.fillRect(0, 0, w, h);  radarCtx.save(); radarCtx.translate(w / 2, h / 2); radarCtx.scale(radarZoom, radarZoom); radarCtx.translate(-w / 2, -h / 2);  radarCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; radarCtx.lineWidth = 2; radarCtx.beginPath(); radarCtx.moveTo(0, h * 0.68); radarCtx.quadraticCurveTo(w * 0.35, h * 0.62, w * 0.56, h * 0.45); radarCtx.lineTo(w, h * 0.22); radarCtx.stroke();  radarCtx.strokeStyle = 'rgba(56, 189, 248, 0.22)'; radarCtx.lineWidth = 1.5; radarCtx.beginPath(); radarCtx.moveTo(w * 0.44, h); radarCtx.lineTo(w * 0.56, h * 0.45); radarCtx.lineTo(w * 0.68, h * 0.88); radarCtx.stroke();  const cells = [ { cx: 0.58, cy: 0.36, r: 95, color: 'rgba(34, 197, 94, 0.36)' }, { cx: 0.61, cy: 0.38, r: 58, color: 'rgba(250, 204, 21, 0.48)' }, { cx: 0.63, cy: 0.40, r: 28, color: 'rgba(239, 68, 68, 0.62)' }, { cx: 0.49, cy: 0.54, r: 62, color: 'rgba(56, 189, 248, 0.28)' }, ]; cells.forEach((c, i) => { const dx = Math.sin(t + i) * 18; const dy = Math.cos(t * 0.8 + i) * 12; const grad = radarCtx.createRadialGradient(w * c.cx + dx, h * c.cy + dy, 4, w * c.cx + dx, h * c.cy + dy, c.r); grad.addColorStop(0, c.color); grad.addColorStop(1, 'rgba(34, 197, 94, 0)'); radarCtx.fillStyle = grad; radarCtx.beginPath(); radarCtx.arc(w * c.cx + dx, h * c.cy + dy, c.r, 0, Math.PI * 2); radarCtx.fill(); });  const labels = [ { name: 'Fruita', x: 0.39, y: 0.54 }, { name: 'Grand Junction', x: 0.50, y: 0.63 }, { name: 'Palisade', x: 0.69, y: 0.54 }, { name: 'Rifle', x: 0.57, y: 0.31 }, { name: 'Montrose', x: 0.57, y: 0.87 }, ]; radarCtx.font = '600 12px Inter, sans-serif'; labels.forEach((lbl) => { const px = w * lbl.x; const py = h * lbl.y; radarCtx.fillStyle = '#0f172a'; radarCtx.beginPath(); radarCtx.arc(px - 6, py - 4, 3, 0, Math.PI * 2); radarCtx.fill(); radarCtx.fillStyle = 'rgba(241, 245, 249, 0.9)'; radarCtx.fillText(lbl.name, px, py); });  if (streamlinesEnabled) { const rad = ((st.windDir - 90) * Math.PI) / 180; const vx = Math.cos(rad); const vy = Math.sin(rad); radarCtx.strokeStyle = 'rgba(186, 230, 253, 0.32)'; radarCtx.lineWidth = 1.25; particles.forEach((p) => { p.x += vx * p.speed; p.y += vy * p.speed; if (p.x > 1.05) p.x = -0.05; if (p.x < -0.05) p.x = 1.05; if (p.y > 1.05) p.y = -0.05; if (p.y < -0.05) p.y = 1.05; const sx = p.x * w; const sy = p.y * h; radarCtx.beginPath(); radarCtx.moveTo(sx, sy); radarCtx.lineTo(sx - vx * p.len, sy - vy * p.len); radarCtx.stroke(); }); }  radarCtx.restore(); requestAnimationFrame(drawRadarFrame); }  async function fetchLiveFeeds() { const icon = document.getElementById('refresh-icon'); icon.classList.add('animate-spin'); const st = STATIONS[activeStationKey]; let usedFaaProxy = false;  try { const faaRes = await fetch(FAA_PROXY_URL); if (faaRes.ok) { const reports = await faaRes.json(); if (Array.isArray(reports)) { reports.forEach((rep) => { const code = rep.icaoId; if (!STATIONS[code]) return; if (rep.rawOb) { STATIONS[code].metar = rep.rawOb; usedFaaProxy = true; } if (rep.rawTaf) STATIONS[code].taf = rep.rawTaf; if (rep.fltCat) STATIONS[code].flightCat = rep.fltCat; if (typeof rep.wdir === 'number') STATIONS[code].windDir = rep.wdir; if (typeof rep.wspd === 'number') STATIONS[code].windKt = rep.wspd; if (typeof rep.wgst === 'number') STATIONS[code].gustKt = rep.wgst; if (typeof rep.temp === 'number') STATIONS[code].tempC = rep.temp; if (typeof rep.dewp === 'number') STATIONS[code].dewC = rep.dewp; if (typeof rep.altim === 'number') { STATIONS[code].altInHg = Number((rep.altim * 0.02953).toFixed(2)); } if (rep.visib !== undefined) STATIONS[code].vis = `${rep.visib}SM`;
             });
           }
         }
       } catch (_) {}
 
-      // 2. Live Open-Meteo current weather, 6h pressure, & 7-day forecast
       try {
         const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${st.lat}&longitude=${st.lon}&current=temperature_2m,dew_point_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&hourly=pressure_msl,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=celsius&wind_speed_unit=kn&timezone=America%2FDenver&forecast_days=7`;
         const wxRes = await fetch(wxUrl);
@@ -1055,7 +883,6 @@
         }
       } catch (_) {}
 
-      // 3. Live NOAA Kp-Index
       try {
         const kpRes = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
         if (kpRes.ok) {
@@ -1075,16 +902,7 @@
         minute: '2-digit',
         second: '2-digit',
       }).format(new Date());
-      document.getElementById('status-updated-text').textContent = `LIVE - UPDATED ${nowStr} MST`;
-      setTimeout(() => icon.classList.remove('animate-spin'), 450);
-    }
-
-    // ---------- EVENTS ----------
-    document.getElementById('card-expand-metar').addEventListener('click', () => {
-      const st = STATIONS[activeStationKey];
-      openModal(
-        st.flightCat,
-        `${st.icao} — Full METAR Report`,
+      document.getElementById('status-updated-text').textContent = `LIVE - UPDATED ${nowStr} MST`; setTimeout(() => icon.classList.remove('animate-spin'), 450); }  document.getElementById('card-expand-metar').addEventListener('click', () => { const st = STATIONS[activeStationKey]; openModal( st.flightCat, `${st.icao} — Full METAR Report`,
         `<div class="space-y-4">
           <div class="p-4 rounded-lg bg-slate-950/80 border border-slate-700 font-mono text-xl lg:text-2xl font-bold text-white leading-relaxed break-words">${st.metar}</div>
           <div class="text-lg text-slate-200 leading-relaxed">
@@ -1099,89 +917,7 @@
       openModal(
         'TAF',
         `${st.icao} — Terminal Aerodrome Forecast`,
-        `<div class="p-4 rounded-lg bg-slate-950/80 border border-slate-700 font-mono text-lg lg:text-xl font-semibold text-slate-100 leading-relaxed whitespace-pre-line">${st.taf}</div>`
-      );
-    });
-
-    document.getElementById('btn-open-radar-modal').addEventListener('click', () => {
-      const st = STATIONS[activeStationKey];
-      openModal(
-        'RADAR',
-        `${st.icao} — Rain, Snow & Precipitation Radar (Windy.com)`,
+        `<div class="p-4 rounded-lg bg-slate-950/80 border border-slate-700 font-mono text-lg lg:text-xl font-semibold text-slate-100 leading-relaxed whitespace-pre-line">${st.taf}</div>` ); });  document.getElementById('btn-open-radar-modal').addEventListener('click', () => { const st = STATIONS[activeStationKey]; openModal( 'RADAR', `${st.icao} — Rain, Snow & Precipitation Radar (Windy.com)`,
         `<div class="w-full h-[65vh] rounded-lg overflow-hidden border border-slate-700 bg-slate-950">
           <iframe
-            class="w-full h-full border-0"
-            src="https://embed.windy.com/embed2.html?lat=${st.lat}&lon=${st.lon}&detailLat=${st.lat}&detailLon=${st.lon}&width=900&height=600&zoom=8&level=surface&overlay=rain&product=ecmwf&metricWind=kt&metricTemp=%C2%B0F"
-            title="Live Precipitation Radar"
-          ></iframe>
-        </div>`
-      );
-    });
-
-    document.querySelectorAll('.station-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeStationKey = btn.dataset.station;
-        renderStation();
-        fetchLiveFeeds();
-      });
-    });
-
-    document.getElementById('btn-refresh').addEventListener('click', fetchLiveFeeds);
-
-    document.getElementById('btn-toggle-streamlines').addEventListener('click', (e) => {
-      streamlinesEnabled = !streamlinesEnabled;
-      e.currentTarget.textContent = `STREAM: ${streamlinesEnabled ? 'ON' : 'OFF'}`;
-      e.currentTarget.className = streamlinesEnabled
-        ? 'px-2 py-0.5 rounded border border-sky-400/50 bg-sky-500/20 text-sky-200 font-bold cursor-pointer'
-        : 'px-2 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-400 cursor-pointer';
-    });
-
-    document.getElementById('btn-toggle-windy').addEventListener('click', (e) => {
-      windyEmbedEnabled = !windyEmbedEnabled;
-      radarCanvas.classList.toggle('hidden', windyEmbedEnabled);
-      document.getElementById('windy-frame').classList.toggle('hidden', !windyEmbedEnabled);
-      e.currentTarget.className = windyEmbedEnabled
-        ? 'px-2 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 font-bold cursor-pointer'
-        : 'px-2 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-300 hover:text-white cursor-pointer';
-      renderStation();
-    });
-
-    document.getElementById('btn-radar-zoom-in').addEventListener('click', () => {
-      radarZoom = Math.min(1.6, Number((radarZoom + 0.15).toFixed(2)));
-      document.getElementById('radar-zoom-readout').textContent = `${radarZoom.toFixed(1)}x`;
-    });
-
-    document.getElementById('btn-radar-zoom-out').addEventListener('click', () => {
-      radarZoom = Math.max(0.8, Number((radarZoom - 0.15).toFixed(2)));
-      document.getElementById('radar-zoom-readout').textContent = `${radarZoom.toFixed(1)}x`;
-    });
-
-    const showMainHub = (hub) => {
-      document.getElementById('view-aviation').classList.toggle('hidden', hub);
-      document.getElementById('view-main-hub').classList.toggle('hidden', !hub);
-      document.getElementById('tab-main-hub').className = hub
-        ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer'
-        : 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white cursor-pointer';
-      document.getElementById('tab-aviation').className = !hub
-        ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer'
-        : 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white cursor-pointer';
-    };
-    document.getElementById('tab-main-hub').addEventListener('click', () => showMainHub(true));
-    document.getElementById('tab-aviation').addEventListener('click', () => showMainHub(false));
-    document.getElementById('btn-return-aviation').addEventListener('click', () => showMainHub(false));
-
-    window.addEventListener('resize', resizeRadarCanvas);
-    window.addEventListener('load', () => {
-      renderCompassTicks();
-      resizeRadarCanvas();
-      renderStation();
-      renderKpChart();
-      updateClocks();
-      setInterval(updateClocks, 1000);
-      setInterval(fetchLiveFeeds, 300000);
-      fetchLiveFeeds();
-      requestAnimationFrame(drawRadarFrame);
-    });
-  </script>
-</body>
-</html>
+            class="
