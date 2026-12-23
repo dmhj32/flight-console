@@ -1,0 +1,8 @@
+{
+  "name": "Flight Ops Console",
+  "short_name": "Flight Ops",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#0b1118",
+  "theme_color": "#0b1118"
+}
