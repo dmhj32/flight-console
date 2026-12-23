@@ -76,7 +76,6 @@
       animation: pulseDot 2s ease-in-out infinite;
     }
 
-    /* Responsive tablet / smaller viewport fallback */
     @media (max-width: 1360px) {
       html, body {
         overflow-y: auto;
@@ -96,7 +95,6 @@
 
   <!-- ==================== 1. TOP HEADER BAR (64px) ==================== -->
   <header class="glass-card h-[64px] shrink-0 px-4 flex items-center justify-between gap-3">
-    <!-- Left: Station Title + Clocks + Flight Cat Badge -->
     <div class="flex items-center gap-3.5 min-w-0">
       <div class="min-w-0">
         <div class="flex items-center gap-2.5">
@@ -124,7 +122,6 @@
       </div>
     </div>
 
-    <!-- Right: Future-proof MAIN HUB Tab + Quick Airport Buttons + Refresh -->
     <div class="flex items-center gap-2 shrink-0">
       <div class="flex items-end gap-1.5 mr-1">
         <button
@@ -155,7 +152,7 @@
           <button
             id="btn-refresh"
             type="button"
-            title="Refresh live Open-Meteo & NOAA data"
+            title="Refresh live FAA, Open-Meteo & NOAA data"
             class="p-1.5 rounded-md bg-slate-800/90 hover:bg-sky-500/25 border border-slate-600/70 hover:border-sky-400 text-sky-300 transition-all cursor-pointer"
           >
             <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -170,7 +167,7 @@
   <!-- ==================== AVIATION TAB VIEW ==================== -->
   <div id="view-aviation" class="flex-1 min-h-0 flex flex-col gap-2.5">
 
-    <!-- 2. TOP ROW (3 Columns: ~26% | ~44% | ~30%) -->
+    <!-- 2. TOP ROW -->
     <section class="top-bento-grid grid grid-cols-[26fr_44fr_30fr] gap-2.5 h-[56%] min-h-[340px]">
 
       <!-- Top-Left: WIND & COMPASS + DJI Mini 4 Pro Wind Limit Bar -->
@@ -180,7 +177,6 @@
           <span id="compass-station-tag" class="text-[10px] font-mono text-sky-300 bg-slate-900/80 border border-slate-700/70 px-1.5 py-0.5 rounded">KGJT</span>
         </div>
 
-        <!-- Animated SVG Compass Rose -->
         <div class="relative w-[156px] h-[156px] mx-auto my-0.5 shrink-0">
           <svg viewBox="0 0 200 200" class="w-full h-full">
             <defs>
@@ -207,7 +203,6 @@
           </svg>
         </div>
 
-        <!-- Bold WIND / GUST Readout + Crosswind -->
         <div class="font-mono leading-tight">
           <div class="flex items-baseline justify-between gap-2">
             <div id="wind-hero-readout" class="text-xl lg:text-2xl font-extrabold text-white tracking-tight">
@@ -223,7 +218,6 @@
           </div>
         </div>
 
-        <!-- DJI Mini 4 Pro Wind Limit Gauge Bar -->
         <div class="pt-1.5 border-t border-slate-700/60">
           <div class="flex items-center justify-between text-[10px] font-mono mb-1">
             <span class="font-bold text-slate-200 tracking-wider">MINI 4 PRO WIND LIMIT</span>
@@ -233,9 +227,7 @@
             <div class="h-full bg-emerald-500" style="width: 50%;"></div>
             <div class="h-full bg-amber-400" style="width: 19.3%;"></div>
             <div class="h-full bg-rose-500" style="width: 30.7%;"></div>
-            <!-- 20.8 kt redline marker (20.8 / 30 = 69.3%) -->
             <div class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_6px_#fff]" style="left: 69.3%;"></div>
-            <!-- Current wind/gust indicator pin -->
             <div id="wind-limit-pin" class="absolute -top-0.5 w-2.5 h-4 rounded-sm bg-sky-200 border border-slate-950 -translate-x-1/2 transition-all duration-500" style="left: 73%;"></div>
           </div>
           <div class="flex justify-between text-[9px] font-mono text-slate-400 mt-0.5">
@@ -277,12 +269,10 @@
             loading="lazy"
           ></iframe>
 
-          <!-- Top-left badge -->
           <div class="absolute top-2 left-2 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700/80 text-[10px] font-mono text-slate-200 pointer-events-none">
             ⊕ Western CO • <span id="radar-station-label">KGJT</span>
           </div>
 
-          <!-- Bottom-right legend -->
           <div class="absolute bottom-2 right-2 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700/80 text-[9px] font-mono text-emerald-300 pointer-events-none flex items-center gap-2">
             <span>NEXRAD LOOP</span>
             <span class="text-slate-600">|</span>
@@ -295,7 +285,7 @@
       <div class="glass-card p-3 flex flex-col justify-between gap-2 min-h-0">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-200">METAR &amp; TAF</h2>
-          <span id="metar-feed-tag" class="text-[10px] font-mono text-slate-400">OPEN-METEO + ICAO</span>
+          <span id="metar-feed-tag" class="text-[10px] font-mono text-emerald-300">FAA PROXY + OPEN-METEO</span>
         </div>
 
         <div class="bg-slate-950/65 border border-slate-700/60 rounded-lg p-2.5">
@@ -325,10 +315,10 @@
       </div>
     </section>
 
-    <!-- 3. BOTTOM ROW (3 Columns: ~30% | ~35% | ~35%) -->
+    <!-- 3. BOTTOM ROW -->
     <section class="bottom-bento-grid grid grid-cols-[30fr_35fr_35fr] gap-2.5 flex-1 min-h-[215px]">
 
-      <!-- Bottom-Left: WINDS ALOFT (AGL) - DJI MINI 4 PRO HEIGHTS -->
+      <!-- Bottom-Left: WINDS ALOFT -->
       <div class="glass-card p-3 flex flex-col justify-between min-h-0">
         <div class="flex items-center justify-between mb-1">
           <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-200">
@@ -336,9 +326,7 @@
           </h2>
           <span class="text-[9px] font-mono text-sky-300">MAX 400'</span>
         </div>
-        <div id="aloft-rows" class="flex-1 flex flex-col justify-between gap-1.5 font-mono text-[11px]">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="aloft-rows" class="flex-1 flex flex-col justify-between gap-1.5 font-mono text-[11px]"></div>
         <div id="aloft-warning" class="text-[10px] font-mono text-rose-300 mt-1 truncate">
           EXCEEDS DRONE LIMIT 20.8 KT AT 400 FT
         </div>
@@ -356,7 +344,6 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3 flex-1 min-h-0">
-          <!-- Barometric Pressure Trend -->
           <div class="flex flex-col justify-between bg-slate-950/55 border border-slate-700/50 rounded-lg p-2">
             <div class="flex items-start justify-between font-mono">
               <div>
@@ -383,15 +370,12 @@
             </div>
           </div>
 
-          <!-- NOAA Kp-Index Geomagnetic Bar Chart -->
           <div class="flex flex-col justify-between bg-slate-950/55 border border-slate-700/50 rounded-lg p-2">
             <div class="flex items-center justify-between font-mono">
               <span class="text-[9px] uppercase tracking-wider text-slate-400">Kp-Index (NOAA)</span>
               <span id="kp-badge-val" class="text-[10px] font-extrabold text-emerald-300">Kp 2 (QUIET)</span>
             </div>
-            <div id="kp-bars" class="flex-1 flex items-end justify-between gap-1 pt-3 pb-0.5">
-              <!-- 0-9 bars populated dynamically -->
-            </div>
+            <div id="kp-bars" class="flex-1 flex items-end justify-between gap-1 pt-3 pb-0.5"></div>
             <div class="flex justify-between font-mono text-[8px] text-slate-500">
               <span>0</span><span>2</span><span>4</span><span>5</span><span>7</span><span>9</span>
             </div>
@@ -407,9 +391,7 @@
           </h2>
           <span class="text-[9px] font-mono text-slate-400">TAP TO EXPAND</span>
         </div>
-        <div id="notams-list" class="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto slim-scroll pr-0.5">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="notams-list" class="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto slim-scroll pr-0.5"></div>
       </div>
     </section>
   </div>
@@ -448,10 +430,8 @@
   </footer>
 
   <script>
-    /**
-     * Station configurations for Western Colorado DJI Mini 4 Pro operations.
-     * Fallback data ensures zero-error offline/CORS-safe rendering.
-     */
+    const FAA_PROXY_URL = 'https://faa-proxy.dmhj32.workers.dev/?ids=KGJT,KMTJ,KRIL';
+
     const STATIONS = {
       KGJT: {
         icao: 'KGJT',
@@ -541,7 +521,6 @@
     let windyEmbedEnabled = false;
     let kpValues = [1.5, 2.0, 2.2, 1.8, 2.5, 3.0, 2.3, 2.0, 1.7, 2.1];
 
-    // ---------- COMPASS TICKS ----------
     function renderCompassTicks() {
       const g = document.getElementById('compass-ticks');
       g.innerHTML = '';
@@ -561,7 +540,6 @@
       }
     }
 
-    // ---------- CLOCKS ----------
     function updateClocks() {
       const now = new Date();
       const utcHM = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`;
@@ -579,7 +557,6 @@
       return Math.round((c * 9) / 5 + 32);
     }
 
-    // ---------- RENDER STATION ----------
     function renderStation() {
       const st = STATIONS[activeStationKey];
       document.getElementById('header-station-title').textContent = st.title;
@@ -597,14 +574,12 @@
         }`;
       });
 
-      // Compass & Wind
       document.getElementById('compass-arrow').style.transform = `rotate(${st.windDir}deg)`;
       document.getElementById('wind-hero-readout').textContent = `WIND: ${String(st.windDir).padStart(3, '0')}° @ ${Math.round(st.windKt)} KT`;
       document.getElementById('gust-hero-readout').textContent = `G ${Math.round(st.gustKt)} KT`;
       document.getElementById('crosswind-readout').textContent = `CROSSWIND: ${Math.round(st.crosswindKt)} KT`;
       document.getElementById('wind-mph-readout').textContent = `${(st.windKt * 1.15078).toFixed(1)} MPH`;
 
-      // Mini 4 Pro Wind Limit Gauge (scale 0..30 kt)
       const peakKt = Math.max(st.windKt, st.gustKt);
       const pinPct = Math.max(2, Math.min(98, (peakKt / 30) * 100));
       document.getElementById('wind-limit-pin').style.left = `${pinPct}%`;
@@ -621,14 +596,12 @@
         warnEl.className = 'mt-1 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-300 truncate';
       }
 
-      // METAR & TAF
       document.getElementById('metar-raw').textContent = st.metar;
       document.getElementById('metar-cat-pill').textContent = st.flightCat;
       document.getElementById('metar-summary').textContent =
         `Wind ${st.windDir}° at ${Math.round(st.windKt)} kt, gusts ${Math.round(st.gustKt)} kt. Visibility ${st.vis}. Sky ${st.sky}. Temp ${cToF(st.tempC)}°F, Dew Point ${cToF(st.dewC)}°F. Altimeter ${st.altInHg.toFixed(2)} inHg.`;
       document.getElementById('taf-raw').textContent = st.taf;
 
-      // Winds Aloft (AGL)
       const levels = [
         { label: 'SURFACE:', mult: 1.0, shift: 0, note: '' },
         { label: '100 FT:', mult: 1.14, shift: 5, note: '' },
@@ -662,7 +635,6 @@
         : 'ALL AGL LEVELS WITHIN 20.8 KT LIMIT';
       aloftWarn.className = `text-[10px] font-mono mt-1 truncate ${anyExceeds ? 'text-rose-300' : 'text-emerald-300'}`;
 
-      // Environment & Pressure Sparkline
       document.getElementById('pressure-readout').textContent = `${st.altInHg.toFixed(2)} inHg`;
       const series = st.pressureSeries;
       const delta = series[series.length - 1] - series[0];
@@ -684,7 +656,6 @@
       document.getElementById('pressure-dot').setAttribute('cx', last[0]);
       document.getElementById('pressure-dot').setAttribute('cy', last[1]);
 
-      // NOTAMs
       document.getElementById('notams-heading').textContent = `Active NOTAMs (${st.notams.length})`;
       document.getElementById('notams-list').innerHTML = st.notams.map((n, idx) => `
         <button
@@ -708,14 +679,12 @@
         </button>
       `).join('');
 
-      // Sync Windy iframe URL if toggled on
       const windy = document.getElementById('windy-frame');
       if (windyEmbedEnabled) {
         windy.src = `https://embed.windy.com/embed2.html?lat=${st.lat}&lon=${st.lon}&detailLat=${st.lat}&detailLon=${st.lon}&width=800&height=500&zoom=8&level=surface&overlay=wind&product=ecmwf&metricWind=kt&metricTemp=%C2%B0F`;
       }
     }
 
-    // ---------- KP-INDEX BAR CHART ----------
     function renderKpChart() {
       const container = document.getElementById('kp-bars');
       const latest = kpValues[kpValues.length - 1] || 2;
@@ -746,7 +715,6 @@
       }).join('');
     }
 
-    // ---------- ANIMATED WESTERN COLORADO RADAR & WIND PARTICLES ----------
     const radarCanvas = document.getElementById('radar-canvas');
     const radarCtx = radarCanvas.getContext('2d');
     const particles = Array.from({ length: 65 }, () => ({
@@ -772,7 +740,6 @@
       const st = STATIONS[activeStationKey];
       const t = timeMs * 0.0004;
 
-      // Base terrain
       radarCtx.fillStyle = '#1b2632';
       radarCtx.fillRect(0, 0, w, h);
 
@@ -781,7 +748,6 @@
       radarCtx.scale(radarZoom, radarZoom);
       radarCtx.translate(-w / 2, -h / 2);
 
-      // Subtle valley corridors & highways
       radarCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
       radarCtx.lineWidth = 2;
       radarCtx.beginPath();
@@ -798,7 +764,6 @@
       radarCtx.lineTo(w * 0.68, h * 0.88);
       radarCtx.stroke();
 
-      // Moving NEXRAD reflectivity cells
       const cells = [
         { cx: 0.58, cy: 0.36, r: 95, color: 'rgba(34, 197, 94, 0.36)' },
         { cx: 0.61, cy: 0.38, r: 58, color: 'rgba(250, 204, 21, 0.48)' },
@@ -817,7 +782,6 @@
         radarCtx.fill();
       });
 
-      // Local Western Colorado labels
       const labels = [
         { name: 'Fruita', x: 0.39, y: 0.54 },
         { name: 'Grand Junction', x: 0.50, y: 0.63 },
@@ -837,7 +801,6 @@
         radarCtx.fillText(lbl.name, px, py);
       });
 
-      // Animated wind streamlines
       if (streamlinesEnabled) {
         const rad = ((st.windDir - 90) * Math.PI) / 180;
         const vx = Math.cos(rad);
@@ -864,18 +827,56 @@
       requestAnimationFrame(drawRadarFrame);
     }
 
-    // ---------- LIVE API FETCH (ZERO AI) ----------
     async function fetchLiveFeeds() {
       const icon = document.getElementById('refresh-icon');
       icon.classList.add('animate-spin');
       const st = STATIONS[activeStationKey];
+      let usedFaaProxy = false;
 
+      // 1. Live FAA METAR & TAF via Cloudflare Worker proxy
+      try {
+        const faaRes = await fetch(FAA_PROXY_URL);
+        if (faaRes.ok) {
+          const reports = await faaRes.json();
+          if (Array.isArray(reports)) {
+            reports.forEach((rep) => {
+              const code = rep.icaoId;
+              if (!STATIONS[code]) return;
+              if (rep.rawOb) {
+                STATIONS[code].metar = rep.rawOb;
+                usedFaaProxy = true;
+              }
+              if (rep.rawTaf) {
+                STATIONS[code].taf = rep.rawTaf;
+              }
+              if (rep.fltCat) {
+                STATIONS[code].flightCat = rep.fltCat;
+              }
+              if (typeof rep.wdir === 'number') STATIONS[code].windDir = rep.wdir;
+              if (typeof rep.wspd === 'number') STATIONS[code].windKt = rep.wspd;
+              if (typeof rep.wgst === 'number') STATIONS[code].gustKt = rep.wgst;
+              if (typeof rep.temp === 'number') STATIONS[code].tempC = rep.temp;
+              if (typeof rep.dewp === 'number') STATIONS[code].dewC = rep.dewp;
+              if (typeof rep.altim === 'number') {
+                STATIONS[code].altInHg = Number((rep.altim * 0.02953).toFixed(2));
+              }
+              if (rep.visib !== undefined) {
+                STATIONS[code].vis = `${rep.visib}SM`;
+              }
+            });
+          }
+        }
+      } catch (_) {
+        // Keep fallback METAR/TAF cleanly
+      }
+
+      // 2. Live Open-Meteo wind/pressure backup & sparkline
       try {
         const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${st.lat}&longitude=${st.lon}&current=temperature_2m,dew_point_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=pressure_msl&wind_speed_unit=kn&timezone=America%2FDenver&forecast_days=1`;
         const wxRes = await fetch(wxUrl);
         if (wxRes.ok) {
           const wx = await wxRes.json();
-          if (wx.current) {
+          if (wx.current && !usedFaaProxy) {
             st.windKt = Number(wx.current.wind_speed_10m ?? st.windKt);
             st.gustKt = Number(wx.current.wind_gusts_10m ?? st.gustKt);
             st.windDir = Math.round(wx.current.wind_direction_10m ?? st.windDir);
@@ -893,6 +894,7 @@
         // Keep fallback station data cleanly
       }
 
+      // 3. Live NOAA Kp-Index
       try {
         const kpRes = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
         if (kpRes.ok) {
@@ -904,6 +906,7 @@
         // Keep fallback Kp bars cleanly
       }
 
+      document.getElementById('metar-feed-tag').textContent = usedFaaProxy ? 'LIVE FAA PROXY' : 'FALLBACK CACHE';
       renderStation();
       renderKpChart();
 
@@ -917,7 +920,6 @@
       setTimeout(() => icon.classList.remove('animate-spin'), 450);
     }
 
-    // ---------- EVENTS ----------
     document.querySelectorAll('.station-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeStationKey = btn.dataset.station;
@@ -970,7 +972,6 @@
     document.getElementById('tab-aviation').addEventListener('click', () => showMainHub(false));
     document.getElementById('btn-return-aviation').addEventListener('click', () => showMainHub(false));
 
-    // ---------- BOOT ----------
     window.addEventListener('resize', resizeRadarCanvas);
     window.addEventListener('load', () => {
       renderCompassTicks();
