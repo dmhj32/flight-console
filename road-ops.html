@@ -293,12 +293,15 @@
   <!-- TAP-TO-EXPAND OVERLAY MODAL -->
   <div id="expand-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-6" onclick="closeModalOnBackdrop(event, 'expand-modal')">
     <div class="glass-card rounded-2xl max-w-4xl w-full p-5 border border-cyan-400/40">
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center justify-between mb-3 gap-3">
         <div>
           <div id="modal-title" class="font-mono text-lg font-extrabold text-white"></div>
           <div id="modal-meta" class="font-mono text-xs text-cyan-300"></div>
         </div>
-        <button type="button" onclick="closeModal('expand-modal')" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600 cursor-pointer">✕ CLOSE</button>
+        <div class="flex items-center gap-2">
+          <a id="modal-cotrip-link" href="https://www.cotrip.org/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 hover:bg-cyan-500/30">OPEN COTRIP.ORG ↗</a>
+          <button type="button" onclick="closeModal('expand-modal')" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600 cursor-pointer">✕ CLOSE</button>
+        </div>
       </div>
       <div id="modal-body" class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800"></div>
     </div>
@@ -334,12 +337,12 @@
 
   <script>
     const CAMERAS = [
-      { id: 'i70-19', route: 'I-70', label: 'I-70 MP 19.5 · FRUITA', age: '2m ago', status: 'OK' },
-      { id: 'i70-31', route: 'I-70', label: 'I-70 MP 31.2 · GRAND JUNCTION', age: '3m ago', status: 'OK' },
-      { id: 'i70-62', route: 'I-70', label: 'I-70 MP 62.1 · DE BEQUE CANYON', age: '6m ago', status: 'WARN' },
-      { id: 'us50-38', route: 'US-50', label: 'US-50 MP 38.0 · WHITEWATER', age: '4m ago', status: 'OK' },
-      { id: 'us550-82', route: 'US-550', label: 'US-550 · RED MOUNTAIN PASS', age: '11m ago', status: 'ALERT' },
-      { id: 'i70-118', route: 'I-70', label: 'I-70 MP 118 · GLENWOOD CANYON', age: '5m ago', status: 'WARN' },
+      { id: 'i70-19', route: 'I-70', label: 'I-70 MP 19.5 · FRUITA', age: '2m ago', status: 'OK', cotripUrl: 'https://www.cotrip.org/' },
+      { id: 'i70-31', route: 'I-70', label: 'I-70 MP 31.2 · GRAND JUNCTION', age: '3m ago', status: 'OK', cotripUrl: 'https://www.cotrip.org/' },
+      { id: 'i70-62', route: 'I-70', label: 'I-70 MP 62.1 · DE BEQUE CANYON', age: '6m ago', status: 'WARN', cotripUrl: 'https://www.cotrip.org/' },
+      { id: 'us50-38', route: 'US-50', label: 'US-50 MP 38.0 · WHITEWATER', age: '4m ago', status: 'OK', cotripUrl: 'https://www.cotrip.org/' },
+      { id: 'us550-82', route: 'US-550', label: 'US-550 · RED MOUNTAIN PASS', age: '11m ago', status: 'ALERT', cotripUrl: 'https://www.cotrip.org/' },
+      { id: 'i70-118', route: 'I-70', label: 'I-70 MP 118 · GLENWOOD CANYON', age: '5m ago', status: 'WARN', cotripUrl: 'https://www.cotrip.org/' },
     ];
 
     const SCANNERS = [
@@ -373,7 +376,6 @@
     let activeRoute = 'ALL';
     let activeScannerId = 'csp';
     let isPlaying = false;
-    let cacheBust = Date.now();
 
     function loadConfig() {
       try { return JSON.parse(localStorage.getItem('roadOpsConfig') || '{}'); }
@@ -405,7 +407,7 @@
 
       const cardHtml = cam => `
         <button type="button" onclick="openCameraModal('${cam.id}')" class="group relative rounded-xl overflow-hidden border border-slate-700/80 hover:border-cyan-400/70 bg-slate-950 text-left cursor-pointer transition min-h-[140px]">
-          <img src="${makePlaceholderCamSvg(cam.label, cam.route)}&t=${cacheBust}" alt="${cam.label}" class="w-full h-full object-cover opacity-90 group-hover:scale-[1.02] transition" />
+          <img src="${makePlaceholderCamSvg(cam.label, cam.route)}" alt="${cam.label}" class="w-full h-full object-cover opacity-90 group-hover:scale-[1.02] transition" />
           <div class="absolute inset-x-0 top-0 p-2 flex items-center justify-between bg-gradient-to-b from-black/75 to-transparent">
             <span class="font-mono text-[11px] font-bold text-white">${cam.label}</span>
             <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border ${badgeCls(cam.status)}">${cam.age}</span>
@@ -597,7 +599,6 @@
     }
 
     function refreshAllCameras() {
-      cacheBust = Date.now();
       renderCameras();
       updatePollStamp();
     }
@@ -607,6 +608,7 @@
       if (!cam) return;
       document.getElementById('modal-title').textContent = cam.label;
       document.getElementById('modal-meta').textContent = `${cam.route} · UPDATED ${cam.age.toUpperCase()}`;
+      document.getElementById('modal-cotrip-link').href = cam.cotripUrl || 'https://www.cotrip.org/';
       document.getElementById('modal-body').innerHTML = `<img src="${makePlaceholderCamSvg(cam.label, cam.route)}" alt="${cam.label}" class="w-full max-h-[70vh] object-contain" />`;
       document.getElementById('expand-modal').classList.remove('hidden');
       document.getElementById('expand-modal').classList.add('flex');
