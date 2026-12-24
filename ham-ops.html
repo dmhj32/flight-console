@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KE0DON — Ham Radio Console</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1118" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #0b1118;
+      --glass: rgba(16, 26, 38, 0.78);
+      --border: rgba(56, 189, 248, 0.16);
+    }
+    html, body {
+      background: radial-gradient(circle at 18% 0%, rgba(14, 116, 144, 0.14), transparent 40%),
+                  radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
+                  var(--bg);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 999px; }
+    .tx-pulse { animation: pulseTx 1.1s infinite; }
+    @keyframes pulseTx {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6); }
+      50% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- TOP HEADER (~44px) -->
+  <header class="h-11 px-3 flex items-center justify-between border-b border-slate-800/80 bg-[#0b1118]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-xs">RF</div>
+      <div class="leading-tight">
+        <div class="text-xs font-bold tracking-wide text-white flex items-center gap-2">
+          KE0DON <span class="text-cyan-400 font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/30">HAM OPS</span>
+        </div>
+        <div class="text-[10px] text-slate-400 font-mono">FRUITA / W. COLORADO · DM59oc</div>
+      </div>
+    </div>
+
+    <!-- 4-WAY CONSOLE SWITCHER -->
+    <nav class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60">
+      <a href="index.html#hub" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">MAIN HUB</a>
+      <a href="index.html#aviation" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">AVIATION</a>
+      <a href="road-ops.html" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">ROAD &amp; OPS</a>
+      <a href="ham-ops.html" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-sm">HAM OPS</a>
+    </nav>
+
+    <div class="flex items-center gap-2.5">
+      <button id="aresBtn" onclick="toggleAresModal()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-wide bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">ARES / EMERG</button>
+      <div class="text-right font-mono tabular leading-tight">
+        <div id="clockMst" class="text-xs font-bold text-white">--:--:-- MST</div>
+        <div id="clockUtc" class="text-[10px] text-cyan-400">--:--:-- UTC</div>
+      </div>
+      <button onclick="openFeedsModal()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-200 border border-slate-600/50 hover:border-cyan-400/50 transition">FEEDS</button>
+    </div>
+  </header>
+
+  <!-- MAIN BENTO GRID -->
+  <main class="flex-1 p-2.5 grid grid-cols-12 gap-2.5 max-w-[1920px] w-full mx-auto">
+
+    <!-- LEFT COLUMN: NETS + REPEATERS + SIMPLEX (col-span-3) -->
+    <section class="col-span-12 lg:col-span-3 flex flex-col gap-2.5">
+
+      <!-- ACTIVE / UPCOMING NET -->
+      <div class="glass-card p-3">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Active / Upcoming Nets</h2>
+          <span id="netStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">TRACKING</span>
+        </div>
+        <div id="nextNetCard" class="p-2.5 rounded-xl bg-slate-900/70 border border-amber-400/25">
+          <div class="text-sm font-bold text-white" id="nextNetName">Loading...</div>
+          <div class="text-[11px] font-mono text-cyan-300 mt-0.5" id="nextNetFreq">--</div>
+          <div class="mt-2 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="netProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 w-2/3 transition-all"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1 tabular">
+            <span id="nextNetWhen">--</span>
+            <span id="nextNetCountdown" class="text-amber-300 font-semibold">--</span>
+          </div>
+        </div>
+        <div id="netList" class="mt-2 space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- WESTERN SLOPE REPEATERS -->
+      <div class="glass-card p-3 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Quick-Tune Repeaters</h2>
+          <span class="text-[10px] text-slate-400 font-mono">TAP FOR INFO</span>
+        </div>
+        <div id="repeaterList" class="space-y-2 flex-1"></div>
+
+        <!-- 146.520 SIMPLEX CARD -->
+        <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">National Calling Simplex</div>
+            <div class="text-base font-mono font-bold text-white tabular">146.520 MHz <span class="text-[10px] text-slate-300 font-normal">FM · No Tone</span></div>
+          </div>
+          <div class="text-right text-[10px] text-slate-300 font-mono">I-70 Corridor<br/>Book Cliffs</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN: SOLAR + ECHOLINK STATIONS & PTT (col-span-5) -->
+    <section class="col-span-12 lg:col-span-5 flex flex-col gap-2.5">
+
+      <!-- SOLAR & HF PROPAGATION STRIP -->
+      <div class="glass-card p-3">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Solar &amp; HF Propagation</h2>
+          <div class="flex items-center gap-2">
+            <span id="solarUpdated" class="text-[10px] font-mono text-slate-400">Live NOAA / N0NBH</span>
+            <button onclick="fetchSolar()" class="text-[10px] font-mono text-cyan-300 hover:text-cyan-200 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-400/30">↻</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 mb-2 font-mono tabular">
+          <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-700/50 text-center">
+            <div class="text-[10px] text-slate-400">SFI</div>
+            <div id="solarSfi" class="text-lg font-bold text-amber-300">--</div>
+          </div>
+          <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-700/50 text-center">
+            <div class="text-[10px] text-slate-400">Kp / K</div>
+            <div id="solarK" class="text-lg font-bold text-emerald-400">--</div>
+          </div>
+          <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-700/50 text-center">
+            <div class="text-[10px] text-slate-400">A-INDEX</div>
+            <div id="solarA" class="text-lg font-bold text-cyan-300">--</div>
+          </div>
+          <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-700/50 text-center">
+            <div class="text-[10px] text-slate-400">X-RAY</div>
+            <div id="solarXray" class="text-lg font-bold text-white">--</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]" id="hfBands">
+          <div class="p-1.5 rounded bg-slate-900/60 border border-slate-800">80-40m<div class="font-bold text-slate-300">--</div></div>
+          <div class="p-1.5 rounded bg-slate-900/60 border border-slate-800">30-20m<div class="font-bold text-slate-300">--</div></div>
+          <div class="p-1.5 rounded bg-slate-900/60 border border-slate-800">17-15m<div class="font-bold text-slate-300">--</div></div>
+          <div class="p-1.5 rounded bg-slate-900/60 border border-slate-800">12-10m<div class="font-bold text-slate-300">--</div></div>
+        </div>
+        <!-- GENERAL CLASS HF PRIVILEGE STRIP -->
+        <div class="mt-2 px-2 py-1 rounded-lg bg-slate-900/60 border border-slate-800 flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span class="text-cyan-400 font-semibold">GENERAL PHONE:</span>
+          <span>80m: 3.800–4.000</span>
+          <span>40m: 7.175–7.300</span>
+          <span>20m: 14.225–14.350</span>
+        </div>
+      </div>
+
+      <!-- ECHOLINK STATIONS BROWSER & SAFETY DECK -->
+      <div class="glass-card p-3 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            EchoLink Stations &amp; Launcher
+            <span id="elLiveCount" class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-400/30 px-1.5 py-0.5 rounded">Ready</span>
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openEchoLinkWeb()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 hover:bg-cyan-500/30 transition">↗ ECHOLINK WEB</button>
+          </div>
+        </div>
+
+        <!-- EchoLink App-Style Sub-Tabs (Mirroring Screenshot) -->
+        <div class="grid grid-cols-4 gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 mb-2 text-[11px] font-semibold">
+          <button onclick="setElTab('Stations')" id="elTab-Stations" class="py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">Stations</button>
+          <button onclick="setElTab('Favorites')" id="elTab-Favorites" class="py-1.5 rounded-lg text-slate-400 hover:text-white">★ Favorites</button>
+          <button onclick="setElTab('Search')" id="elTab-Search" class="py-1.5 rounded-lg text-slate-400 hover:text-white">🔍 Search</button>
+          <button onclick="setElTab('Safety')" id="elTab-Safety" class="py-1.5 rounded-lg text-slate-400 hover:text-white">TX / DTMF</button>
+        </div>
+
+        <!-- EchoLink View Container -->
+        <div id="elView" class="flex-1 overflow-y-auto max-h-[360px] pr-1 space-y-1.5"></div>
+
+        <!-- Bottom Action Strip -->
+        <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+          <div class="text-[10px] font-mono text-slate-400 truncate" id="elSelectedStatus">Tap any station to copy node # &amp; launch EchoLink Web.</div>
+          <button onclick="copyNodeAndLaunch('9999', '*ECHOTEST*')" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-slate-800 text-amber-300 border border-amber-400/30 hover:bg-slate-700">*ECHOTEST*</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: TOUCH QSO LOGGER + RECENT LOG (col-span-4) -->
+    <section class="col-span-12 lg:col-span-4 flex flex-col gap-2.5">
+
+      <!-- QUICK QSO LOGGER -->
+      <div class="glass-card p-3">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Touch Quick QSO Log</h2>
+          <span class="text-[10px] font-mono text-slate-400" id="qsoPendingBadge">0 saved locally</span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex gap-1.5">
+            <input id="qsoCall" type="text" placeholder="CALLSIGN (e.g. K0WSC)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-sm uppercase focus:outline-none focus:border-cyan-400" />
+            <button onclick="lookupCallsign()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-cyan-300 text-xs font-bold hover:border-cyan-400">QRZ</button>
+          </div>
+
+          <!-- Band Pills -->
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase font-semibold mb-1">Band</div>
+            <div class="grid grid-cols-5 gap-1" id="bandPills">
+              <button type="button" onclick="selectBand('2m')" class="band-btn py-1.5 rounded-lg text-xs font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">2m</button>
+              <button type="button" onclick="selectBand('70cm')" class="band-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700">70cm</button>
+              <button type="button" onclick="selectBand('40m')" class="band-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700">40m</button>
+              <button type="button" onclick="selectBand('20m')" class="band-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700">20m</button>
+              <button type="button" onclick="selectBand('EL')" class="band-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700">EL</button>
+            </div>
+          </div>
+
+          <!-- Mode Pills -->
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase font-semibold mb-1">Mode</div>
+            <div class="grid grid-cols-4 gap-1" id="modePills">
+              <button type="button" onclick="selectMode('FM')" class="mode-btn py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">FM</button>
+              <button type="button" onclick="selectMode('SSB')" class="mode-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700">SSB</button>
+              <button type="button" onclick="selectMode('ECHOLINK')" class="mode-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700">ECHOLINK</button>
+              <button type="button" onclick="selectMode('DMR')" class="mode-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700">DMR</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input id="qsoRstSent" type="text" value="59" placeholder="RST Sent" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs text-center" />
+            <input id="qsoRstRcvd" type="text" value="59" placeholder="RST Rcvd" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs text-center" />
+          </div>
+          <input id="qsoNotes" type="text" placeholder="Notes / Freq / Node (e.g. CO-Conn Net)" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-xs" />
+
+          <button onclick="logQso()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs tracking-wide uppercase hover:opacity-95 transition">
+            + Log QSO (UTC Timestamp)
+          </button>
+        </div>
+      </div>
+
+      <!-- RECENT CONTACTS LOG -->
+      <div class="glass-card p-3 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Recent QSOs</h2>
+          <div class="flex items-center gap-1">
+            <button onclick="exportAdif()" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-cyan-300 hover:border-cyan-400">ADIF</button>
+            <button onclick="exportCsv()" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-emerald-300 hover:border-emerald-400">CSV</button>
+            <label class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-amber-300 cursor-pointer hover:border-amber-400">
+              IMP
+              <input type="file" accept=".json,.csv" onchange="importCsv(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div id="qsoLogList" class="space-y-1.5 flex-1 overflow-y-auto max-h-60 pr-1 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM STATUS BAR (~40px) -->
+  <footer class="h-10 px-3 border-t border-slate-800/80 bg-[#0b1118]/95 flex items-center justify-between text-[11px] font-mono tabular">
+    <div class="flex items-center gap-4 truncate">
+      <span id="footerNet" class="text-amber-300">NET: Checking schedule...</span>
+      <a href="https://www.broadcastify.com/listen/feed/20608" target="_blank" rel="noopener" class="text-cyan-300 hover:underline">🔊 BC 20608 (CO-Conn Audio)</a>
+      <span id="footerKp" class="text-emerald-400">Kp: --</span>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <span id="footerMic" class="text-slate-400">QTH: FRUITA, CO</span>
+      <button onclick="toggleFullscreen()" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 hover:text-white">⛶</button>
+    </div>
+  </footer>
+
+  <!-- CENTERED MODAL OVERLAY -->
+  <div id="modalOverlay" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4" onclick="closeModal()">
+    <div class="glass-card max-w-lg w-full p-4 border-cyan-400/30" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modalTitle" class="text-sm font-bold text-white uppercase tracking-wide">Details</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div id="modalBody" class="text-xs text-slate-200 space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PROXY = "https://faa-proxy.dmhj32.workers.dev";
+    const proxyUrl = () => localStorage.getItem("ham_proxy_url") || DEFAULT_PROXY;
+
+    // --- STATIC DATA: WESTERN SLOPE REPEATERS ---
+    const REPEATERS = [
+      {
+        name: "Colorado Connection",
+        freq: "146.940 MHz",
+        offset: "-0.600",
+        tone: "PL 88.5",
+        site: "Grand Mesa / Western Slope",
+        mode: "Analog · Linked",
+        status: "ACTIVE",
+        broadcastify: "https://www.broadcastify.com/listen/feed/20608",
+        notes: "Statewide linked repeater network. Hosts daily nets and connects Front Range to Western Slope."
+      },
+      {
+        name: "WestCO Black Ridge",
+        freq: "147.240 MHz",
+        offset: "+0.600",
+        tone: "PL 107.2",
+        site: "Black Ridge / Fruita",
+        mode: "Analog · Local",
+        status: "STANDBY",
+        notes: "Strong coverage across Fruita, Grand Junction, and the Grand Valley floor."
+      },
+      {
+        name: "SkyHubLink",
+        freq: "447.825 MHz",
+        offset: "-5.000",
+        tone: "PL 100.0",
+        site: "Western Slope Linked",
+        mode: "AllStar / DMR / EchoLink",
+        status: "LINKED",
+        notes: "Wide-area linked amateur radio network covering Colorado and surrounding regions."
+      }
+    ];
+
+    // --- STATIC DATA: NET SCHEDULE (MST) ---
+    const NETS = [
+      { name: "Colorado Connection Daily Net", day: -1, hour: 19, min: 0, freq: "146.940 MHz · PL 88.5" },
+      { name: "Mesa County ARES Net", day: 1, hour: 19, min: 30, freq: "146.940 / 147.240 MHz" },
+      { name: "SkyHubLink Evening Net", day: 3, hour: 20, min: 0, freq: "447.825 MHz · PL 100.0" },
+      { name: "Western Slope Swap Net", day: 0, hour: 20, min: 0, freq: "146.940 MHz · PL 88.5" }
+    ];
+
+    // --- FAVORITE ECHOLINK NODES ---
+    const DEFAULT_FAVS = [
+      { callsign: "*ECHOTEST*", node: "9999", location: "Audio Test Server", type: "Conferences", status: "ON" },
+      { callsign: "*COLORADO*", node: "", location: "Colorado Conference", type: "Conferences", status: "ON" },
+      { callsign: "*SKYHUB*", node: "", location: "SkyHubLink", type: "Conferences", status: "ON" },
+      { callsign: "K0WSC-R", node: "", location: "Grand Junction / W. CO", type: "Repeaters", status: "ON" }
+    ];
+
+    let selectedBand = "2m";
+    let selectedMode = "FM";
+    let currentElTab = "Stations";
+    let elStations = [];
+    let elFilterType = "";
+    let txTimer = null;
+    let txSeconds = 0;
+
+    // --- CLOCK ---
+    function updateClocks() {
+      const now = new Date();
+      document.getElementById("clockUtc").textContent = now.toISOString().substring(11, 19) + " UTC";
+      document.getElementById("clockMst").textContent = now.toLocaleTimeString("en-US", {
+        timeZone: "America/Denver",
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }) + " MST";
+    }
+    setInterval(updateClocks, 1000);
+    updateClocks();
+
+    // --- RENDER REPEATERS ---
+    function renderRepeaters() {
+      const el = document.getElementById("repeaterList");
+      el.innerHTML = REPEATERS.map((r, i) => `
+        <button onclick="openRepeaterModal(${i})" class="w-full text-left p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60 hover:border-cyan-400/50 transition">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-white">${r.name}</span>
+            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded ${r.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30'}">${r.status}</span>
+          </div>
+          <div class="text-sm font-mono font-bold text-cyan-300 mt-0.5 tabular">${r.freq} <span class="text-[10px] text-slate-400 font-normal">${r.offset} · ${r.tone}</span></div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${r.site}</div>
+        </button>
+      `).join("");
+    }
+
+    function openRepeaterModal(i) {
+      const r = REPEATERS[i];
+      document.getElementById("modalTitle").textContent = r.name;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="grid grid-cols-3 gap-2 font-mono text-center">
+          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-700"><div class="text-[10px] text-slate-400">FREQ</div><div class="text-sm font-bold text-cyan-300">${r.freq}</div></div>
+          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-700"><div class="text-[10px] text-slate-400">OFFSET</div><div class="text-sm font-bold text-white">${r.offset}</div></div>
+          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-700"><div class="text-[10px] text-slate-400">TONE</div><div class="text-sm font-bold text-emerald-300">${r.tone}</div></div>
+        </div>
+        <p class="text-slate-300">${r.notes}</p>
+        <div class="text-[11px] font-mono text-slate-400">Mode: ${r.mode} · Site: ${r.site}</div>
+        ${r.broadcastify ? `<a href="${r.broadcastify}" target="_blank" rel="noopener" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-bold">🔊 Listen Live on Broadcastify</a>` : ""}
+      `;
+      showModal();
+    }
+
+    // --- NET COUNTDOWN ---
+    function updateNets() {
+      const now = new Date();
+      const denverNow = new Date(now.toLocaleString("en-US", { timeZone: "America/Denver" }));
+      const computed = NETS.map(n => {
+        let next = new Date(denverNow);
+        next.setHours(n.hour, n.min, 0, 0);
+        if (n.day === -1) {
+          if (next <= denverNow) next.setDate(next.getDate() + 1);
+        } else {
+          let diffDays = (n.day - denverNow.getDay() + 7) % 7;
+          if (diffDays === 0 && next <= denverNow) diffDays = 7;
+          next.setDate(next.getDate() + diffDays);
+        }
+        const mins = Math.max(0, Math.round((next - denverNow) / 60000));
+        return { ...n, next, mins };
+      }).sort((a, b) => a.mins - b.mins);
+
+      const top = computed[0];
+      const hrs = Math.floor(top.mins / 60);
+      const rem = top.mins % 60;
+      const cd = hrs > 0 ? `T-${hrs}h ${rem}m` : `T-${rem}m`;
+
+      document.getElementById("nextNetName").textContent = top.name;
+      document.getElementById("nextNetFreq").textContent = top.freq;
+      document.getElementById("nextNetWhen").textContent = top.next.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " MST";
+      document.getElementById("nextNetCountdown").textContent = cd;
+      document.getElementById("footerNet").textContent = `NEXT NET: ${top.name} (${cd})`;
+      const pct = Math.max(8, Math.min(100, 100 - (top.mins / 1440) * 100));
+      document.getElementById("netProgressBar").style.width = pct + "%";
+
+      document.getElementById("netList").innerHTML = computed.slice(1).map(n => {
+        const h = Math.floor(n.mins / 60);
+        const m = n.mins % 60;
+        return `<div class="px-2 py-1.5 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between text-[11px]">
+          <span class="text-slate-200 truncate pr-2">${n.name}</span>
+          <span class="font-mono text-slate-400 shrink-0">${h}h ${m}m</span>
+        </div>`;
+      }).join("");
+    }
+    setInterval(updateNets, 30000);
+    updateNets();
+
+    // --- SOLAR & HF ---
+    function colorBand(val) {
+      const v = (val || "").toLowerCase();
+      if (v.includes("good")) return "text-emerald-400";
+      if (v.includes("fair")) return "text-amber-300";
+      if (v.includes("poor")) return "text-rose-400";
+      return "text-slate-300";
+    }
+
+    async function fetchSolar() {
+      try {
+        const res = await fetch(`${proxyUrl()}/solar`);
+        if (res.ok) {
+          const d = await res.json();
+          document.getElementById("solarSfi").textContent = d.sfi || "--";
+          document.getElementById("solarK").textContent = d.kindex || "--";
+          document.getElementById("solarA").textContent = d.aindex || "--";
+          document.getElementById("solarXray").textContent = d.xray || "--";
+          document.getElementById("footerKp").textContent = `Kp: ${d.kindex || "--"}`;
+          document.getElementById("solarUpdated").textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const bandKeys = ["80m-40m", "30m-20m", "17m-15m", "12m-10m"];
+          document.getElementById("hfBands").innerHTML = bandKeys.map(k => {
+            const b = (d.bands && d.bands[k]) || { day: "--", night: "--" };
+            return `<div class="p-1.5 rounded bg-slate-900/60 border border-slate-800">
+              <div class="text-slate-400">${k}</div>
+              <div class="font-bold ${colorBand(b.day)}">${b.day}</div>
+            </div>`;
+          }).join("");
+          return;
+        }
+      } catch (e) { /* Fallback to direct NOAA Kp */ }
+
+      try {
+        const r = await fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json");
+        const arr = await r.json();
+        const latest = arr[arr.length - 1];
+        const kp = latest ? latest[1] : "--";
+        document.getElementById("solarK").textContent = kp;
+        document.getElementById("footerKp").textContent = `Kp: ${kp} (NOAA)`;
+      } catch (e) {}
+    }
+    fetchSolar();
+
+    // --- ECHOLINK STATIONS & SAFETY DECK ---
+    async function fetchEchoLink() {
+      try {
+        const res = await fetch(`${proxyUrl()}/echolink`);
+        if (res.ok) {
+          const d = await res.json();
+          elStations = d.stations || [];
+          document.getElementById("elLiveCount").textContent = `${elStations.length.toLocaleString()} live`;
+          renderElView();
+        }
+      } catch (e) {
+        document.getElementById("elLiveCount").textContent = "Offline / Ready";
+      }
+    }
+    fetchEchoLink();
+
+    function setElTab(tab) {
+      currentElTab = tab;
+      elFilterType = "";
+      ["Stations", "Favorites", "Search", "Safety"].forEach(t => {
+        const btn = document.getElementById("elTab-" + t);
+        if (t === tab) {
+          btn.className = "py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/30";
+        } else {
+          btn.className = "py-1.5 rounded-lg text-slate-400 hover:text-white";
+        }
+      });
+      renderElView();
+    }
+
+    function openElCategory(cat) {
+      elFilterType = cat;
+      currentElTab = "List";
+      renderElView();
+    }
+
+    function renderElView() {
+      const box = document.getElementById("elView");
+      if (currentElTab === "Stations") {
+        const countBy = (type) => elStations.filter(s => s.type === type).length || "—";
+        const items = [
+          { label: "*ECHOTEST*", sub: "Audio test server (Node 9999)", action: "copyNodeAndLaunch('9999', '*ECHOTEST*')", badge: "TEST" },
+          { label: "Locations", sub: "Filter North America / Colorado (0)", action: "openElCategory('Colorado')", badge: "REGION" },
+          { label: "Repeaters", sub: "Linked VHF/UHF Repeaters (-R)", action: "openElCategory('Repeaters')", badge: countBy("Repeaters") },
+          { label: "Links", sub: "Simplex Gateways (-L)", action: "openElCategory('Links')", badge: countBy("Links") },
+          { label: "Conferences", sub: "Linked conference servers (*)", action: "openElCategory('Conferences')", badge: countBy("Conferences") },
+          { label: "Users", sub: "Online operators ready for QSO", action: "openElCategory('Users')", badge: countBy("Users") },
+          { label: "Recent QSOs", sub: "Jump to local logged contacts", action: "document.getElementById('qsoLogList').scrollIntoView({behavior:'smooth'})", badge: "LOG" },
+          { label: "Call CQ", sub: "Launch EchoLink Web Call CQ", action: "openEchoLinkWeb()", badge: "WEB" }
+        ];
+        box.innerHTML = items.map(it => `
+          <button onclick="${it.action}" class="w-full p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-400/40 flex items-center justify-between text-left transition">
+            <div>
+              <div class="text-xs font-bold text-white">${it.label}</div>
+              <div class="text-[10px] text-slate-400">${it.sub}</div>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">${it.badge}</span>
+          </button>
+        `).join("");
+        return;
+      }
+
+      if (currentElTab === "Favorites") {
+        box.innerHTML = DEFAULT_FAVS.map(s => `
+          <button onclick="copyNodeAndLaunch('${s.node || s.callsign}', '${s.callsign}')" class="w-full p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-400/40 flex items-center justify-between text-left">
+            <div>
+              <div class="text-xs font-mono font-bold text-emerald-300">${s.callsign}</div>
+              <div class="text-[10px] text-slate-400">${s.location}</div>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${s.node || "CONNECT"}</span>
+          </button>
+        `).join("");
+        return;
+      }
+
+      if (currentElTab === "Search") {
+        box.innerHTML = `
+          <input id="elSearchInput" oninput="filterElSearch(this.value)" type="text" placeholder="Search callsign, city, or CO..." class="w-full px-3 py-2 mb-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-cyan-400" />
+          <div id="elSearchResults" class="space-y-1.5 text-[11px] text-slate-400">Type to filter ${elStations.length || "live"} stations...</div>
+        `;
+        return;
+      }
+
+      if (currentElTab === "List") {
+        const list = elStations.filter(s => {
+          if (elFilterType === "Colorado") return /CO|COLORADO|DENVER|FRUITA|GRAND/i.test(s.location + s.callsign);
+          return s.type === elFilterType;
+        }).slice(0, 60);
+        box.innerHTML = `
+          <button onclick="setElTab('Stations')" class="mb-2 text-[10px] font-mono text-cyan-300 hover:underline">← Back to Stations</button>
+          ${list.length ? list.map(s => `
+            <button onclick="copyNodeAndLaunch('${s.node || s.callsign}', '${s.callsign}')" class="w-full p-2 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-cyan-400/40 flex items-center justify-between text-left">
+              <div class="truncate pr-2">
+                <span class="font-mono text-xs font-bold text-white">${s.callsign}</span>
+                <span class="text-[10px] text-slate-400 ml-1">${s.location}</span>
+              </div>
+              <span class="text-[9px] font-mono shrink-0 ${/ON/i.test(s.status) ? 'text-emerald-400' : 'text-amber-300'}">${s.status || "ON"}</span>
+            </button>
+          `).join("") : `<div class="text-xs text-slate-400 p-2">No live entries loaded yet. Verify /echolink is deployed on faa-proxy.</div>`}
+        `;
+        return;
+      }
+
+      if (currentElTab === "Safety") {
+        box.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-700 space-y-2.5 text-center">
+            <div class="text-[11px] font-mono text-slate-300">TX Watchdog Timer (3:00 Max Repeater Timeout)</div>
+            <button id="txWatchBtn" onclick="toggleTxTimer()" class="w-full py-4 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-200 font-bold text-sm tracking-wide">
+              START TX TIMER (00:00 / 03:00)
+            </button>
+            <div class="grid grid-cols-4 gap-1.5 font-mono text-[11px]">
+              <button onclick="copyDtmf('#', 'DISCONNECT')" class="py-2 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 font-bold"># DISC</button>
+              <button onclick="copyDtmf('*0', 'STATUS')" class="py-2 rounded-lg bg-slate-800 border border-slate-600 text-cyan-300">*0 STAT</button>
+              <button onclick="copyDtmf('08', 'INFO')" class="py-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-200">08 INFO</button>
+              <button onclick="copyDtmf('9999', 'TEST')" class="py-2 rounded-lg bg-slate-800 border border-slate-600 text-amber-300">9999</button>
+            </div>
+            <div class="text-[10px] text-slate-400">One active EchoLink session per callsign (KE0DON).</div>
+          </div>
+        `;
+      }
+    }
+
+    function filterElSearch(q) {
+      const box = document.getElementById("elSearchResults");
+      if (!q.trim()) { box.innerHTML = "Type a callsign or location..."; return; }
+      const term = q.toLowerCase();
+      const hits = elStations.filter(s => (s.callsign + " " + s.location).toLowerCase().includes(term)).slice(0, 30);
+      box.innerHTML = hits.length ? hits.map(s => `
+        <button onclick="copyNodeAndLaunch('${s.node || s.callsign}', '${s.callsign}')" class="w-full p-2 rounded-lg bg-slate-900/60 border border-slate-800 flex items-center justify-between text-left">
+          <span class="font-mono text-xs text-white font-bold">${s.callsign} <span class="text-[10px] text-slate-400 font-normal">${s.location}</span></span>
+          <span class="text-[9px] font-mono text-emerald-400">${s.status || "ON"}</span>
+        </button>
+      `).join("") : "No matches.";
+    }
+
+    function toggleTxTimer() {
+      const btn = document.getElementById("txWatchBtn");
+      if (txTimer) {
+        clearInterval(txTimer);
+        txTimer = null;
+        txSeconds = 0;
+        btn.classList.remove("tx-pulse", "bg-rose-600");
+        btn.textContent = "START TX TIMER (00:00 / 03:00)";
+        return;
+      }
+      txSeconds = 0;
+      btn.classList.add("tx-pulse", "bg-rose-600");
+      txTimer = setInterval(() => {
+        txSeconds++;
+        const m = String(Math.floor(txSeconds / 60)).padStart(2, "0");
+        const s = String(txSeconds % 60).padStart(2, "0");
+        btn.textContent = `TX ACTIVE (${m}:${s} / 03:00) — TAP TO STOP`;
+        if (txSeconds >= 180) {
+          clearInterval(txTimer);
+          txTimer = null;
+          btn.textContent = "⚠ 3:00 TIMEOUT REACHED — UNKEY!";
+        }
+      }, 1000);
+    }
+
+    function copyDtmf(code, label) {
+      navigator.clipboard?.writeText(code);
+      document.getElementById("elSelectedStatus").textContent = `Copied DTMF ${code} (${label})`;
+    }
+
+    function copyNodeAndLaunch(node, name) {
+      navigator.clipboard?.writeText(node);
+      document.getElementById("elSelectedStatus").textContent = `Copied ${name} (${node}) → opening EchoLink Web`;
+      openEchoLinkWeb();
+    }
+
+    function openEchoLinkWeb() {
+      window.open("https://webapp.echolink.org", "EchoLinkWeb", "width=980,height=720");
+    }
+
+    // --- QSO LOGGER (localStorage) ---
+    function getQsos() {
+      try { return JSON.parse(localStorage.getItem("ham_qsos") || "[]"); } catch { return []; }
+    }
+    function saveQsos(list) {
+      localStorage.setItem("ham_qsos", JSON.stringify(list));
+      renderQsos();
+    }
+    function selectBand(b) {
+      selectedBand = b;
+      document.querySelectorAll(".band-btn").forEach(el => {
+        const active = el.textContent.trim() === b;
+        el.className = active
+          ? "band-btn py-1.5 rounded-lg text-xs font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40"
+          : "band-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700";
+      });
+    }
+    function selectMode(m) {
+      selectedMode = m;
+      document.querySelectorAll(".mode-btn").forEach(el => {
+        const active = el.textContent.trim() === m;
+        el.className = active
+          ? "mode-btn py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+          : "mode-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700";
+      });
+    }
+    function logQso() {
+      const call = document.getElementById("qsoCall").value.trim().toUpperCase();
+      if (!call) return;
+      const now = new Date();
+      const entry = {
+        date: now.toISOString().slice(0, 10).replace(/-/g, ""),
+        time: now.toISOString().slice(11, 16).replace(":", ""),
+        iso: now.toISOString(),
+        call,
+        band: selectedBand,
+        mode: selectedMode,
+        rstSent: document.getElementById("qsoRstSent").value.trim() || "59",
+        rstRcvd: document.getElementById("qsoRstRcvd").value.trim() || "59",
+        notes: document.getElementById("qsoNotes").value.trim()
+      };
+      const list = getQsos();
+      list.unshift(entry);
+      saveQsos(list);
+      document.getElementById("qsoCall").value = "";
+      document.getElementById("qsoNotes").value = "";
+    }
+    function renderQsos() {
+      const list = getQsos();
+      document.getElementById("qsoPendingBadge").textContent = `${list.length} saved locally`;
+      const el = document.getElementById("qsoLogList");
+      if (!list.length) {
+        el.innerHTML = `<div class="text-slate-500 text-center py-6 font-mono text-[11px]">No QSOs logged yet.</div>`;
+        return;
+      }
+      el.innerHTML = list.slice(0, 25).map(q => `
+        <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800 flex items-center justify-between font-mono">
+          <div>
+            <span class="text-white font-bold">${q.call}</span>
+            <span class="text-[10px] text-cyan-300 ml-1">${q.band} ${q.mode}</span>
+            <div class="text-[10px] text-slate-400">${q.notes || "—"}</div>
+          </div>
+          <div class="text-right text-[10px] text-slate-400">
+            <div>${q.time.slice(0,2)}:${q.time.slice(2,4)}Z</div>
+            <div>${q.rstSent}/${q.rstRcvd}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+    function lookupCallsign() {
+      const call = document.getElementById("qsoCall").value.trim().toUpperCase();
+      if (!call) return;
+      window.open(`https://www.qrz.com/db/${encodeURIComponent(call)}`, "_blank", "noopener");
+    }
+    function exportAdif() {
+      const list = getQsos();
+      const lines = ["<ADIF_VER:5>3.1.0", "<EOH>"];
+      list.forEach(q => {
+        lines.push(`<CALL:${q.call.length}>${q.call}<BAND:${q.band.length}>${q.band}<MODE:${q.mode.length}>${q.mode}<QSO_DATE:8>${q.date}<TIME_ON:4>${q.time}<RST_SENT:${q.rstSent.length}>${q.rstSent}<RST_RCVD:${q.rstRcvd.length}>${q.rstRcvd}<COMMENT:${q.notes.length}>${q.notes}<EOR>`);
+      });
+      downloadFile("KE0DON_log.adi", lines.join("\n"));
+    }
+    function exportCsv() {
+      const list = getQsos();
+      const rows = ["date,time,call,band,mode,rstSent,rstRcvd,notes"];
+      list.forEach(q => rows.push(`${q.date},${q.time},${q.call},${q.band},${q.mode},${q.rstSent},${q.rstRcvd},"${(q.notes || "").replace(/"/g, '""')}"`));
+      downloadFile("KE0DON_log.csv", rows.join("\n"));
+    }
+    function importCsv(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = reader.result.split(/\r?\n/).slice(1).filter(Boolean);
+        const existing = getQsos();
+        lines.forEach(line => {
+          const p = line.split(",");
+          if (p[2]) existing.unshift({ date: p[0], time: p[1], call: p[2], band: p[3] || "2m", mode: p[4] || "FM", rstSent: p[5] || "59", rstRcvd: p[6] || "59", notes: (p[7] || "").replace(/^"|"$/g, "") });
+        });
+        saveQsos(existing);
+      };
+      reader.readAsText(file);
+    }
+    function downloadFile(name, text) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+      a.download = name;
+      a.click();
+    }
+
+    // --- MODALS ---
+    function showModal() {
+      const m = document.getElementById("modalOverlay");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeModal() {
+      const m = document.getElementById("modalOverlay");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    function toggleAresModal() {
+      document.getElementById("modalTitle").textContent = "ARES / Emergency Quick Reference";
+      document.getElementById("modalBody").innerHTML = `
+        <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 font-mono">
+          <div class="text-rose-300 font-bold">MRA / Mesa County ARES</div>
+          <div>146.940 MHz (-0.600, PL 88.5) — CO-Conn</div>
+          <div>147.240 MHz (+0.600, PL 107.2) — Black Ridge</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 font-mono">
+          <div class="text-emerald-300 font-bold">Simplex Calling</div>
+          <div>146.520 MHz FM (No Tone) — National Calling</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 font-mono">
+          <div class="text-cyan-300 font-bold">NOAA Weather Radio</div>
+          <div>162.550 MHz (WX1) — Grand Mesa / Grand Junction</div>
+        </div>
+      `;
+      showModal();
+    }
+    function openFeedsModal() {
+      document.getElementById("modalTitle").textContent = "Feeds & Endpoint Config";
+      document.getElementById("modalBody").innerHTML = `
+        <label class="block text-[11px] text-slate-400">Cloudflare Worker Proxy URL (saved locally in browser)</label>
+        <input id="cfgProxy" type="text" value="${proxyUrl()}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs text-white" />
+        <button onclick="localStorage.setItem('ham_proxy_url', document.getElementById('cfgProxy').value.trim()); closeModal(); fetchSolar(); fetchEchoLink();" class="mt-2 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-bold">Save &amp; Reload Feeds</button>
+      `;
+      showModal();
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    // INIT
+    renderRepeaters();
+    renderElView();
+    renderQsos();
+  </script>
+</body>
+</html>
