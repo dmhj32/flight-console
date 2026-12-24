@@ -111,17 +111,17 @@
         </div>
         <div class="grid grid-cols-2 gap-2 mb-2.5 bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
           <div>
-            <div class="text-[10px] font-mono text-slate-400 uppercase">Active Freq</div>
-            <div id="active-freq" class="font-mono text-base font-extrabold text-white tabular-nums">154.905 MHz</div>
+            <div class="text-[10px] font-mono text-slate-400 uppercase">Selected Feed</div>
+            <div id="active-feed" class="font-mono text-sm font-extrabold text-white">JunctionNow</div>
           </div>
           <div>
             <div class="text-[10px] font-mono text-slate-400 uppercase">Volume</div>
-            <input id="vol-slider" type="range" min="0" max="100" value="70" class="w-full accent-cyan-400 cursor-pointer mt-1.5" />
+            <input id="vol-slider" aria-label="Scanner volume" data-scanner-volume type="range" min="0" max="100" value="70" class="w-full accent-cyan-400 cursor-pointer mt-1.5" />
           </div>
         </div>
         <div id="scanner-list-hub" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-0.5"></div>
         <div class="mt-2.5 pt-2 border-t border-slate-800/90 flex items-center justify-between gap-2">
-          <button id="btn-audio-toggle" type="button" onclick="toggleAudioPlayback()" class="flex-1 py-2 rounded-lg font-mono text-xs font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/30 cursor-pointer transition">▶ Engage Stream</button>
+          <button id="btn-audio-toggle" data-scanner-toggle type="button" onclick="toggleAudioPlayback()" class="flex-1 py-2 rounded-lg font-mono text-xs font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/30 cursor-pointer transition">▶ Play Scanner</button>
           <button type="button" onclick="switchSubtab('scanners')" class="px-3 py-2 rounded-lg font-mono text-xs font-bold uppercase bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-400/50 cursor-pointer transition">All</button>
         </div>
       </div>
@@ -197,23 +197,27 @@
 
     <section id="view-scanners" class="tab-view hidden h-full grid grid-cols-12 gap-3 min-h-0">
       <div class="col-span-8 glass-card rounded-2xl p-4 flex flex-col min-h-0">
-        <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-cyan-300 mb-3">Police, Fire &amp; CSP Dispatch Channels</h2>
+        <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-cyan-300 mb-3">Dispatch Feeds</h2>
         <div id="scanner-grid-full" class="grid grid-cols-2 gap-3 overflow-y-auto custom-scroll pr-1"></div>
       </div>
       <div class="col-span-4 glass-card rounded-2xl p-4 flex flex-col justify-between">
         <div>
-          <h3 class="font-mono text-xs font-extrabold tracking-widest uppercase text-amber-300 mb-2">Audio Engine &amp; Fallback</h3>
-          <p class="text-sm text-slate-300 leading-relaxed mb-3">
-            Browser-hosted scanner relays require a user tap to unlock audio. Channels marked <span class="font-mono text-amber-300">ENCRYPTED / RELAY</span> show clean status instead of hanging.
-          </p>
+          <h3 class="font-mono text-xs font-extrabold tracking-widest uppercase text-amber-300 mb-2">Scanner Player</h3>
+          <p id="scanner-description" class="text-sm text-slate-300 leading-relaxed mb-3"></p>
           <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 font-mono text-xs space-y-1.5">
-            <div>CHANNEL: <span id="dbg-channel" class="text-cyan-300">CSP 4C GRAND JUNCTION</span></div>
-            <div>STATE: <span id="dbg-state" class="text-emerald-300">READY</span></div>
-            <div>STREAM URL: <span id="dbg-url" class="text-slate-400 break-all">Not configured</span></div>
+            <div>FEED: <span id="dbg-channel" class="text-cyan-300"></span></div>
+            <div>STATE: <span id="dbg-state" role="status" class="text-slate-200">READY</span></div>
+            <div>STREAM URL: <span id="dbg-url" class="text-slate-400 break-all"></span></div>
           </div>
+          <a id="scanner-provider" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm text-cyan-300 underline"></a>
+          <label for="vol-scanners" class="block mt-4 text-xs font-mono text-slate-300">Volume</label>
+          <input id="vol-scanners" data-scanner-volume type="range" min="0" max="100" value="70" class="w-full accent-cyan-400 cursor-pointer" />
         </div>
-        <audio id="scanner-audio" preload="none"></audio>
-        <button type="button" onclick="openSettingsModal()" class="w-full py-2.5 rounded-xl font-mono text-xs font-extrabold uppercase bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 hover:bg-cyan-500/30 cursor-pointer">Edit Stream URLs</button>
+        <audio id="scanner-audio" preload="none" playsinline></audio>
+        <div class="flex flex-col gap-2">
+          <button type="button" data-scanner-toggle onclick="toggleAudioPlayback()" class="w-full py-2.5 rounded-xl font-mono text-xs font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/30 cursor-pointer disabled:opacity-50">▶ Play Scanner</button>
+          <button type="button" onclick="openSettingsModal()" class="w-full py-2.5 rounded-xl font-mono text-xs font-extrabold uppercase bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 hover:bg-cyan-500/30 cursor-pointer">Edit Stream URLs</button>
+        </div>
       </div>
     </section>
 
@@ -286,24 +290,20 @@
         <h3 class="font-mono text-base font-extrabold text-cyan-300 uppercase">Feed &amp; Stream Configuration</h3>
         <button type="button" onclick="closeModal('settings-modal')" class="px-2.5 py-1 rounded-lg font-mono text-xs bg-slate-800 text-slate-200 cursor-pointer">✕</button>
       </div>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block font-mono text-xs text-slate-400 mb-1">Cloudflare Worker Base URL</label>
-          <input id="cfg-proxy" type="url" placeholder="https://faa-proxy.dmhj32.workers.dev" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
+      <form onsubmit="saveSettings(event)">
+        <div class="space-y-3 text-sm">
+          <div>
+            <label for="cfg-proxy" class="block font-mono text-xs text-slate-400 mb-1">Cloudflare Worker Base URL</label>
+            <input id="cfg-proxy" type="url" placeholder="https://faa-proxy.dmhj32.workers.dev" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
+          </div>
+          <p id="scanner-settings-help" class="text-xs text-slate-300">Scanner overrides are optional. Use a direct HTTPS MP3 or AAC URL. Leave the JunctionNow field blank to use its built-in feed.</p>
+          <div id="scanner-settings-fields" class="space-y-3"></div>
         </div>
-        <div>
-          <label class="block font-mono text-xs text-slate-400 mb-1">CSP 4C Grand Junction Audio Stream URL (MP3/AAC)</label>
-          <input id="cfg-stream-csp" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
+        <div class="mt-4 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('settings-modal')" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 cursor-pointer">Save Local</button>
         </div>
-        <div>
-          <label class="block font-mono text-xs text-slate-400 mb-1">Mesa Co / Fruita Fire Stream URL</label>
-          <input id="cfg-stream-fire" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
-        </div>
-      </div>
-      <div class="mt-4 flex justify-end gap-2">
-        <button type="button" onclick="closeModal('settings-modal')" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Cancel</button>
-        <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-lg font-mono text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 cursor-pointer">Save Local</button>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -388,11 +388,33 @@
       { id: "cotrip-9315-looking-north", route: "CO-139", label: "CO 139 MP 034.85 NB at Douglas Pass", cameraId: 9315, view: "Looking North", cotripUrl: "https://www.cotrip.org/camera-modal/9315?view=Looking%20North", imageUrl: "https://cocam.carsprogram.org/Cellular/139N03485CAM1RHS-N.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" }
     ];
 
+    const JUNCTIONNOW = { name: 'JunctionNow', url: 'https://junctionnow.com/scanner/' };
     const SCANNERS = [
-      { id: 'csp', name: 'CSP 4C GRAND JUNCTION', freq: '154.905 MHz', band: 'State Patrol', state: 'ACTIVE', cfgKey: 'streamCsp' },
-      { id: 'fire', name: 'MESA CO / FRUITA FIRE & EMS', freq: '800MHz TG 1204', band: 'Fire / EMS', state: 'STANDBY', cfgKey: 'streamFire' },
-      { id: 'gjpd', name: 'GJPD DISPATCH (CH 1)', freq: '800MHz TG 1102', band: 'Police', state: 'STANDBY', cfgKey: '' },
-      { id: 'csp4d', name: 'CSP TROOP 4D / MONTROSE', freq: '154.920 MHz', band: 'State Patrol', state: 'RELAY / CHECK', cfgKey: '' },
+      {
+        id: 'mesa', name: 'Mesa County / Grand Junction', label: 'JunctionNow', cfgKey: 'streamMesa',
+        description: 'Combined police, fire and EMS dispatch covering Grand Junction, Fruita, Loma and the surrounding Mesa County area.',
+        defaultUrl: 'https://audio2.junctionnow.com/radio.mp3', provider: JUNCTIONNOW,
+      },
+      {
+        id: 'fire', name: 'Mesa County / Fruita Fire & EMS', label: 'Fire / EMS', cfgKey: 'streamFire',
+        description: 'For fire and EMS traffic, use the combined Mesa County feed or add a dedicated stream in settings.',
+        availability: 'IN MESA COUNTY MIX', provider: JUNCTIONNOW,
+      },
+      {
+        id: 'gjpd', name: 'Grand Junction Police Dispatch', label: 'Police', cfgKey: 'streamGjpd',
+        description: 'For local police traffic, use the combined Mesa County feed or add a dedicated stream in settings.',
+        availability: 'IN MESA COUNTY MIX', provider: JUNCTIONNOW,
+      },
+      {
+        id: 'csp', name: 'CSP Troop 4A · Grand Junction', label: 'State Patrol', cfgKey: 'streamCsp',
+        description: 'A dedicated continuous stream is unverified. Check Broadcastify for posted radio calls or add a direct stream in settings.',
+        provider: { name: 'Broadcastify Calls', url: 'https://www.broadcastify.com/calls/coverage/ctid/?ctid=279&tagId=2' },
+      },
+      {
+        id: 'csp5c', name: 'CSP Troop 5C · Montrose', label: 'State Patrol', cfgKey: 'streamCsp5c',
+        description: 'A dedicated continuous stream is unverified. Check Broadcastify for posted radio calls or add a direct stream in settings.',
+        provider: { name: 'Broadcastify Calls', url: 'https://www.broadcastify.com/calls/coverage/ctid/?ctid=283&tagId=2' },
+      },
     ];
 
     const CORRIDORS = [
@@ -417,12 +439,13 @@
     ];
 
     let activeRoute = 'ALL';
-    let activeScannerId = 'csp';
-    let isPlaying = false;
+    let activeScannerId = SCANNERS[0].id;
+    let scannerState = 'READY';
+    let scannerSession = null;
     let cameraObserver = null;
 
     function loadConfig() {
-      try { return JSON.parse(localStorage.getItem('roadOpsConfig') || '{}'); }
+      try { return JSON.parse(localStorage.getItem('roadOpsConfig') || '{}') || {}; }
       catch { return {}; }
     }
 
@@ -547,48 +570,110 @@
       });
     }
 
+    function currentScanner() {
+      return SCANNERS.find(scanner => scanner.id === activeScannerId);
+    }
+
+    function isHttpsUrl(value) {
+      if (typeof value !== 'string') return false;
+      try { return new URL(value).protocol === 'https:'; }
+      catch { return false; }
+    }
+
+    function scUrl(scanner, config) {
+      const override = config[scanner.cfgKey];
+      return isHttpsUrl(override) ? override.trim() : (scanner.defaultUrl || '');
+    }
+
     function renderScanners() {
-      const html = SCANNERS.map(sc => {
-        const selected = sc.id === activeScannerId;
-        return `<button type="button" onclick="selectScanner('${sc.id}')" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${selected ? 'glass-card-active bg-cyan-950/35' : 'bg-slate-950/55 border-slate-800 hover:border-slate-600'}">
-          <div class="flex items-center justify-between gap-2"><span class="font-mono text-xs font-extrabold text-white">${sc.name}</span><span class="w-2.5 h-2.5 rounded-full ${selected && isPlaying ? 'bg-emerald-400 live-dot' : 'bg-slate-600'}"></span></div>
-          <div class="flex items-center justify-between mt-1 font-mono text-[11px] text-slate-400"><span>${sc.freq}</span><span class="${sc.state === 'ACTIVE' ? 'text-emerald-300' : 'text-amber-300'}">${sc.state}</span></div>
+      const config = loadConfig();
+      const html = SCANNERS.map(scanner => {
+        const selected = scanner.id === activeScannerId;
+        const url = scUrl(scanner, config);
+        const availability = url ? (url === scanner.defaultUrl ? 'BUILT-IN' : 'CUSTOM STREAM') : (scanner.availability || 'NO STREAM VERIFIED');
+        return `<button type="button" data-scanner-id="${scanner.id}" aria-pressed="${selected}" onclick="selectScanner('${scanner.id}')" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${selected ? 'glass-card-active bg-cyan-950/35' : 'bg-slate-950/55 border-slate-800 hover:border-slate-600'}">
+          <div class="font-mono text-xs font-extrabold text-white">${scanner.name}</div>
+          <div class="mt-1 font-mono text-[11px] text-slate-300">${availability}</div>
         </button>`;
       }).join('');
       document.getElementById('scanner-list-hub').innerHTML = html;
       document.getElementById('scanner-grid-full').innerHTML = html;
-      const current = SCANNERS.find(s => s.id === activeScannerId) || SCANNERS[0];
-      const cfg = loadConfig();
-      const url = scUrl(current, cfg);
-      document.getElementById('active-freq').textContent = current.freq;
-      document.getElementById('dbg-channel').textContent = current.name;
-      document.getElementById('dbg-url').textContent = url || 'Not configured (click Edit Stream URLs)';
-      document.getElementById('scanner-badge').textContent = isPlaying ? 'LIVE' : 'STANDBY';
-      document.getElementById('status-dispatch').textContent = `DISPATCH [${isPlaying ? current.name : 'STANDBY'}]`;
+      const scanner = currentScanner();
+      const url = scUrl(scanner, config);
+      const provider = document.getElementById('scanner-provider');
+      provider.href = scanner.provider.url;
+      provider.textContent = `Open ${scanner.provider.name} ↗`;
+      document.getElementById('active-feed').textContent = scanner.label;
+      document.getElementById('dbg-channel').textContent = scanner.name;
+      document.getElementById('dbg-url').textContent = url || 'Not configured';
+      document.getElementById('scanner-description').textContent = url && url !== scanner.defaultUrl
+        ? 'Using a stream URL saved in this browser.' : scanner.description;
+      renderScannerState();
     }
 
-    function scUrl(sc, cfg) {
-      if (sc.cfgKey === 'streamCsp') return cfg.streamCsp || '';
-      if (sc.cfgKey === 'streamFire') return cfg.streamFire || '';
-      return '';
+    function renderScannerState() {
+      const current = currentScanner();
+      const status = scUrl(current, loadConfig()) ? scannerState : 'NO STREAM CONFIGURED';
+      const badge = status === 'PLAYING' ? 'LIVE' : status === 'READY' ? 'STANDBY' : status;
+      document.getElementById('dbg-state').textContent = status;
+      document.getElementById('scanner-badge').textContent = badge;
+      document.getElementById('status-dispatch').textContent = `DISPATCH [${badge}]`;
+      document.querySelectorAll('[data-scanner-toggle]').forEach(button => {
+        button.disabled = status === 'NO STREAM CONFIGURED';
+        button.textContent = scannerSession ? '■ Stop Scanner' : '▶ Play Scanner';
+      });
     }
 
-    function selectScanner(id) { activeScannerId = id; renderScanners(); if (isPlaying) startAudioForCurrent(); }
+    function selectScanner(id) {
+      if (id === activeScannerId || !SCANNERS.some(scanner => scanner.id === id)) return;
+      const previousButton = document.activeElement;
+      const list = previousButton?.closest('#scanner-list-hub, #scanner-grid-full');
+      const wasPlaying = Boolean(scannerSession);
+      activeScannerId = id;
+      stopScanner();
+      renderScanners();
+      if (list) list.querySelector(`[data-scanner-id="${id}"]`)?.focus();
+      if (wasPlaying && scUrl(currentScanner(), loadConfig())) startAudioForCurrent();
+    }
+
+    function stopScanner(state = 'READY') {
+      const audio = document.getElementById('scanner-audio');
+      clearTimeout(scannerSession?.timer);
+      scannerSession = null;
+      scannerState = state;
+      if (audio.hasAttribute('src')) {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      }
+      renderScannerState();
+    }
+
     function toggleAudioPlayback() {
-      if (isPlaying) { isPlaying = false; document.getElementById('scanner-audio').pause(); document.getElementById('btn-audio-toggle').textContent = '▶ Engage Stream'; document.getElementById('dbg-state').textContent = 'STOPPED'; renderScanners(); }
+      if (scannerSession) stopScanner('STOPPED');
       else startAudioForCurrent();
     }
+
+    function waitForScannerAudio(state) {
+      clearTimeout(scannerSession.timer);
+      scannerSession.timer = setTimeout(() => stopScanner('CONNECTION TIMED OUT'), 20000);
+      scannerState = state;
+      renderScannerState();
+    }
+
     function startAudioForCurrent() {
-      const current = SCANNERS.find(s => s.id === activeScannerId) || SCANNERS[0];
-      const url = scUrl(current, loadConfig());
+      const url = scUrl(currentScanner(), loadConfig());
+      if (!url) return;
       const audio = document.getElementById('scanner-audio');
+      const session = {};
+      scannerSession = session;
+      waitForScannerAudio('CONNECTING');
       audio.volume = Number(document.getElementById('vol-slider').value) / 100;
-      isPlaying = true;
-      document.getElementById('btn-audio-toggle').textContent = '■ Stop Stream';
-      if (!url) { document.getElementById('dbg-state').textContent = 'NO URL (UI MONITOR MODE)'; renderScanners(); return; }
       audio.src = url;
-      audio.play().then(() => { document.getElementById('dbg-state').textContent = 'PLAYING'; }).catch(() => { document.getElementById('dbg-state').textContent = 'BLOCKED / OFFLINE'; });
-      renderScanners();
+      audio.play().catch(error => {
+        if (scannerSession !== session) return;
+        stopScanner(error.name === 'NotAllowedError' ? 'PLAYBACK BLOCKED' : 'STREAM UNAVAILABLE');
+      });
     }
 
     function mapGeoJsonIncidents(data) {
@@ -657,14 +742,39 @@
     function openSettingsModal() {
       const cfg = loadConfig();
       document.getElementById('cfg-proxy').value = cfg.proxy || '';
-      document.getElementById('cfg-stream-csp').value = cfg.streamCsp || '';
-      document.getElementById('cfg-stream-fire').value = cfg.streamFire || '';
+      document.getElementById('scanner-settings-fields').innerHTML = SCANNERS.map(scanner => `
+        <div>
+          <label for="cfg-${scanner.id}" class="block font-mono text-xs text-slate-400 mb-1">${scanner.name} stream URL</label>
+          <input id="cfg-${scanner.id}" data-scanner-config="${scanner.cfgKey}" type="url" aria-describedby="scanner-settings-help" placeholder="${scanner.defaultUrl ? 'Built-in JunctionNow feed' : 'https://…'}" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
+        </div>`).join('');
+      document.querySelectorAll('[data-scanner-config]').forEach(input => {
+        input.value = cfg[input.dataset.scannerConfig] || '';
+        input.addEventListener('input', () => input.setCustomValidity(''));
+      });
       document.getElementById('settings-modal').classList.remove('hidden'); document.getElementById('settings-modal').classList.add('flex');
     }
 
-    function saveSettings() {
-      localStorage.setItem('roadOpsConfig', JSON.stringify({ proxy: document.getElementById('cfg-proxy').value.trim(), streamCsp: document.getElementById('cfg-stream-csp').value.trim(), streamFire: document.getElementById('cfg-stream-fire').value.trim() }));
-      closeModal('settings-modal'); renderScanners(); fetchLiveCotrip();
+    function saveSettings(event) {
+      event.preventDefault();
+      const cfg = loadConfig();
+      const scanner = currentScanner();
+      const previousUrl = scUrl(scanner, cfg);
+      const previousProxy = cfg.proxy || '';
+      for (const input of document.querySelectorAll('[data-scanner-config]')) {
+        const value = input.value.trim();
+        if (value && !isHttpsUrl(value)) {
+          input.setCustomValidity('Enter a direct HTTPS audio URL, or leave this field blank.');
+          input.reportValidity();
+          return;
+        }
+        cfg[input.dataset.scannerConfig] = value;
+      }
+      cfg.proxy = document.getElementById('cfg-proxy').value.trim();
+      localStorage.setItem('roadOpsConfig', JSON.stringify(cfg));
+      if (scUrl(scanner, cfg) !== previousUrl) stopScanner();
+      closeModal('settings-modal');
+      renderScanners();
+      if (cfg.proxy !== previousProxy) fetchLiveCotrip();
     }
 
     function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
@@ -679,7 +789,29 @@
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.subtab-btn').forEach(btn => btn.addEventListener('click', () => switchSubtab(btn.dataset.subtab)));
       document.querySelectorAll('.route-filter').forEach(btn => btn.addEventListener('click', () => { activeRoute = btn.dataset.route; renderCameras(); }));
-      document.getElementById('vol-slider').addEventListener('input', e => { document.getElementById('scanner-audio').volume = Number(e.target.value) / 100; });
+      const audio = document.getElementById('scanner-audio');
+      audio.addEventListener('playing', () => {
+        if (!scannerSession || audio.paused) return;
+        clearTimeout(scannerSession.timer);
+        scannerState = 'PLAYING';
+        renderScannerState();
+      });
+      audio.addEventListener('waiting', () => {
+        if (scannerSession && scannerState === 'PLAYING') waitForScannerAudio('BUFFERING');
+      });
+      audio.addEventListener('error', () => {
+        if (scannerSession && audio.error) stopScanner('STREAM UNAVAILABLE');
+      });
+      audio.addEventListener('ended', () => {
+        if (scannerSession && audio.ended) stopScanner('STREAM ENDED');
+      });
+      const volumeControls = document.querySelectorAll('[data-scanner-volume]');
+      volumeControls.forEach(control => {
+        control.addEventListener('input', () => {
+          audio.volume = Number(control.value) / 100;
+          volumeControls.forEach(other => { other.value = control.value; });
+        });
+      });
       switchSubtab('hub'); renderCameras(); renderScanners(); renderCorridorsAlertsAndWx(); fetchLiveCotrip(); updateClocks(); updatePollStamp();
       setInterval(updateClocks, 1000); setInterval(refreshAllCameras, 15000); setInterval(fetchLiveCotrip, 120000);
     });
