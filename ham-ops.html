@@ -301,6 +301,7 @@
     </div>
   </div>
 
+  <script src="ham-nets.js"></script>
   <script>
     const DEFAULT_PROXY = "https://faa-proxy.dmhj32.workers.dev";
     const proxyUrl = () => localStorage.getItem("ham_proxy_url") || DEFAULT_PROXY;
@@ -340,13 +341,7 @@
       }
     ];
 
-    // --- STATIC DATA: NET SCHEDULE (MST) ---
-    const NETS = [
-      { name: "Colorado Connection Daily Net", day: -1, hour: 19, min: 0, freq: "146.940 MHz · PL 88.5" },
-      { name: "Mesa County ARES Net", day: 1, hour: 19, min: 30, freq: "146.940 / 147.240 MHz" },
-      { name: "SkyHubLink Evening Net", day: 3, hour: 20, min: 0, freq: "447.825 MHz · PL 100.0" },
-      { name: "Western Slope Swap Net", day: 0, hour: 20, min: 0, freq: "146.940 MHz · PL 88.5" }
-    ];
+    // Shared Mountain time schedule in ham-nets.js
 
     // --- FAVORITE ECHOLINK NODES ---
     const DEFAULT_FAVS = [
@@ -373,8 +368,8 @@
         hour12: false,
         hour: "2-digit",
         minute: "2-digit",
-        second: "2-digit"
-      }) + " MST";
+        second: "2-digit", timeZoneName: "short"
+      });
     }
     setInterval(updateClocks, 1000);
     updateClocks();
@@ -413,29 +408,24 @@
     // --- NET COUNTDOWN ---
     function updateNets() {
       const now = new Date();
-      const denverNow = new Date(now.toLocaleString("en-US", { timeZone: "America/Denver" }));
-      const computed = NETS.map(n => {
-        let next = new Date(denverNow);
-        next.setHours(n.hour, n.min, 0, 0);
-        if (n.day === -1) {
-          if (next <= denverNow) next.setDate(next.getDate() + 1);
-        } else {
-          let diffDays = (n.day - denverNow.getDay() + 7) % 7;
-          if (diffDays === 0 && next <= denverNow) diffDays = 7;
-          next.setDate(next.getDate() + diffDays);
-        }
-        const mins = Math.max(0, Math.round((next - denverNow) / 60000));
-        return { ...n, next, mins };
-      }).sort((a, b) => a.mins - b.mins);
-
+      const computed = window.upcomingNets?.(now);
+      if (!computed?.length) {
+        document.getElementById("nextNetName").textContent = "Schedule unavailable";
+        document.getElementById("netStatusBadge").textContent = "OFFLINE";
+        document.getElementById("footerNet").textContent = "NET SCHEDULE UNAVAILABLE";
+        return;
+      }
       const top = computed[0];
+      const slot = top.next.getTime() + ":" + top.mins;
+      if (updateNets.slot === slot) return;
+      updateNets.slot = slot;
       const hrs = Math.floor(top.mins / 60);
       const rem = top.mins % 60;
       const cd = hrs > 0 ? `T-${hrs}h ${rem}m` : `T-${rem}m`;
 
       document.getElementById("nextNetName").textContent = top.name;
       document.getElementById("nextNetFreq").textContent = top.freq;
-      document.getElementById("nextNetWhen").textContent = top.next.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " MST";
+      document.getElementById("nextNetWhen").textContent = top.when;
       document.getElementById("nextNetCountdown").textContent = cd;
       document.getElementById("footerNet").textContent = `NEXT NET: ${top.name} (${cd})`;
       const pct = Math.max(8, Math.min(100, 100 - (top.mins / 1440) * 100));
@@ -450,7 +440,7 @@
         </div>`;
       }).join("");
     }
-    setInterval(updateNets, 30000);
+    setInterval(updateNets, 1000);
     updateNets();
 
     // --- SOLAR & HF ---

@@ -56,7 +56,7 @@ nav a[aria-current]::after{content:"";height:3px;position:absolute;inset:auto 0 
 button{border-radius:7px;min-width:44px;min-height:44px}
 .actions button{width:max(44px,2.7vw);height:max(44px,2.7vw);justify-content:center;font-size:max(20px,1.2vw)}
 .actions button[aria-pressed=true]{color:var(--ice);background:#10232d}
-#about,.sample{font:600 max(.8rem,.78vw)/1 var(--mono);text-transform:uppercase;letter-spacing:.065em}
+#about,.badge{font:600 max(.8rem,.78vw)/1 var(--mono);text-transform:uppercase;letter-spacing:.065em}
 #about{color:#ffc571;padding:0 .95em;gap:.65em;width:auto;height:max(44px,2.1vw);margin-right:1.1vw;border:1px solid #75542d;background:#2d1d0d66}
 #about svg{font-size:1.18em}
 main{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
@@ -87,7 +87,7 @@ figure::after{content:"";pointer-events:none;position:absolute;inset:0;backgroun
 .utc b{font-size:1.27em;letter-spacing:.03em;color:#d0e2f1;font-weight:400}
 .utc small{font-size:.77em;color:var(--hint);letter-spacing:.05em}
 .utc i,.sun-times i,h3 i{height:1em;width:1px;background:#2a4559;margin:0 .25em}
-.sample{font-size:max(.75rem,calc(.72 * var(--u)));font-weight:400;padding:.36em .57em .31em;letter-spacing:.08em;border-radius:4px;border:1px solid #2c414e;color:#a8becd;background:#07101acc}
+.badge{font-size:max(.75rem,calc(.72 * var(--u)));font-weight:400;padding:.36em .57em .31em;letter-spacing:.08em;border-radius:4px;border:1px solid #2c414e;color:#a8becd;background:#07101acc}
 .conditions{gap:calc(1.1 * var(--u))}
 .conditions svg{width:calc(4.55 * var(--u));height:calc(4 * var(--u))}
 .conditions strong{font:500 calc(4.45 * var(--u))/1 var(--sans);letter-spacing:-.04em;display:inline-flex}
@@ -109,7 +109,7 @@ figure::after{content:"";pointer-events:none;position:absolute;inset:0;backgroun
 .cap{height:31.5%;flex-shrink:0;gap:calc(.9 * var(--u));border-bottom:1px solid rgba(var(--tint),.17)}
 .cap svg{font-size:max(26px,calc(1.85 * var(--u)));color:var(--accent);filter:drop-shadow(0 0 10px rgba(var(--tint),.28));stroke-width:1.7}
 .cap h2{font:600 max(1.32rem,calc(1.57 * var(--u)))/1 var(--sans);letter-spacing:.03em}
-.cap .sample{margin-left:auto}
+.cap .badge{margin-left:auto}
 .info{flex:1;justify-content:space-between;gap:.4em;position:relative}
 .details{min-width:0;position:relative;z-index:1}
 .kicker{letter-spacing:.074em;font-size:max(.82rem,calc(.87 * var(--u)))}
@@ -141,7 +141,7 @@ dialog button{position:absolute;right:12px;top:12px;font-size:22px}
 .cap h2{font-size:1.28rem}.portal{min-height:185px}.brand b{font-size:1.25rem}}
 @media(max-width:1090px){nav svg{display:none}nav a{padding:0 .75vw}.brand span{font-size:.72rem}
 #about{padding:0 .65em}#about svg{display:none}.actions{gap:0}.kicker{letter-spacing:.03em}.meter{max-width:23%}
-h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.14rem}.sample{font-size:.72rem}
+h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.14rem}.badge{font-size:.72rem}
 .sun-times{font-size:.85rem}.utc{font-size:.9rem}.eyebrow{font-size:.8rem}
 }
 @media(max-aspect-ratio:3/2) and (min-width:921px){
@@ -183,9 +183,9 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
   #numbers{width:27vw;height:8.3vw}
   .sec{height:8.3vw}#zone{font-size:2.6vw}#sec{font-size:4.5vw}
   .utc{gap:.36em;font-size:clamp(.72rem,2.7vw,.95rem)}
-  .utc i,.utc small,.weather .sample{display:none}
+  .utc i,.utc small,.weather .badge{display:none}
   .weather .eyebrow{font-size:0}
-  .weather .eyebrow::after{content:"WX · SAMPLE";font-size:.7rem}
+  .weather .eyebrow::after{content:"FRUITA WX";font-size:.7rem}
   .eyebrow{font-size:.68rem;gap:.4em;letter-spacing:.025em}
   .conditions svg{width:8.25vw;height:8.25vw}
   .conditions strong{font-size:7.5vw}
@@ -296,6 +296,35 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
 }
 @media(prefers-reduced-motion:reduce){.ready #dayLand,.ready #clouds,.ready #lunar,.ready #solar,.ready #aurora{transition:none!important}}
 
+#temp{font:inherit;margin:0}
+#about.healthy{color:var(--ice);background:#0c202c;border-color:#285162}
+.badge:not(.issue){color:#a7cedd}
+.badge.issue,.caution{color:var(--gold)}
+.danger{color:#ff998e}
+#explain{max-height:90dvh;max-width:min(575px,92vw);overflow:auto;scrollbar-color:#30566c #07121a}
+#explain a{color:var(--ice);text-decoration:underline}
+#explain p{font-size:1rem;line-height:1.38;overflow-wrap:anywhere}
+#refreshFeeds{position:static;margin-top:1em;width:auto;font:600 .93rem var(--mono);padding:.8em 1.2em;background:#143142;color:var(--ice);border:1px solid #336681}
+#refreshFeeds:disabled{opacity:.6}
+#windStatus{font-size:max(1.18rem,calc(1.58 * var(--u)));gap:.32em}
+#netTitle,.route h3{font-size:max(1.18rem,calc(1.54 * var(--u)));white-space:normal;line-height:1.1}
+#netTitle,#alertName,#roadPlace{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#roadPlace{-webkit-line-clamp:1}
+.details{flex:1}
+#netTitle,#alertName{text-wrap:balance}
+.meter{flex-shrink:0}
+@media(max-width:1150px) and (min-width:901px){
+  #windStatus{font-size:1.06rem}
+  .badge{font-size:.66rem;letter-spacing:0}
+  .cap{gap:.4em}
+}
+@media(max-width:600px){
+ .weather .eyebrow::after{display:none}
+ .weather .badge{display:block;font-size:.65rem}
+ #about{padding:0 .43em}
+}
+@media(max-width:375px){#windStatus svg{display:none}.badge{font-size:.67rem}}
+
 </style>
 </head>
 <body>
@@ -343,7 +372,7 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
     <button id="nightMode" aria-label="Night" title="Preview nighttime" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 14.5A9.4 9.4 0 0 1 9.5 3.1a9.5 9.5 0 1 0 11.4 11.4Z"/></svg><span>Night</span></button>
   </div>
   <div class="actions">
-    <button id="about" aria-label="About sample data" aria-haspopup="dialog"><svg><use href="#info"/></svg>Sample data</button>
+    <button id="about" aria-label="Data sources and refresh" aria-haspopup="dialog"><svg><use href="#info"/></svg><span id="feeds">Feeds</span></button>
     <button id="motion" aria-label="Pause animation" title="Pause animation" aria-pressed="false"><svg><use href="#pause"/></svg></button>
     <button id="dark" aria-label="Dim screen" title="Dim screen" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button>
     <button id="expand" aria-label="Full screen" title="Full screen"><svg><use href="#full"/></svg></button>
@@ -368,48 +397,59 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
     <time id="textTime" class="sr">Mountain time</time>
     <div class="utc"><svg><use href="#world"/></svg><b id="zulu">--:--:--</b><span>UTC</span><i></i><small id="udate"></small></div>
   </section>
-  <section class="weather" aria-label="Sample weather and calculated sunrise and sunset for Fruita">
-    <div class="eyebrow">Fruita weather <small class="sample">Sample</small></div>
+  <section class="weather" aria-label="Fruita weather and calculated sun times">
+    <div class="eyebrow">Fruita weather <small class="badge" id="wxAge">Loading</small></div>
     <div class="conditions">
-      <svg id="wx" aria-hidden="true"><use href="#partly"/></svg>
-      <strong>36<span>°</span><em>F</em></strong>
-      <div><b>Partly cloudy</b><span>H <em>42°</em> &nbsp; L <em>24°</em></span></div>
+      <svg id="wx" aria-hidden="true" viewBox="0 0 80 70"></svg>
+      <strong><span id="temp">—</span><span>°</span><em>F</em></strong>
+      <div><b id="condition">Loading</b><span>H <em id="hi">—</em> &nbsp; L <em id="lo">—</em></span></div>
     </div>
+
+
+
+
+
+
     <div class="sun-times" title="Calculated for Fruita, CO in Mountain time" aria-label="Calculated for Fruita in Mountain time">
       <span><svg viewBox="0 0 28 28"><use href="#sun"/><path d="M14 10V1m-4 4 4-4 4 4"/></svg>Sunrise <b id="sunrise">--:--</b></span>
       <i></i>
       <span><svg viewBox="0 0 28 28"><use href="#sun"/><path d="M14 1v9m-4-4 4 4 4-4"/></svg>Sunset <b id="sunset">--:--</b></span>
     </div>
   </section>
-  <section class="portals" aria-label="Open a live console. All readings displayed here are samples.">
-    <a class="portal air" href="aviation.html" aria-label="Open Aviation console. Sample wind check only.">
-      <div class="cap"><svg><use href="#plane"/></svg><h2>Aviation</h2><span class="sample">Sample</span></div>
+  <section class="portals" aria-label="Open consoles">
+    <a class="portal air" href="aviation.html">
+      <div class="cap"><svg><use href="#plane"/></svg><h2>Aviation</h2><span class="badge" id="windAge">Loading</span></div>
       <div class="info">
         <div class="details">
           <div class="kicker">Mini 4 Pro · Wind only</div>
-          <h3 class="ok"><svg><use href="#tick"/></svg>GO <i></i><b>8 <small>kt</small></b></h3>
-          <p>WNW <span>·</span> Gusts 13 kt</p>
+          <h3 id="windStatus"><svg><use id="windSign" href="#info"/></svg><span id="risk">—</span><i></i><b><span id="speed">—</span> <small>kt</small></b></h3>
+          <p id="gust">Checking Fruita wind</p>
+
+
         </div>
         <svg class="meter" id="wind" viewBox="0 0 144 144" aria-hidden="true"></svg>
       </div>
     </a>
-    <a class="portal route" href="road-ops.html" aria-label="Open Road and Ops console. Sample alert.">
-      <div class="cap"><svg><use href="#road"/></svg><h2>Road &amp; Ops</h2><span class="sample">Sample</span></div>
+    <a class="portal route" href="road-ops.html">
+      <div class="cap"><svg><use href="#road"/></svg><h2>Road &amp; Ops</h2><span class="badge" id="roadAge">Loading</span></div>
       <div class="info">
         <div class="details">
-          <div class="kicker">Top road alert</div>
-          <h3><svg><use href="#warn"/></svg>Lane closed</h3>
-          <p>I-70 EB <span>·</span> De Beque Canyon</p>
+          <div class="kicker" id="scope">COtrip · Top alert</div>
+          <h3><svg><use id="roadSign" href="#info"/></svg><span id="alertName">Checking</span></h3>
+          <p id="roadPlace">Loading incidents</p>
+
+
         </div>
         <svg class="meter" id="canyon" viewBox="0 0 144 144" aria-hidden="true"></svg>
       </div>
     </a>
-    <a class="portal radio" href="ham-ops.html" aria-label="Open Ham Ops console. Simulated net at 19:00 Mountain time.">
-      <div class="cap"><svg><use href="#ham"/></svg><h2>Ham Ops</h2><span class="sample">Sample</span></div>
+    <a class="portal radio" href="ham-ops.html">
+      <div class="cap"><svg><use href="#ham"/></svg><h2>Ham Ops</h2><span class="badge" id="hamAge">Loading</span></div>
       <div class="info">
         <div class="details">
-          <div class="kicker">Next net <span>·</span> 19:00 <span id="netZone">MST</span></div>
-          <h3>Grand Valley Net</h3>
+          <div class="kicker" id="netWhen">Next scheduled net</div>
+          <h3 id="netTitle">Checking schedule</h3>
+
           <p class="remaining"><svg><use href="#clock"/></svg><b id="count">--:--:--</b> <em>to go</em></p>
         </div>
         <svg class="meter" id="wave" viewBox="0 0 144 144" aria-hidden="true"></svg>
@@ -435,14 +475,20 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
 
 <dialog id="explain" aria-labelledby="dlgtitle">
   <button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
-  <h2 id="dlgtitle">About Main Hub</h2>
-  <p>The Mountain and UTC clocks follow your device. Mountain time switches between MST and MDT automatically.</p>
+  <h2 id="dlgtitle">Data sources</h2>
+  <p><strong>Fruita weather &amp; wind</strong> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a><br><span id="wxDetail">Loading</span></p>
+  <p>10 m model wind, checked every 5 min. The higher of sustained wind and gusts sets the wind-only indicator. GO below 15 kt, CAUTION from 15 to 20.8 kt, NO-GO above 20.8 kt. Check actual conditions, winds aloft and airspace before flight.</p>
+  <p><strong>COtrip incidents</strong> · <a href="https://www.cotrip.org/" target="_blank" rel="noopener">Open COtrip</a><br><span id="roadDetail">Loading</span></p>
+  <p>Checked every 2 min. Reports west of 106.5° W take priority, then statewide reports. Full closures rank first, then severity, restrictions and distance from Fruita. Card times show the last successful check.</p>
+  <p><strong>Ham Ops schedule</strong><br><span id="netDetail">Loading</span><br>Scheduled starts in Mountain time. On-air activity is unconfirmed.</p>
+  <button id="refreshFeeds" type="button">Refresh feeds</button>
   <p><strong>Auto</strong> changes scenes at the displayed sunrise and sunset. These times are calculated offline for Fruita, Colorado. Nearby ridges and atmospheric conditions can change when you actually see the sun.</p>
   <p>Day and Night hold a preview until you choose Auto or reload. Tap the sun or moon to see calculated daylight, twilight and lunar information. The moon shading follows the estimated phase.</p>
-  <p>The weather, wind check, road alert and radio net are <strong>sample data</strong>. The countdown follows a fictional daily net at 19:00 in Fruita.</p>
+
   <p>The northeast view is an illustration. The markers, sky positions, traffic, contrails and radio signals are illustrative. Open the relevant console and check current conditions before making flight or travel decisions.</p>
   <p>Tap a console to open its live page. Use your browser’s Back button to return.</p>
 </dialog>
+<script src="ham-nets.js"></script>
 <script>
 "use strict";
 if (location.hash.toLowerCase() !== "#aviation") {
@@ -468,7 +514,7 @@ const localFormat = new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',w
 const utcFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'2-digit',month:'short'});
 const parts=d=>Object.fromEntries(localFormat.formatToParts(d).map(f=>[f.type,f.value]));
 const put=(id,val)=>{if($(id).textContent!==val) $(id).textContent=val};
-let prior='',target=0;
+let prior='';
 function updateTime(d=new Date()){
   const l=parts(d),key=l.hour+l.minute;
   if(key!==prior){drawNumbers(key);prior=key}
@@ -477,22 +523,22 @@ function updateTime(d=new Date()){
   put('zone',l.timeZoneName);put('sec',l.second);put('zulu',d.toISOString().slice(11,19));
   const localDay=Date.UTC(+l.year,months.indexOf(l.month),+l.day);
   const night=!syncLighting(d,localDay);
-  if(night!==updateTime.night){
-    updateTime.night=night;
-    $('wx').innerHTML=night?'<g transform="translate(0 0)"><svg viewBox="0 0 80 70"><path d="M53 6a19 19 0 1 0 20 25 20 20 0 0 1-20-25Z" stroke="#85c4f4" stroke-width="3"/><path d="M67 8v9m-4.5-4.5h9M25 8v6m-3-3h6" stroke="#addfff" stroke-width="2.3"/><path d="M18 62a11 11 0 0 1-2-22 17 17 0 0 1 33.2 1 11 11 0 1 1 4 21Z" stroke="#dcf5ff" stroke-width="3.2" fill="#0a1621"/></svg></g>':'<use href="#partly"/>';
-  }
+  weatherIcon(night);
+
+
+
   put('udate',utcFormat.format(d).toUpperCase());
-  // Use the local calendar date and resolve Denver's actual offset at 19:00.
-  const dateKey=localDay+(+l.hour>=19?86400000:0);
-  if(dateKey!==target){
-    target=dateKey;
-    const test=target+25*3600000;
-    const atNet=test+(19-Number(parts(new Date(test)).hour))*3600000;
-    updateTime.deadline=atNet;
-    put('netZone',parts(new Date(atNet)).timeZoneName);
-  }
-  const secs=Math.max(0,Math.ceil((updateTime.deadline-d.getTime())/1000));
-  put('count',two(Math.floor(secs/3600))+':'+two(Math.floor(secs/60)%60)+':'+two(secs%60));
+  netTick(d);
+
+
+
+
+
+
+
+
+
+
 }
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 function instrument(){
@@ -500,12 +546,12 @@ function instrument(){
   const ticks=Array.from({length:72},(_,i)=>'<path d="M72 9v'+(i%9==0?8:i%3==0?5:2)+'" transform="rotate('+i*5+' 72 72)" stroke-opacity="'+(i%9==0?1:.44)+'" stroke-width="'+(i%9==0?2:1)+'"/>').join('');
   const txt=(x,y,t,size,color='currentColor')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="middle" font-size="'+size+'" font-family="Consolas,monospace" stroke="none">'+t+'</text>';
   $('wind').innerHTML=ring+ticks+txt(72,33,'N',15)+txt(72,121,'S',14,'#b6cdde')+txt(26,77,'W',14,'#b6cdde')+txt(118,77,'E',14,'#b6cdde')+
-  '<g transform="rotate(-67.5 72 72)"><path d="M72 13 61 72 72 66 83 72Z" stroke="none" fill="currentColor"/><path d="M72 123 61 72 72 78 83 72Z" fill="#143d51" stroke="#29738c"/><circle cx="72" cy="72" r="5" fill="#0c1726" stroke-width="2"/></g>';
+  '<g id="needle" visibility="hidden"><path d="M72 13 61 72 72 66 83 72Z" stroke="none" fill="currentColor"/><path d="M72 123 61 72 72 78 83 72Z" fill="#143d51" stroke="#29738c"/><circle cx="72" cy="72" r="5" fill="#0c1726" stroke-width="2"/></g>';
   $('canyon').innerHTML='<defs><clipPath id="map"><circle cx="72" cy="72" r="66"/></clipPath></defs>'+ring+
   '<g clip-path="url(#map)"><g stroke="#996f3f" stroke-opacity=".41" fill="none" stroke-width=".8">'+Array.from({length:19},(_,i)=>'<path transform="translate(0 '+(i*10-90)+')" d="M-14 105C18 89 36 140 50 103S34 59 76 56 106 92 117 45 154 42 174 21"/>').join('')+'</g>'+
   '<path d="M-5 122Q29 92 52 106T91 60T131 52T154 10" stroke="#44809a" stroke-width="3" opacity=".55"/>'+
   '<path id="highway" d="M-2 130C26 51 22 130 65 78S94 89 112 42Q122 14 157 11" stroke="currentColor" stroke-width="10" opacity=".16"/><use href="#highway" style="opacity:1"/><path d="M-2 130C26 51 22 130 65 78S94 89 112 42Q122 14 157 11" stroke="currentColor" stroke-width="3.2"/>'+
-  '<circle cx="72" cy="72" r="16" stroke-width="2" fill="#2a1d12"/><path d="M65 72H79" stroke-width="4"/></g>';
+  '<circle id="roadPin" cx="72" cy="72" r="9" stroke-width="2" fill="#2a1d12"/></g>';
   const bars=Array.from({length:39},(_,i)=>{
     const h=3+Math.abs(Math.cos(i*2.66)*Math.sin(i*.84))*(32+53*Math.exp(-((i-18)**2)/50))*(Math.sin(i/38*Math.PI));
     return '<path d="M'+(5.5+i*3.5)+' '+(72-h/2)+'v'+h+'" stroke-width="2.15" stroke-opacity="'+(.55+h/130)+'"/>';
@@ -1397,7 +1443,200 @@ function animate(now){
 }
 const curtain=$('aurora').getContext('2d');
 drawPanoramas();refreshMoon();
+// The console artwork and clock run independently of the network.
+const weatherURL='https://api.open-meteo.com/v1/forecast?latitude='+latitude+'&longitude='+longitude+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=kn&timezone=America%2FDenver&forecast_days=2&timeformat=unixtime';
+function roadURL(){
+  let url='https://faa-proxy.dmhj32.workers.dev';
+  try{
+    const custom=JSON.parse(localStorage.getItem('roadOpsConfig')||'{}')?.proxy;
+    if(custom&&new URL(custom).protocol==='https:')url=custom.replace(/\/+$/,'');
+  }catch{}
+  return url+'/incidents';
+}
+const mtTime=t=>{const l=parts(new Date(t));return l.hour+':'+l.minute};
+const dayKey=t=>{const l=parts(new Date(t));return l.year+l.month+l.day};
+const finite=Number.isFinite,minuteMs=60000;
+const sources=[
+  {name:'wx',url:()=>weatherURL,period:5,draw:showWx,parse:parseWx},
+  {name:'road',url:roadURL,period:2,draw:showRoad,parse:parseIncidents}
+];
+function badge(id,text,issue=false){
+  put(id,text);$(id).classList.toggle('issue',issue);
+}
+function netTick(now){
+  const top=window.upcomingNets?.(now)?.[0];
+  if(!top){
+    badge('hamAge','Offline',true);put('netTitle','Unavailable');put('netDetail','Schedule unavailable. Reload to retry.');
+    return;
+  }
+  const secs=Math.max(0,Math.ceil((top.next-now)/1000));
+  if(netTick.slot!==+top.next){
+    netTick.slot=+top.next;
+    badge('hamAge','Scheduled');
+    put('netWhen',(top.offset?'Tomorrow':'Next net')+' · '+top.when);
+    put('netTitle',top.name);
+    put('netDetail',top.name+' · '+top.when+' · '+top.freq);
+  }
+  put('count',two(Math.floor(secs/3600))+':'+two(Math.floor(secs/60)%60)+':'+two(secs%60));
+}
+function weatherLabel(code){
+  if(!Number.isInteger(code))return 'No sky data';
+  if(code<=3)return ['Clear','Mostly clear','Partly cloudy','Overcast'][code]||'No sky data';
+  if([45,48].includes(code))return 'Fog';
+  if([56,57,66,67].includes(code))return 'Freezing rain';
+  if([51,53,55].includes(code))return 'Drizzle';
+  if([61,63,65,80,81,82].includes(code))return 'Rain';
+  if([71,73,75,77,85,86].includes(code))return 'Snow';
+  if([95,96,99].includes(code))return 'T-storms';
+  return 'No sky data';
+}
+let skyCode;
+function weatherIcon(night){
+  const key=night+'-'+skyCode;
+  if(key===weatherIcon.key)return;
+  weatherIcon.key=key;
+  const label=weatherLabel(skyCode);
+  const orb=night?'<path d="M44 6a24 24 0 1 0 23 32A25 25 0 0 1 44 6ZM60 9v12m-6-6h12" stroke="#9cd6ff"/>':'<g stroke="var(--gold)"><circle cx="40" cy="35" r="17"/><path d="M40 3v7m0 50v7M8 35h7m50 0h7M17 12l5 5m36 36 5 5M17 58l5-5m36-36 5-5"/></g>';
+  const cloud='<path d="M22 43a12 12 0 1 1 1-24 18 18 0 0 1 35 4 10 10 0 1 1 1 20Z" fill="#101f2e"/>';
+  const rain='<path d="M26 51l-5 10m20-10-5 13m20-13-5 10" stroke="#85dfff"/>';
+  const mark={'Fog':'<path d="M18 52h44m-38 9h34"/>','Snow':'<path d="M22 53h.1m18 8h.1m17-8h.1" stroke-width="7"/>','T-storms':'<path d="M44 36 33 53h13l-8 13" stroke="var(--gold)"/>'};
+  const picture=label==='No sky data'?'':skyCode===0?orb:skyCode<=2?'<g transform="translate(16 -1) scale(.73)">'+orb+'</g><g transform="translate(-6 20)">'+cloud+'</g>':skyCode===3?'<g transform="translate(0 12)">'+cloud+'</g>':cloud+(mark[label]||rain);
+  $('wx').innerHTML='<g stroke="#d1e9f7" stroke-width="3.2">'+picture+'</g>';
+}
+function parseWx(raw){
+  const c=raw.current,u=raw.current_units,d=raw.daily;
+  if(!finite(c?.time)||u?.time!=='unixtime'||c.time*1000>Date.now()+2*minuteMs)throw Error('Invalid forecast time');
+  const wind=u.wind_speed_10m==='kn'&&u.wind_gusts_10m==='kn'&&[c.wind_speed_10m,c.wind_gusts_10m].every(v=>finite(v)&&v>=0);
+  const temp=u.temperature_2m==='°F'&&finite(c.temperature_2m)?Math.round(c.temperature_2m):null;
+  const day=i=>Array.isArray(d?.time)?d.time.findIndex(t=>finite(t)&&dayKey(t*1000)===dayKey(i)):-1;
+  const value=k=>raw.daily_units?.[k]==='°F'?d?.[k]?.[day(c.time*1000)]:null;
+  return {time:c.time*1000,code:c.weather_code,temp,hi:value('temperature_2m_max'),lo:value('temperature_2m_min'),
+    wind:wind?{speed:c.wind_speed_10m,gust:c.wind_gusts_10m,dir:c.wind_direction_10m}:null};
+}
+function showWx(feed,reason){
+  const x=feed.value,w=reason?null:x?.wind,hasTemp=!reason&&finite(x?.temp);
+  const stamp=x?'Model '+mtTime(x.time):'';
+  badge('wxAge',reason||(hasTemp?stamp:'No temp'),!hasTemp);
+  badge('windAge',reason||(w?stamp:'No wind'),!w);
+  put('temp',hasTemp?String(x.temp):'—');
+  put('condition',reason||weatherLabel(x.code));
+  const range=v=>hasTemp&&dayKey(x.time)===dayKey(Date.now())&&finite(v)?Math.round(v)+'°':'—';
+  put('hi',range(x?.hi));put('lo',range(x?.lo));
+  skyCode=reason?null:x.code;weatherIcon(updateTime.night);
+  const peak=w?Math.max(w.speed,w.gust):0;
+  const risk=!w?'N/A':peak>20.8?'NO-GO':peak>=15?'CAUTION':'GO';
+  $('windStatus').className=!w?'':risk==='GO'?'ok':risk==='CAUTION'?'caution':'danger';
+  $('windSign').setAttribute('href',!w?'#info':risk==='GO'?'#tick':'#warn');
+  put('risk',risk);put('speed',w?String(w.speed):'—');
+  const dir=w?.dir,validDir=w?.speed>0&&finite(dir)&&dir>=0&&dir<=360;
+  const point=validDir?'N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW'.split(' ')[Math.round(dir/22.5)%16]:w?.speed===0?'Calm':'Variable';
+  $('needle').setAttribute('visibility',validDir?'visible':'hidden');
+  if(validDir)$('needle').setAttribute('transform','rotate('+dir+' 72 72)');
+  put('gust',w?point+' · Gusts '+w.gust+' kt':'Wind unavailable');
+  put('wxDetail',(reason?reason+'. ':'')+(x?'Model time '+mtTime(x.time)+' MT. Last received '+mtTime(feed.ok)+' MT.':'No current report.')+(!w?' Wind check unavailable.':'')+(!hasTemp?' Temperature unavailable.':''));
+  feed.issue=!w||!hasTemp;
+}
+function parseIncidents(data){
+  if(!Array.isArray(data?.features))throw Error('Missing incident list');
+  const reports=[],now=Date.now();
+  for(const f of data.features){
+    const p=f?.properties;
+    if(!p||![p.type,p.category,p.travelerInformationMessage].some(v=>typeof v==='string'&&v.trim()))throw Error('Missing incident data');
+    if(/^(cleared|cancelled|canceled|inactive|completed|closed report|ended|resolved)$/i.test(p.status)||Date.parse(p.startTime)>now||Date.parse(p.endTime)<=now)continue;
+    let distance=Infinity,west=false;
+    const walk=coords=>{
+      if(!Array.isArray(coords))return;
+      if(!finite(coords[0]))return coords.forEach(walk);
+      const [lon,lat]=coords;
+      if(!finite(lat)||lon< -110||lon> -101||lat<36||lat>42)return;
+      west ||= lon<=-106.5;
+      distance=Math.min(distance,Math.hypot((lon-longitude)*.78,lat-latitude));
+    };
+    walk(f.geometry?.coordinates);
+    const road=String(p.routeName||'').replace(/(\d)([EWNS])$/,'$1 $2B');
+    const mp=p.startMarker!=null?'MP '+p.startMarker:'';
+    const city=String(p.city||'').replace(/ \(CITY\)$/i,'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+    const location=[road,mp,city].filter(Boolean).join(' · ')||p.jurisdictions?.[0]||'Colorado';
+    const detail=String(p.travelerInformationMessage||p.additionalImpacts?.[0]||p.category||'');
+    const kind=String(p.type&&p.type!=='Other'?p.type:p.category||'Advisory');
+    const severity=String(p.severity||'').toLowerCase();
+    const impacts=[p.type,...(Array.isArray(p.additionalImpacts)?p.additionalImpacts:[])].join(' ');
+    const closed=/\b(road(?:way)? (?:is )?(closed|closure)|full closure|all lanes (?:are )?closed|highway closed)\b/i.test(impacts)||p.roadClosed===true||
+      (Array.isArray(p.laneImpacts)&&p.laneImpacts.some(v=>v?.laneCount>0&&Number(v.laneClosures)>=v.laneCount&&(!p.direction||v.direction===p.direction)));
+    const restricted=/chain|traction|closure|closed|restriction/i.test(impacts);
+    const title=closed?'Road closed':kind.replace(/chain law code/i,'Chain law').replace(/traction law code/i,'Traction law').replace(/maintenance operations/i,'Maintenance').replace(/high wind caution/i,'High winds');
+    const score=(closed?100:0)+(({critical:4,major:3,moderate:2,minor:1})[severity]||0)*10+(restricted?1:0);
+    reports.push({title,location,detail,severity,west,distance,score});
+  }
+  reports.sort((a,b)=>Number(b.west)-Number(a.west)||b.score-a.score||a.distance-b.distance);
+  return {top:reports[0],count:reports.length};
+}
+function showRoad(feed,reason){
+  const x=feed.value,r=reason?null:x?.top;
+  const label=r?(r.west?'West slope':'Statewide'):'Statewide';
+  badge('roadAge',reason||'CDOT '+mtTime(feed.ok),!!reason);
+  put('scope',reason?'COtrip · Incidents':label+(r?' · '+(r.severity||'Top alert'):' · COtrip'));
+  put('alertName',reason?'Unavailable':r?r.title:'No reports');
+  put('roadPlace',reason?'Check COtrip':r?r.location:'COtrip incident feed');
+  $('roadSign').setAttribute('href',r?'#warn':'#info');
+  $('roadPin').setAttribute('visibility',r?'visible':'hidden');
+  const summary=reason?reason+'. Check COtrip directly.':r?x.count+' active reports. '+r.location+' · '+r.title+'. '+r.detail:'No active reports in the feed. Road conditions may still vary.';
+  put('roadDetail',summary+(feed.ok?' Last received '+mtTime(feed.ok)+' MT.':''));
+  $('alertName').closest('a').title=summary;
+  feed.issue=!!reason;
+}
+function renderFeed(feed){
+  const now=Date.now();
+  const stale=feed.ok&&(now-feed.ok>feed.period*2*minuteMs||feed.ok>now+minuteMs||
+    (feed.name==='wx'&&(now-feed.value.time>30*minuteMs||feed.value.time>now+2*minuteMs)));
+  const reason=stale?'Stale':feed.failed?'Offline':!feed.ok?'Loading':'';
+  const key=[reason,feed.ok,dayKey(now)].join('/');
+  if(feed.key!==key){
+    feed.draw(feed,reason);
+    feed.key=key;
+  }
+}
+async function refreshSource(feed){
+  feed.busy=true;
+  const abort=new AbortController(),deadline=setTimeout(()=>abort.abort(),20000);
+  try{
+    const res=await fetch(feed.url(),{cache:'no-store',credentials:'omit',signal:abort.signal});
+    if(!res.ok)throw Error('No response');
+    const age=Number(res.headers.get('age'));
+    if(age>feed.period*120)throw Error('Old response');
+    feed.value=feed.parse(await res.json());
+    feed.ok=Date.now();feed.failed=false;
+  }catch{feed.failed=true}
+  finally{
+    clearTimeout(deadline);feed.busy=false;
+    feed.due=Date.now()+(feed.failed?1:feed.period)*minuteMs;
+    renderFeed(feed);feedState();
+  }
+}
+function feedState(){
+  const pending=sources.some(s=>s.busy),issue=sources.some(s=>s.issue)||!window.upcomingNets;
+  put('feeds',pending?'Updating':issue?'Check feeds':'Feeds');
+  $('about').classList.toggle('healthy',!pending&&!issue);
+  $('refreshFeeds').disabled=pending;
+  put('refreshFeeds',pending?'Refreshing…':'Refresh feeds');
+}
+function poll(force=false){
+  for(const feed of sources){
+    renderFeed(feed);
+    if(!feed.busy&&(force||!feed.due||Date.now()>=feed.due||feed.ok>Date.now()+minuteMs))refreshSource(feed);
+  }
+  feedState();
+}
+$('refreshFeeds').onclick=()=>poll(true);
+setInterval(()=>poll(),10000);
+window.addEventListener('online',()=>poll(true));
+window.addEventListener('offline',()=>{for(const feed of sources)feed.failed=true;poll()});
+window.addEventListener('pageshow',()=>poll());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+
+
 updateTime();motionState();
+poll();
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ready')));
 setInterval(()=>{updateTime();refreshMoon()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateTime();refreshMoon()}});
