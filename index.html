@@ -60,11 +60,12 @@ button{border-radius:7px;min-width:44px;min-height:44px}
 #about{color:#ffc571;padding:0 .95em;gap:.65em;width:auto;height:max(44px,2.1vw);margin-right:1.1vw;border:1px solid #75542d;background:#2d1d0d66}
 #about svg{font-size:1.18em}
 main{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
-figure{position:absolute;inset:0 0 calc(12 * var(--u)) 0;overflow:hidden;z-index:-1}
+figure{position:absolute;inset:0 0 calc(9.5 * var(--u)) 0;overflow:hidden;z-index:-1}
 .landscape{position:absolute;inset:0 0 0 0}
 .landscape{container-type:size}
 .landscape canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .landscape .sky-object,#skySwitch{position:absolute;inset:21.35% auto auto 50%;transform:translate(-50%,-50%);width:min(29cqw,78cqh);height:auto;aspect-ratio:544/356;mask-image:linear-gradient(180deg,transparent 0%,#000 13%,#000 73%,transparent 81%);transition:opacity .65s}
+.landscape .sky-object{transform:translate(-50%,-50%) scale(.4)}
 #skySwitch{border-radius:50%;width:min(10.2cqw,28cqh);aspect-ratio:1;mask-image:none;background:transparent;outline-offset:2px}
 #skySwitch:focus-visible{outline:2px solid var(--ice)}
 #aurora{height:43%;opacity:.48;transition:opacity .9s;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent 14%,#0002 22%,#000 33%,#000 67%,#0001 76%,transparent 84%)}
@@ -103,14 +104,14 @@ figure::after{content:"";pointer-events:none;position:absolute;inset:0;backgroun
 .sun-times svg{font-size:1.46em;color:var(--gold)}
 .sun-times i{height:1.35em}
 .portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(1.28 * var(--u));margin:0 var(--gap) calc(2.05 * var(--u))}
-.portal{--accent:var(--ice);--tint:48,199,255;display:flex;flex-direction:column;position:relative;overflow:hidden;height:calc(14.2 * var(--u));min-height:200px;border-radius:calc(.78 * var(--u));background:radial-gradient(ellipse at 5% 0%,rgba(var(--tint),.073),transparent 62%),linear-gradient(110deg,#08111aff,#060c13fc);border:1px solid rgba(var(--tint),.29);padding:0 calc(1.65 * var(--u));box-shadow:inset 0 1px #ffffff05,0 12px 40px #0006;transition:border-color .2s,box-shadow .2s,transform .2s}
+.portal{--accent:var(--ice);--tint:48,199,255;display:flex;flex-direction:column;position:relative;overflow:hidden;min-height:max(165px,calc(11.7 * var(--u)));border-radius:calc(.78 * var(--u));background:radial-gradient(ellipse at 5% 0%,rgba(var(--tint),.073),transparent 62%),linear-gradient(110deg,#08111aff,#060c13fc);border:1px solid rgba(var(--tint),.29);padding:0 calc(1.65 * var(--u));box-shadow:inset 0 1px #ffffff05,0 12px 40px #0006;transition:border-color .2s,box-shadow .2s,transform .2s}
 .route{--accent:var(--gold);--tint:255,177,72}
 .radio{--accent:var(--mint);--tint:72,227,176}
-.cap{height:31.5%;flex-shrink:0;gap:calc(.9 * var(--u));border-bottom:1px solid rgba(var(--tint),.17)}
+.cap{min-height:calc(3.35 * var(--u));padding-block:.35em;flex-shrink:0;gap:calc(.9 * var(--u));border-bottom:1px solid rgba(var(--tint),.17)}
 .cap svg{font-size:max(26px,calc(1.85 * var(--u)));color:var(--accent);filter:drop-shadow(0 0 10px rgba(var(--tint),.28));stroke-width:1.7}
 .cap h2{font:600 max(1.32rem,calc(1.57 * var(--u)))/1 var(--sans);letter-spacing:.03em}
 .cap .badge{margin-left:auto}
-.info{flex:1;justify-content:space-between;gap:.4em;position:relative}
+.info{flex:1;padding-block:.35em;justify-content:space-between;gap:.4em;position:relative}
 .details{min-width:0;position:relative;z-index:1}
 .kicker{letter-spacing:.074em;font-size:max(.82rem,calc(.87 * var(--u)))}
 .kicker span{color:inherit}
@@ -138,7 +139,7 @@ dialog button{position:absolute;right:12px;top:12px;font-size:22px}
 .portal:hover{border-color:var(--accent);box-shadow:0 0 30px rgba(var(--tint),.1),inset 0 0 40px rgba(var(--tint),.04);transform:translateY(-3px)}}
 .portal:active{border-color:var(--accent);transform:scale(.988)}
 @media(max-width:1280px){nav{margin:0;gap:2px}nav a{font-size:.84rem}#about{margin-right:6px}
-.cap h2{font-size:1.28rem}.portal{min-height:185px}.brand b{font-size:1.25rem}}
+.cap h2{font-size:1.28rem}.portal{min-height:max(153px,calc(11.7 * var(--u)))}.brand b{font-size:1.25rem}}
 @media(max-width:1090px){nav svg{display:none}nav a{padding:0 .75vw}.brand span{font-size:.72rem}
 #about{padding:0 .65em}#about svg{display:none}.actions{gap:0}.kicker{letter-spacing:.03em}.meter{max-width:23%}
 h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.14rem}.badge{font-size:.72rem}
@@ -147,7 +148,7 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
 @media(max-aspect-ratio:3/2) and (min-width:921px){
   figure{top:calc(11vh - 7vw)}
   .landscape{inset:auto -7% 0;height:100%;max-height:54vw}
-  .portals{margin-bottom:3vw}.portal{height:max(17vw,20vh)}
+  .portals{margin-bottom:3vw}.portal{min-height:max(153px,14vw,16.5vh)}
   .clocks,.weather{top:4.5vh}
 }
 @media(min-aspect-ratio:2/1) and (min-width:921px){.landscape{margin-inline:auto;max-width:215vh;mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent)}}
@@ -168,7 +169,7 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
   figure{position:relative;height:calc(126px + 52vw)}
   .landscape{inset:auto -21% 0;height:52vw}
   .portals{grid-template-columns:1fr;gap:16px;margin-bottom:28px}
-  .portal{min-height:190px;border-radius:13px;padding:0 22px}
+  .portal{min-height:157px;border-radius:13px;padding:0 22px}
   .meter{width:105px;max-width:30%}
   .cap h2{font-size:1.26rem}h3{font-size:1.45rem}
   .info p{font-size:1.03rem}.kicker{font-size:.86rem}
@@ -195,7 +196,7 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
   .sun-times>span{font-size:0;margin-left:10px;gap:4px}
   .sun-times i{display:none}.sun-times b{font-size:.84rem}.sun-times svg{font-size:1.17rem}
   figure{height:calc(115px + 66vw)}.landscape{inset:auto -44% 0;height:66vw}
-  .portal{min-height:178px;padding:0 15px}h3{font-size:1.26rem}.info p{font-size:.95rem}.kicker{font-size:.79rem}
+  .portal{min-height:148px;padding:0 15px}h3{font-size:1.26rem}.info p{font-size:.95rem}.kicker{font-size:.79rem}
 }
 @media(max-width:380px){.brand span{display:none}#expand{display:none}.meter{max-width:24%}.info p{font-size:.88rem}}
 @media(prefers-reduced-motion:reduce){*,body::after{transition:none!important}}
@@ -308,8 +309,7 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
 #refreshFeeds:disabled{opacity:.6}
 #windStatus{font-size:max(1.18rem,calc(1.58 * var(--u)));gap:.32em}
 #netTitle,.route h3{font-size:max(1.18rem,calc(1.54 * var(--u)));white-space:normal;line-height:1.1}
-#netTitle,#alertName,#roadPlace{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-#roadPlace{-webkit-line-clamp:1}
+#netTitle,#alertName,#roadPlace{overflow-wrap:anywhere}
 .details{flex:1}
 #netTitle,#alertName{text-wrap:balance}
 .meter{flex-shrink:0}
@@ -1536,6 +1536,25 @@ function showWx(feed,reason){
   put('wxDetail',(reason?reason+'. ':'')+(x?'Model time '+mtTime(x.time)+' MT. Last received '+mtTime(feed.ok)+' MT.':'No current report.')+(!w?' Wind check unavailable.':'')+(!hasTemp?' Temperature unavailable.':''));
   feed.issue=!w||!hasTemp;
 }
+const westernSlopeCounties=new Set(['DELTA','MONTROSE','GARFIELD','EAGLE','PITKIN','OURAY','SAN MIGUEL']);
+function incidentTier(p,geometry){
+  const counties=Array.isArray(p.jurisdictions)?p.jurisdictions.map(value=>
+    String(value).trim().toUpperCase().replace(/\s*(?:\(COUNTY\)| COUNTY)$/,'')):[];
+  const city=String(p.city||'').trim().toUpperCase().replace(/\s*\(CITY\)$/,'');
+  if(counties.includes('MESA')||/^(FRUITA|GRAND JUNCTION|PALISADE)$/.test(city))return 0;
+  const route=String(p.routeName||'').trim().toUpperCase().replace(/\s*-?\s*(?=\d)/,'-').replace(/(\d)\s*[NSEW]B?$/,'$1');
+  const miles=[p.startMarker,p.endMarker,p.marker].filter(value=>value!=null&&String(value).trim()!=='').map(Number).filter(value=>finite(value)&&value>=0);
+  const firstMile=Math.min(...miles);
+  const hasPoint=(coords,inArea)=>Array.isArray(coords)&&(finite(coords[0])?
+    finite(coords[1])&&inArea(coords[0],coords[1]):coords.some(point=>hasPoint(point,inArea)));
+  const grandValley=(lon,lat)=>lon>=-109.06&&lon<=-108.24&&lat>=38.93&&lat<=39.29;
+  if(route==='CO-340'||(route==='I-70'&&firstMile<=47)||
+     (/^(I-70|US-6|US-50|CO-141)$/.test(route)&&hasPoint(geometry?.coordinates,grandValley)))return 0;
+  if(counties.some(county=>westernSlopeCounties.has(county))||route==='US-550'||route==='CO-82'||
+     (route==='I-70'&&(firstMile<=147||hasPoint(geometry?.coordinates,(lon,lat)=>lon>=-109.06&&lon<=-106.83&&lat>=39.05&&lat<=39.75)))||
+     (route==='US-50'&&hasPoint(geometry?.coordinates,(lon,lat)=>lon>=-109.06&&lon<=-106.33&&lat>=38.1&&lat<=39.3)))return 1;
+  return 2;
+}
 function parseIncidents(data){
   if(!Array.isArray(data?.features))throw Error('Missing incident list');
   const reports=[],now=Date.now();
@@ -1543,16 +1562,8 @@ function parseIncidents(data){
     const p=f?.properties;
     if(!p||![p.type,p.category,p.travelerInformationMessage].some(v=>typeof v==='string'&&v.trim()))throw Error('Missing incident data');
     if(/^(cleared|cancelled|canceled|inactive|completed|closed report|ended|resolved)$/i.test(p.status)||Date.parse(p.startTime)>now||Date.parse(p.endTime)<=now)continue;
-    let distance=Infinity,west=false;
-    const walk=coords=>{
-      if(!Array.isArray(coords))return;
-      if(!finite(coords[0]))return coords.forEach(walk);
-      const [lon,lat]=coords;
-      if(!finite(lat)||lon< -110||lon> -101||lat<36||lat>42)return;
-      west ||= lon<=-106.5;
-      distance=Math.min(distance,Math.hypot((lon-longitude)*.78,lat-latitude));
-    };
-    walk(f.geometry?.coordinates);
+    if(/\blifted\s*$/i.test(p.type)||/^MEXL Open$/i.test(p.type))continue;
+    const tier=incidentTier(p,f.geometry);
     const road=String(p.routeName||'').replace(/(\d)([EWNS])$/,'$1 $2B');
     const mp=p.startMarker!=null?'MP '+p.startMarker:'';
     const city=String(p.city||'').replace(/ \(CITY\)$/i,'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
@@ -1563,21 +1574,22 @@ function parseIncidents(data){
     const severity=String(p.severity||'').toLowerCase();
     const impacts=[p.type,...(Array.isArray(p.additionalImpacts)?p.additionalImpacts:[])].join(' ');
     const closed=/\b(road(?:way)? (?:is )?(closed|closure)|full closure|all lanes (?:are )?closed|highway closed)\b/i.test(impacts)||p.roadClosed===true||
-      (Array.isArray(p.laneImpacts)&&p.laneImpacts.some(v=>v?.laneCount>0&&Number(v.laneClosures)>=v.laneCount&&(!p.direction||v.direction===p.direction)));
+      (!/alternating traffic/i.test(impacts)&&Array.isArray(p.laneImpacts)&&p.laneImpacts.some(v=>
+        v?.laneCount>0&&Number(v.laneClosures)===Number(v.laneCount)&&(!p.direction||v.direction===p.direction)));
     const oversize=p.isOversizedLoadsProhibited===true||/\boversize(?:d)? loads are prohibited\b/i.test(detail);
-    const restricted=oversize||/chain|traction|closure|closed|restriction/i.test(impacts);
     let title=kind.replace(/chain law code/i,'Chain law').replace(/traction law code/i,'Traction law').replace(/maintenance operations/i,'Maintenance').replace(/high wind caution/i,'High winds');
     if(generic&&oversize)title='No oversize loads';
     if(closed)title='Road closed';
-    const score=(closed?100:0)+(({critical:4,major:3,moderate:2,minor:1})[severity]||0)*10+(restricted?1:0);
-    reports.push({title,location,detail,severity,west,distance,score});
+    const score=(closed?10:0)+({critical:4,major:3,moderate:2,minor:1}[severity]||0);
+    const updated=Date.parse(p.lastUpdated)||Date.parse(p.startTime)||0;
+    reports.push({title,location,detail,severity,tier,score,updated});
   }
-  reports.sort((a,b)=>Number(b.west)-Number(a.west)||b.score-a.score||a.distance-b.distance);
+  reports.sort((a,b)=>a.tier-b.tier||b.score-a.score||b.updated-a.updated);
   return {top:reports[0],count:reports.length};
 }
 function showRoad(feed,reason){
   const x=feed.value,r=reason?null:x?.top;
-  const label=r?(r.west?'Western CO':'Statewide'):'Statewide';
+  const label=r?['Grand Valley / Mesa County','Western Slope','Statewide'][r.tier]:'Statewide';
   badge('roadAge',reason||'CDOT '+mtTime(feed.ok),!!reason);
   put('scope',reason?'COtrip · Incidents':label+(r?' · '+(r.severity||'Top alert'):' · COtrip'));
   put('alertName',reason==='Loading'?'Checking':reason?'Unavailable':r?r.title:'No reports');
