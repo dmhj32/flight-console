@@ -876,7 +876,7 @@ function solarTimes(day){
     // Change the display at the same minute that the clock shows.
     return Math.round(stamp/60000)*60000
   }
-  return {day,rise:event(-1),set:event(1),dawn:event(-1,96),dusk:event(1,96)}
+  return {day,rise:event(-1),noon:event(0),set:event(1),dawn:event(-1,96),dusk:event(1,96)}
 }
 let sunSchedule=null,mode='auto',isDay=null;
 function labelSky(){
@@ -1228,7 +1228,7 @@ const mtDate=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',month:'s
 const panel=$('skyPanel'),lunar=$('lunar').getContext('2d');
 lunar.scale(1.5,1.5);
 let moonTick=-1,panelTick=-1,panelType='sun';
-function elongation(stamp){
+function lunarOrbit(stamp){
   const T=(stamp/86400000+2440587.5+69/86400-2451545)/36525;
   const D=rad*(297.8501921+T*(445267.1114034-.0018819*T));
   const M=rad*(357.5291092+T*(35999.0502909-.0001536*T));
@@ -1241,7 +1241,49 @@ function elongation(stamp){
     -.030383*sin(M+L)+.015327*sin(2*D-2*F)-.012528*sin(L+2*F)+.01098*sin(L-2*F)
     +.010675*sin(4*D-L)+.010034*sin(3*L)+.008548*sin(4*D-2*L)-.007888*sin(2*D+M-L)
     -.006766*sin(2*D+M)-.005163*sin(D-L)+.004987*sin(D+M)+.004036*sin(2*D-M+L);
+  return {T,D,M,L,F,solar,delta}
+}
+function elongation(stamp){
+  const {D,delta,solar}=lunarOrbit(stamp);
   return ((D+(delta-solar)*rad)%tau+tau)%tau
+}
+function moonHorizon(stamp){
+  const {T,D,M,L,F,delta}=lunarOrbit(stamp);
+  const lambda=rad*(218.3164477+T*(481267.88123421-.0015786*T)+delta);
+  const beta=rad*(5.128122*sin(F)+.280602*sin(L+F)+.277693*sin(L-F)+.173237*sin(2*D-F)
+    +.055413*sin(2*D-L+F)+.046271*sin(2*D-L-F)+.032573*sin(2*D+F)+.017198*sin(2*L+F)
+    +.009266*sin(2*D+L-F)+.008822*sin(2*L-F)+.008216*sin(2*D-M-F)+.004324*sin(2*D-2*L-F));
+  const tilt=rad*(23.439291-.0130042*T);
+  const x=cos(beta)*cos(lambda),eclipticY=cos(beta)*sin(lambda),eclipticZ=sin(beta);
+  const y=eclipticY*cos(tilt)-eclipticZ*sin(tilt),z=eclipticY*sin(tilt)+eclipticZ*cos(tilt);
+  const days=(stamp-Date.UTC(2000,0,1,12))/86400000;
+  const sidereal=rad*(280.46061837+360.98564736629*days+.000387933*T*T+longitude);
+  // USNO apparent upper limb at a level horizon. Use the midpoint of its 5–10 arcminute geocentric range.
+  return sin(latitude*rad)*z+cos(latitude*rad)*(x*cos(sidereal)+y*sin(sidereal))-sin(.125*rad)
+}
+let moonSchedule;
+function lunarTimes(day){
+  if(moonSchedule?.day===day)return moonSchedule;
+  const hour=3600000;
+  const midnight=date=>date+(parts(new Date(date+6*hour)).hour==='00'?6:7)*hour;
+  const start=midnight(day),end=midnight(day+24*hour),step=hour/2;
+  let rise=null,set=null,previous=moonHorizon(start);
+  for(let time=start+step;time<=end;time+=step){
+    const altitude=moonHorizon(time),rising=previous<0;
+    if(rising!==(altitude<0)){
+      let lo=time-step,hi=time;
+      while(hi-lo>1000){
+        const mid=(lo+hi)/2;
+        if((moonHorizon(mid)<0)===rising)lo=mid;else hi=mid;
+      }
+      if(hi<end){
+        const minute=Math.min(end-60000,Math.round(hi/60000)*60000);
+        if(rising)rise=minute;else set=minute;
+      }
+    }
+    previous=altitude;
+  }
+  return moonSchedule={day,rise,set}
 }
 function nextPhase(now,wanted){
   const from=elongation(now);
@@ -1283,8 +1325,10 @@ function renderAlmanac(kind,now=Date.now()){
     put('skyLabel','Current phase');put('skyHead',phaseName(phi));put('skySub',Math.round(illum)+'% illuminated');
     const next=[['New moon',0],['First quarter',tau/4],['Full moon',tau/2],['Last quarter',3*tau/4]]
       .map(([s,angle])=>[s,nextPhase(now,angle)]).sort((a,b)=>a[1]-b[1]);
-    entries=next.map(([s,v])=>[s,mtDate.format(v)]);
-    put('skyNote','Estimated phases by local date. Shading follows the lunar cycle. The moon’s position in the scene is decorative.');
+    const {rise,set}=lunarTimes(day);
+    entries=[['Moonrise',rise===null?'None today':sunClock.format(rise)],
+      ['Moonset',set===null?'None today':sunClock.format(set)],...next.map(([s,v])=>[s,mtDate.format(v)])];
+    put('skyNote','Phase dates and rise/set times are estimates for Fruita. Rise and set use a level horizon. The moon’s position in the scene is decorative.');
     put('skyMore','Explore moon phases at NASA');$('skyMore').href='https://science.nasa.gov/moon/moon-phases/'
   }else{
     const minutes=(times.set-times.rise)/60000;
@@ -1292,7 +1336,7 @@ function renderAlmanac(kind,now=Date.now()){
     const wait=Math.max(1,Math.ceil((next-now)/60000));
     put('skyLabel','Daylight today');put('skyHead',Math.floor(minutes/60)+'h '+two(minutes%60)+'m');
     put('skySub',(next===times.set?'Sunset':'Sunrise')+' in '+(wait>=60?Math.floor(wait/60)+'h ':'')+two(wait%60)+'m');
-    entries=[['Civil dawn',times.dawn],['Sunrise',times.rise],['Sunset',times.set],['Civil dusk',times.dusk]].map(([s,v])=>[s,sunClock.format(v)]);
+    entries=[['Civil dawn',times.dawn],['Sunrise',times.rise],['Solar noon',times.noon],['Sunset',times.set],['Civil dusk',times.dusk]].map(([s,v])=>[s,sunClock.format(v)]);
     put('skyNote','Calculated for Fruita in Mountain time. Nearby ridges can hide the sun. The illustration does not show current solar activity.');
     put('skyMore','View NOAA solar imagery');$('skyMore').href='https://www.spaceweather.gov/products/goes-solar-ultraviolet-imager-suvi'
   }
