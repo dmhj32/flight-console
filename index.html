@@ -1558,13 +1558,17 @@ function parseIncidents(data){
     const city=String(p.city||'').replace(/ \(CITY\)$/i,'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
     const location=[road,mp,city].filter(Boolean).join(' · ')||p.jurisdictions?.[0]||'Colorado';
     const detail=String(p.travelerInformationMessage||p.additionalImpacts?.[0]||p.category||'');
-    const kind=String(p.type&&p.type!=='Other'?p.type:p.category||'Advisory');
+    const generic=!p.type||/^other$/i.test(p.type);
+    const kind=String(generic?p.category||'Advisory':p.type);
     const severity=String(p.severity||'').toLowerCase();
     const impacts=[p.type,...(Array.isArray(p.additionalImpacts)?p.additionalImpacts:[])].join(' ');
     const closed=/\b(road(?:way)? (?:is )?(closed|closure)|full closure|all lanes (?:are )?closed|highway closed)\b/i.test(impacts)||p.roadClosed===true||
       (Array.isArray(p.laneImpacts)&&p.laneImpacts.some(v=>v?.laneCount>0&&Number(v.laneClosures)>=v.laneCount&&(!p.direction||v.direction===p.direction)));
-    const restricted=/chain|traction|closure|closed|restriction/i.test(impacts);
-    const title=closed?'Road closed':kind.replace(/chain law code/i,'Chain law').replace(/traction law code/i,'Traction law').replace(/maintenance operations/i,'Maintenance').replace(/high wind caution/i,'High winds');
+    const oversize=p.isOversizedLoadsProhibited===true||/\boversize(?:d)? loads are prohibited\b/i.test(detail);
+    const restricted=oversize||/chain|traction|closure|closed|restriction/i.test(impacts);
+    let title=kind.replace(/chain law code/i,'Chain law').replace(/traction law code/i,'Traction law').replace(/maintenance operations/i,'Maintenance').replace(/high wind caution/i,'High winds');
+    if(generic&&oversize)title='No oversize loads';
+    if(closed)title='Road closed';
     const score=(closed?100:0)+(({critical:4,major:3,moderate:2,minor:1})[severity]||0)*10+(restricted?1:0);
     reports.push({title,location,detail,severity,west,distance,score});
   }
@@ -1573,11 +1577,11 @@ function parseIncidents(data){
 }
 function showRoad(feed,reason){
   const x=feed.value,r=reason?null:x?.top;
-  const label=r?(r.west?'West slope':'Statewide'):'Statewide';
+  const label=r?(r.west?'Western CO':'Statewide'):'Statewide';
   badge('roadAge',reason||'CDOT '+mtTime(feed.ok),!!reason);
   put('scope',reason?'COtrip · Incidents':label+(r?' · '+(r.severity||'Top alert'):' · COtrip'));
-  put('alertName',reason?'Unavailable':r?r.title:'No reports');
-  put('roadPlace',reason?'Check COtrip':r?r.location:'COtrip incident feed');
+  put('alertName',reason==='Loading'?'Checking':reason?'Unavailable':r?r.title:'No reports');
+  put('roadPlace',reason==='Loading'?'Loading reports':reason?'Check COtrip':r?r.location:'COtrip incident feed');
   $('roadSign').setAttribute('href',r?'#warn':'#info');
   $('roadPin').setAttribute('visibility',r?'visible':'hidden');
   const summary=reason?reason+'. Check COtrip directly.':r?x.count+' active reports. '+r.location+' · '+r.title+'. '+r.detail:'No active reports in the feed. Road conditions may still vary.';
