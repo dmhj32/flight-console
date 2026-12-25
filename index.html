@@ -1,1246 +1,1409 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Western Colorado UAV &amp; Aviation Ops Console</title>
-  <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
-  <style>
-    html, body {
-      background-color: #0b1118;
-      color: #e6edf3;
-      margin: 0;
-      padding: 0;
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
+<meta charset="utf-8">
+<link rel="manifest" href="./manifest.json">
+<script>
+  // Keep links from the previous tab layout and older bookmarks working.
+  function routeLegacyAviation() {
+    if (location.hash.toLowerCase() === '#aviation') {
+      location.replace('aviation.html' + location.search);
     }
+  }
+  routeLegacyAviation();
+  window.addEventListener('hashchange', routeLegacyAviation);
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020508">
+<meta name="color-scheme" content="dark">
+<title>Main Hub · KE0DON · Fruita, CO</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2354eaff' d='M1 53 23 16 31 28 40 8 63 53 40 27 23 51 22 37Z'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:dark;
+  --ice:#57e4ff;--ink:#e6f5fe;--hint:#aac0d2;--gold:#ffb956;--mint:#59ebbb;
+  --mono:Consolas,'SFMono-Regular','Liberation Mono','Courier New',monospace;
+  --sans:Bahnschrift,'Segoe UI',Arial,sans-serif;
+  --u:min(1vw,1.94vh);--gap:calc(2.8 * var(--u));
+  font:16px var(--sans);color:var(--ink);background:#020508;
+  font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+body,figure,h2,h3,p{margin:0}
+body{background:#020508}
+a,button{color:inherit;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;background:transparent;padding:0}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ice);outline-offset:-3px}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none;overflow:visible}
+em,i{font-style:normal}
+.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+.display{height:100vh;height:100dvh;min-height:600px;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+body::after{position:fixed;content:"";z-index:1000;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .3s}
+body.dim::after{opacity:.45}
+header,.brand,.actions,nav,nav a,.actions button,.eyebrow,.time,.utc,.conditions,.sun-times,.sun-times>span,.cap,.info,h3,.remaining{display:flex;align-items:center}
+header{height:clamp(70px,4.72vw,9.4vh);padding:0 calc(var(--gap)*.8) 0 var(--gap);flex-shrink:0;justify-content:space-between;position:relative;background:#03070c;border-bottom:1px solid #162430}
+.brand{gap:calc(.85 * var(--u))}
+.brand svg{width:calc(3.45 * var(--u));height:auto;aspect-ratio:1.44;color:var(--ice);filter:drop-shadow(0 0 14px #00ceff35)}
+.brand b{display:block;font:bold max(1.35rem,1.47vw)/1.04 var(--sans);letter-spacing:.095em}
+.brand span{display:block;font:max(.78rem,.75vw)/1.05 var(--mono);margin-top:5px;letter-spacing:.045em;color:#a8c0d4}
+.brand i{color:#467591}
+nav{height:100%;gap:calc(.7 * var(--u));margin-left:3vw}
+nav a{height:100%;position:relative;gap:calc(.65 * var(--u));padding:0 calc(1.15 * var(--u));color:#a7bbcd;font:600 max(.92rem,.92vw)/1 var(--sans);letter-spacing:.054em;text-transform:uppercase;white-space:nowrap}
+nav svg{font-size:1.27em}
+nav a[aria-current]{color:var(--ice);background:linear-gradient(0deg,#05bcff10,transparent 95%)}
+nav a[aria-current]::after{content:"";height:3px;position:absolute;inset:auto 0 -1px;background:var(--ice);box-shadow:0 -3px 15px #15d6ff66}
+.actions{gap:calc(.16 * var(--u));color:var(--hint)}
+button{border-radius:7px;min-width:44px;min-height:44px}
+.actions button{width:max(44px,2.7vw);height:max(44px,2.7vw);justify-content:center;font-size:max(20px,1.2vw)}
+.actions button[aria-pressed=true]{color:var(--ice);background:#10232d}
+#about,.sample{font:600 max(.8rem,.78vw)/1 var(--mono);text-transform:uppercase;letter-spacing:.065em}
+#about{color:#ffc571;padding:0 .95em;gap:.65em;width:auto;height:max(44px,2.1vw);margin-right:1.1vw;border:1px solid #75542d;background:#2d1d0d66}
+#about svg{font-size:1.18em}
+main{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+figure{position:absolute;inset:0 0 calc(12 * var(--u)) 0;overflow:hidden;z-index:-1}
+.landscape{position:absolute;inset:0 0 0 0}
+.landscape{container-type:size}
+.landscape canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.landscape .sky-object,#skySwitch{position:absolute;inset:21.35% auto auto 50%;transform:translate(-50%,-50%);width:min(29cqw,78cqh);height:auto;aspect-ratio:544/356;mask-image:linear-gradient(180deg,transparent 0%,#000 13%,#000 73%,transparent 81%);transition:opacity .65s}
+#skySwitch{border-radius:50%;width:min(10.2cqw,28cqh);aspect-ratio:1;mask-image:none;background:transparent;outline-offset:2px}
+#skySwitch:focus-visible{outline:2px solid var(--ice)}
+#aurora{height:43%;opacity:.48;transition:opacity .9s;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent 14%,#0002 22%,#000 33%,#000 67%,#0001 76%,transparent 84%)}
+#skySwitch{z-index:2}
+body .actions [hidden]{display:none}
+figure::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,transparent 72%,#02050811 80%,#020508 99.95%)}
+.clocks,.weather{position:absolute;top:calc(2.45 * var(--u));text-shadow:0 1px 8px #01040a;white-space:nowrap}
+.clocks{left:var(--gap)}
+.weather{right:var(--gap);display:flex;align-items:flex-end;flex-direction:column}
+.eyebrow,.kicker{font:normal max(.88rem,calc(.94 * var(--u)))/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--hint)}
+.eyebrow{gap:.8em}
+.signal{height:.55em;width:.55em;border-radius:50%;background:var(--ice);box-shadow:0 0 11px #39bbffc0}
+.time,.conditions{height:calc(7 * var(--u));gap:calc(.88 * var(--u))}
+.time{color:#f0faff}
+#numbers{height:calc(4.95 * var(--u));width:calc(16.2 * var(--u));filter:drop-shadow(0 0 18px #52baff21)}
+.sec{display:flex;flex-direction:column;justify-content:space-between;height:calc(4.9 * var(--u));color:var(--ice);font-family:var(--mono)}
+#zone{font-size:calc(1.43 * var(--u));letter-spacing:.085em}
+#sec{font-size:calc(2.8 * var(--u));line-height:.98;letter-spacing:.015em}
+.utc{gap:.55em;font:max(1rem,calc(1.22 * var(--u)))/1.3 var(--mono);color:var(--ice)}
+.utc b{font-size:1.27em;letter-spacing:.03em;color:#d0e2f1;font-weight:400}
+.utc small{font-size:.77em;color:var(--hint);letter-spacing:.05em}
+.utc i,.sun-times i,h3 i{height:1em;width:1px;background:#2a4559;margin:0 .25em}
+.sample{font-size:max(.75rem,calc(.72 * var(--u)));font-weight:400;padding:.36em .57em .31em;letter-spacing:.08em;border-radius:4px;border:1px solid #2c414e;color:#a8becd;background:#07101acc}
+.conditions{gap:calc(1.1 * var(--u))}
+.conditions svg{width:calc(4.55 * var(--u));height:calc(4 * var(--u))}
+.conditions strong{font:500 calc(4.45 * var(--u))/1 var(--sans);letter-spacing:-.04em;display:inline-flex}
+.conditions strong span{font-size:.78em;margin-left:.04em}
+.conditions strong em{font:normal .52em/1.55 var(--sans);color:#d3e6f5;margin-left:.03em}
+.conditions div{display:grid;gap:.45em;text-align:left;font-size:max(1rem,calc(1.27 * var(--u)))}
+.conditions b{font-weight:500}
+.conditions div span{font:.86em/1 var(--mono);color:#869db2}
+.conditions div em{color:#c1d4e3}
+.sun-times{gap:.82em;font:normal max(.9rem,calc(1 * var(--u)))/1.2 var(--sans);color:var(--hint)}
+.sun-times>span{gap:.48em}
+.sun-times b{font:normal 1.2em/1.4 var(--mono);color:#e2effb}
+.sun-times svg{font-size:1.46em;color:var(--gold)}
+.sun-times i{height:1.35em}
+.portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(1.28 * var(--u));margin:0 var(--gap) calc(2.05 * var(--u))}
+.portal{--accent:var(--ice);--tint:48,199,255;display:flex;flex-direction:column;position:relative;overflow:hidden;height:calc(14.2 * var(--u));min-height:200px;border-radius:calc(.78 * var(--u));background:radial-gradient(ellipse at 5% 0%,rgba(var(--tint),.073),transparent 62%),linear-gradient(110deg,#08111aff,#060c13fc);border:1px solid rgba(var(--tint),.29);padding:0 calc(1.65 * var(--u));box-shadow:inset 0 1px #ffffff05,0 12px 40px #0006;transition:border-color .2s,box-shadow .2s,transform .2s}
+.route{--accent:var(--gold);--tint:255,177,72}
+.radio{--accent:var(--mint);--tint:72,227,176}
+.cap{height:31.5%;flex-shrink:0;gap:calc(.9 * var(--u));border-bottom:1px solid rgba(var(--tint),.17)}
+.cap svg{font-size:max(26px,calc(1.85 * var(--u)));color:var(--accent);filter:drop-shadow(0 0 10px rgba(var(--tint),.28));stroke-width:1.7}
+.cap h2{font:600 max(1.32rem,calc(1.57 * var(--u)))/1 var(--sans);letter-spacing:.03em}
+.cap .sample{margin-left:auto}
+.info{flex:1;justify-content:space-between;gap:.4em;position:relative}
+.details{min-width:0;position:relative;z-index:1}
+.kicker{letter-spacing:.074em;font-size:max(.82rem,calc(.87 * var(--u)))}
+.kicker span{color:inherit}
+h3{font:550 max(1.44rem,calc(1.84 * var(--u)))/1.16 var(--sans);margin:.35em 0 .31em;white-space:nowrap;gap:.4em}
+h3 svg{font-size:.9em}
+.ok{color:var(--mint)}
+h3 b{color:var(--ink);font-weight:500}
+h3 small{font-size:.76em}
+h3 i{height:.72em}
+.route h3{color:var(--gold)}
+.info p{font:400 max(1rem,calc(1.12 * var(--u)))/1.18 var(--sans);letter-spacing:.013em;color:#bfd1e1}
+.info p span{margin:0 .18em;color:#7794ab}
+.remaining{gap:.47em}
+.remaining svg,.remaining b{color:var(--mint)}
+.remaining b{font:normal 1.12em var(--mono);letter-spacing:.04em}
+.meter{height:auto;width:calc(7.6 * var(--u));max-width:28%;stroke-width:1;fill:none;color:var(--accent)}
+dialog{position:fixed;inset:0;border:1px solid #2b5569;background:#08111a;color:var(--ink);border-radius:16px;max-width:min(480px,90vw);padding:32px;box-shadow:0 12px 70px #000}
+dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+dialog h2{font-size:1.48rem;color:var(--ice);padding-right:28px}
+dialog p{margin-top:1em;color:#c1d2e1;line-height:1.55;font-size:1.05rem}
+dialog strong{color:var(--gold)}
+dialog button{position:absolute;right:12px;top:12px;font-size:22px}
+@media(hover:hover){nav a:hover,button:hover{color:#fff;background-color:#15354677}
+#about:hover{background:#382713}
+.portal:hover{border-color:var(--accent);box-shadow:0 0 30px rgba(var(--tint),.1),inset 0 0 40px rgba(var(--tint),.04);transform:translateY(-3px)}}
+.portal:active{border-color:var(--accent);transform:scale(.988)}
+@media(max-width:1280px){nav{margin:0;gap:2px}nav a{font-size:.84rem}#about{margin-right:6px}
+.cap h2{font-size:1.28rem}.portal{min-height:185px}.brand b{font-size:1.25rem}}
+@media(max-width:1090px){nav svg{display:none}nav a{padding:0 .75vw}.brand span{font-size:.72rem}
+#about{padding:0 .65em}#about svg{display:none}.actions{gap:0}.kicker{letter-spacing:.03em}.meter{max-width:23%}
+h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.14rem}.sample{font-size:.72rem}
+.sun-times{font-size:.85rem}.utc{font-size:.9rem}.eyebrow{font-size:.8rem}
+}
+@media(max-aspect-ratio:3/2) and (min-width:921px){
+  figure{top:calc(11vh - 7vw)}
+  .landscape{inset:auto -7% 0;height:100%;max-height:54vw}
+  .portals{margin-bottom:3vw}.portal{height:max(17vw,20vh)}
+  .clocks,.weather{top:4.5vh}
+}
+@media(min-aspect-ratio:2/1) and (min-width:921px){.landscape{margin-inline:auto;max-width:215vh;mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent)}}
+@media(max-width:920px){
+  :root{--u:clamp(7px,1.5vw,12px);--gap:4vw}
+  .display{height:auto;min-height:100dvh;overflow:visible}
+  .brand svg{width:44px}.brand b{font-size:1.18rem}
+  header{height:110px;flex-wrap:wrap;padding:0 var(--gap)}
+  nav{order:3;height:46px;width:100%;justify-content:space-between}
+  nav svg{display:block}nav a{font-size:clamp(.73rem,1.8vw,.9rem)}
+  main{display:block}
+  .clocks,.weather{top:26px}
+  .time,.conditions{height:75px}
+  .conditions svg{width:46px;height:46px}
+  .conditions strong{font-size:44px}
+  .eyebrow{font-size:.8rem}
+  .utc,.sun-times{font-size:.84rem}
+  figure{position:relative;height:calc(126px + 52vw)}
+  .landscape{inset:auto -21% 0;height:52vw}
+  .portals{grid-template-columns:1fr;gap:16px;margin-bottom:28px}
+  .portal{min-height:190px;border-radius:13px;padding:0 22px}
+  .meter{width:105px;max-width:30%}
+  .cap h2{font-size:1.26rem}h3{font-size:1.45rem}
+  .info p{font-size:1.03rem}.kicker{font-size:.86rem}
+}
+@media(max-width:650px){
+  nav svg{display:none}nav a{letter-spacing:.015em}
+  .brand svg{display:none}.brand span{font-size:.61rem}.brand b{font-size:1rem}
+  #about{font-size:.68rem;margin-right:0;letter-spacing:0}
+  .actions button{font-size:18px}
+  .clocks,.weather{top:21px}
+  .time,.conditions{height:60px;gap:5px}
+  #numbers{width:27vw;height:8.3vw}
+  .sec{height:8.3vw}#zone{font-size:2.6vw}#sec{font-size:4.5vw}
+  .utc{gap:.36em;font-size:clamp(.72rem,2.7vw,.95rem)}
+  .utc i,.utc small,.weather .sample{display:none}
+  .weather .eyebrow{font-size:0}
+  .weather .eyebrow::after{content:"WX · SAMPLE";font-size:.7rem}
+  .eyebrow{font-size:.68rem;gap:.4em;letter-spacing:.025em}
+  .conditions svg{width:8.25vw;height:8.25vw}
+  .conditions strong{font-size:7.5vw}
+  .conditions div{font-size:clamp(.66rem,2.68vw,.86rem)}
+  .conditions div span{font-size:1em}
+  .sun-times{gap:.6em;font-size:0}
+  .sun-times>span{font-size:0;margin-left:10px;gap:4px}
+  .sun-times i{display:none}.sun-times b{font-size:.84rem}.sun-times svg{font-size:1.17rem}
+  figure{height:calc(115px + 66vw)}.landscape{inset:auto -44% 0;height:66vw}
+  .portal{min-height:178px;padding:0 15px}h3{font-size:1.26rem}.info p{font-size:.95rem}.kicker{font-size:.79rem}
+}
+@media(max-width:380px){.brand span{display:none}#expand{display:none}.meter{max-width:24%}.info p{font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){*,body::after{transition:none!important}}
 
-    .bento-shell {
-      background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
-        linear-gradient(180deg, #0d1520 0%, #090e15 100%);
-    }
+/* The character is a true zero, including in copied text. */
+.call-zero{display:inline-block;position:relative;font-style:normal}
+.call-zero::after{content:'';position:absolute;left:calc(50% - .0475em);top:41%;width:.086em;height:.89em;background:currentColor;transform:translate(-50%,-50%) rotate(32deg);border-radius:.07em}
+.brand{white-space:nowrap}
+.modes,.modes button{display:flex;align-items:center;justify-content:center}
+.modes{gap:1px;padding:2px;border:1px solid #263c4b;background:#060e16;border-radius:9px}
+.modes button{min-height:max(44px,2.1vw);padding:0 max(13px,.86vw);font:600 max(.82rem,.8vw)/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--hint);gap:.55em}
+.modes svg{font-size:1.22em}
+.modes button[aria-pressed=true]{color:var(--ice);background:#113344;box-shadow:inset 0 0 0 1px #2b647a}
+.modes #dayMode[aria-pressed=true]{color:#ffce79;background:#402d14;box-shadow:inset 0 0 0 1px #936730}
+.modes #nightMode[aria-pressed=true]{color:#bddcff;background:#182e54;box-shadow:inset 0 0 0 1px #44659d}
+#dayLand,#solar,#clouds{opacity:0}
+#clouds{height:41%;mask-image:linear-gradient(90deg,transparent 6%,#0001 18%,#000 33%,#000 67%,#0001 82%,transparent 94%)}
+.daylight #dayLand,.daylight #clouds,.daylight .landscape #solar{opacity:1}
+.daylight .landscape #lunar,.daylight .landscape #aurora{opacity:0}
+.ready #dayLand,.ready #clouds,.ready #lunar,.ready #solar,.ready #aurora{transition:opacity 1.25s ease-in-out}
+.daylight .clocks,.daylight .weather{text-shadow:0 1px 5px #0009}
+.daylight .eyebrow,.daylight .sun-times,.daylight .utc small{color:#d1e5f2}
+.daylight .conditions div span{color:#bed1e2}
+.daylight .conditions div em{color:#e3f1fe}
+.daylight .sun-times b{color:#fff}
+@media(min-width:921px){
+ nav{margin-left:0;gap:.25vw}
+ nav a{padding:0 1vw}
+}
+@media(min-width:921px) and (max-width:1480px){
+ .modes span{display:none}
+ .modes button{padding:0 .78em}
+ nav a{padding:0 .75vw}
+ .modes svg{font-size:1.32em}
+}
+@media(min-width:921px) and (max-width:1199px){
+ header{padding-inline:1.9vw}
+ nav svg,#about svg{display:none}
+ .brand svg{width:38px}
+ .modes button{padding:0 .63em}
+ #about{padding:0 .62em}
+}
+@media(min-width:921px) and (max-width:999px){
+ .brand svg{display:none}nav a{padding:0 .5vw;letter-spacing:.02em}
+}
+@media(max-width:920px){
+ .modes span{display:none}
+ .modes button{padding:0 .8em}
+}
+@media(max-width:695px){
+ header{height:164px;align-content:space-between;padding-top:7px}
+ .modes{order:4;width:100%;margin:4px 0;border-radius:8px}
+ .modes button{flex:1;min-height:44px}
+ .modes span{display:inline}
+ nav{height:46px}
+ .actions{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){.ready .landscape canvas{transition:none!important}}
 
-    .glass-card {
-      background: linear-gradient(180deg, rgba(22, 33, 46, 0.94) 0%, rgba(15, 23, 34, 0.97) 100%);
-      border: 1px solid rgba(100, 130, 160, 0.28);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-    }
+#skyPanel{--hue:var(--gold);width:min(505px,95vw);max-width:95vw;max-height:94dvh;padding:24px 27px 25px;border:1px solid #315161;background:linear-gradient(145deg,#101e2a,#040b12 76%);overflow:auto}
+#skyPanel.night{--hue:var(--ice)}
+#skyPanel .skyTop,#skyPanel .skyTabs,#skyPanel .skyHero,#skyPanel button{display:flex;align-items:center}
+#skyPanel button{position:static;justify-content:center;color:var(--hint);font-size:1rem}
+#skyPanel button:hover{background-color:#183043}
+#skyPanel #skyClose{font-size:1.24rem;margin-left:auto}
+#skyPanel .skyTop{font:15px var(--mono);letter-spacing:.07em;color:var(--hint);gap:12px;margin:-9px -10px 12px 0}
+.skyTown{font-weight:bold;color:var(--ink)}
+#skyDate{font-size:14px;letter-spacing:.02em}
+.skyTabs{background:#030a11;border:1px solid #253b4c;border-radius:9px;padding:3px}
+.skyTabs button{flex:1;gap:8px;font-weight:600}
+#skyPanel .skyTabs [aria-pressed=true]{background:#352719;color:var(--gold)}
+#skyPanel.night .skyTabs [aria-pressed=true]{background:#0d3244;color:var(--ice)}
+.skyHero{gap:10px;margin:8px 0 4px}
+#skyIllustration{width:34%;margin-left:-10px;mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+#skyLabel{margin-bottom:6px;color:var(--hue);font:14px var(--mono);text-transform:uppercase;letter-spacing:.13em}
+#skyPanel h2{color:var(--ink);font-size:clamp(1.28rem,5.7vw,1.95rem);padding:0;font-weight:550}
+#skyPanel #skySub{margin:4px 0 0;font:16px/1.4 var(--mono);color:var(--hint)}
+#skyRows{display:grid;grid-template-columns:1fr 1fr;margin:2px 0 16px;gap:16px}
+#skyRows div{border-top:1px solid #284153;padding-top:13px}
+#skyRows dt{font:15px/1.4 var(--sans);color:var(--hint)}
+#skyRows dd{margin:4px 0 0;font:22px/1.15 var(--mono);color:var(--ink)}
+#skyPanel #skyNote{margin:0;color:#9bb2c3;font-size:14px;line-height:1.46}
+#skyMore{display:flex;justify-content:center;padding:15px 8px;border:1px solid #304959;color:var(--hue);background:#0e1c27;border-radius:8px;font-size:16px;margin-top:18px}
+#skyMore:hover{border-color:var(--hue)}
+@media(max-width:460px){
+  #skyPanel{padding:19px}
+  #skyPanel .skyTop,#skyDate{font-size:13px;letter-spacing:.01em}
+  #skyPanel .skyTop{gap:7px}
+  #skyPanel #skySub{font-size:14px}
+  #skyRows dd{font-size:19px}
+  #skyMore{font-size:15px}
+  #skyLabel{font-size:12px}
+}
+/* Keep both city pins visible on narrow displays. */
+@media(max-width:650px){
+ .landscape{inset:auto -34% 0;height:61vw}
+ figure{height:calc(115px + 61vw)}
+}
+@media(prefers-reduced-motion:reduce){.ready #dayLand,.ready #clouds,.ready #lunar,.ready #solar,.ready #aurora{transition:none!important}}
 
-    .slim-scroll::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    .slim-scroll::-webkit-scrollbar-track {
-      background: rgba(10, 16, 24, 0.7);
-      border-radius: 999px;
-    }
-    .slim-scroll::-webkit-scrollbar-thumb {
-      background: rgba(120, 150, 180, 0.35);
-      border-radius: 999px;
-    }
-
-    .needle-smooth {
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-origin: 100px 100px;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-    .live-dot {
-      animation: pulseDot 2s ease-in-out infinite;
-    }
-
-    @media (max-width: 1360px) {
-      html, body {
-        overflow-y: auto;
-        height: auto;
-      }
-      .top-bento-grid,
-      .bottom-bento-grid {
-        grid-template-columns: 1fr !important;
-      }
-      .radar-stage {
-        min-height: 340px;
-      }
-    }
-  </style>
+</style>
 </head>
-<body class="bento-shell flex flex-col p-2.5 gap-2">
-
-  <!-- ==================== 1. TOP HEADER BAR ==================== -->
-  <header class="glass-card h-[68px] shrink-0 px-4 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3.5 min-w-0">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2.5">
-          <h1 id="header-station-title" class="text-xl lg:text-2xl font-extrabold tracking-wide text-white truncate leading-none">
-            KGJT - GRAND JUNCTION REGIONAL
-          </h1>
-          <span
-            id="header-flight-badge"
-            class="px-2.5 py-0.5 rounded text-xs font-mono font-extrabold tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0"
-          >
-            VFR (VIS 10SM | CLR)
-          </span>
-        </div>
-        <div class="flex items-center gap-4 text-sm lg:text-base font-mono font-bold mt-1 leading-none">
-          <span class="flex items-center gap-1.5 text-sky-300">
-            <span>◔</span>
-            <span id="clock-utc">--:-- UTC</span>
-          </span>
-          <span class="text-slate-600">•</span>
-          <span class="flex items-center gap-1.5 text-emerald-300">
-            <span>◔</span>
-            <span id="clock-mst">--:-- MST</span>
-          </span>
-          <span class="text-slate-600 hidden sm:inline">•</span>
-          <span id="header-elev" class="text-slate-100 hidden sm:inline">ELEV 4,858 FT</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2 shrink-0">
-      <div class="flex items-end gap-1.5 mr-1">
-        <button
-          id="tab-main-hub"
-          type="button"
-          class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white hover:border-sky-400/60 transition-all cursor-pointer"
-        >
-          MAIN HUB
-        </button>
-        <button
-          id="tab-aviation"
-          type="button"
-          class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer"
-        >
-          AVIATION
-        </button>
-        <a href="road-ops.html" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white hover:border-sky-400/60 transition-all cursor-pointer whitespace-nowrap">ROAD &amp; OPS</a>
-        <a href="ham-ops.html" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white hover:border-sky-400/60 transition-all cursor-pointer whitespace-nowrap">HAM OPS</a>
-      </div>
-
-      <div class="h-8 w-px bg-slate-700/70 hidden md:block"></div>
-
-      <div class="flex flex-col items-end">
-        <span class="text-[9px] font-mono uppercase tracking-widest text-slate-400 mb-0.5">Quick Airport</span>
-        <div class="flex items-center gap-1.5">
-          <button data-station="KGJT" class="station-btn px-3 py-1.5 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KGJT</button>
-          <button data-station="KRIL" class="station-btn px-3 py-1.5 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KRIL</button>
-          <button data-station="KMTJ" class="station-btn px-3 py-1.5 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all">KMTJ</button>
-          <button
-            id="btn-refresh"
-            type="button"
-            title="Refresh live FAA, Open-Meteo & NOAA data"
-            class="p-1.5 rounded-md bg-slate-800/90 hover:bg-sky-500/25 border border-slate-600/70 hover:border-sky-400 text-sky-300 transition-all cursor-pointer"
-          >
-            <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ==================== AVIATION TAB VIEW ==================== -->
-  <div id="view-aviation" class="flex-1 min-h-0 flex flex-col gap-2">
-
-    <!-- 2. TOP ROW -->
-    <section class="top-bento-grid grid grid-cols-[21fr_43fr_36fr] gap-2 h-[57%] min-h-[340px]">
-
-      <!-- Top-Left: WIND & COMPASS -->
-      <div class="glass-card p-2.5 flex flex-col justify-between min-h-0">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-200">Wind &amp; Compass</h2>
-          <span id="compass-station-tag" class="text-[10px] font-mono text-sky-300 bg-slate-900/80 border border-slate-700/70 px-1.5 py-0.5 rounded">KGJT</span>
-        </div>
-
-        <div class="relative w-[190px] h-[190px] mx-auto shrink-0 my-0.5">
-          <svg viewBox="-14 -14 228 228" class="w-full h-full">
-            <defs>
-              <radialGradient id="compassFace" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#182638" />
-                <stop offset="85%" stop-color="#0d1520" />
-                <stop offset="100%" stop-color="#22354c" />
-              </radialGradient>
-            </defs>
-            <circle cx="100" cy="100" r="90" fill="url(#compassFace)" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.7" />
-            <circle cx="100" cy="100" r="64" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" />
-            <g id="compass-ticks"></g>
-            <text x="100" y="34" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="14" font-weight="800">N</text>
-            <text x="166" y="105" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="12" font-weight="700">E</text>
-            <text x="100" y="174" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="12" font-weight="700">S</text>
-            <text x="34" y="105" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="12" font-weight="700">W</text>
-            <g id="compass-arrow" class="needle-smooth" style="transform: rotate(240deg);">
-              <line x1="100" y1="36" x2="100" y2="156" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" />
-              <polygon points="100,25 91,43 109,43" fill="#38bdf8" />
-              <polygon points="100,168 94,152 106,152" fill="#0ea5e9" opacity="0.85" />
-            </g>
-            <circle cx="100" cy="100" r="9" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2" />
-            <circle cx="100" cy="100" r="3" fill="#e0f2fe" />
-          </svg>
-        </div>
-
-        <div class="font-mono leading-tight text-center">
-          <div id="wind-hero-readout" class="text-2xl font-extrabold text-white tracking-tight">
-            240° @ 14 KT
-          </div>
-          <div class="flex items-center justify-center gap-3 mt-0.5">
-            <span id="gust-hero-readout" class="text-lg font-extrabold text-amber-400">G 22 KT</span>
-            <span class="text-slate-600">|</span>
-            <span id="wind-mph-readout" class="text-xs font-bold text-slate-300">16.1 MPH</span>
-          </div>
-          <div id="crosswind-readout" class="text-[11px] font-semibold text-slate-400 mt-0.5">
-            CROSSWIND: 11 KT
-          </div>
-        </div>
-
-        <div class="pt-1.5 border-t border-slate-700/60">
-          <div class="flex items-center justify-between text-[10px] font-mono mb-1">
-            <span class="font-bold text-slate-200">MINI 4 PRO LIMIT</span>
-            <span class="text-amber-300 font-bold">20.8 KT MAX</span>
-          </div>
-          <div class="relative h-3.5 rounded-full overflow-hidden bg-slate-900 border border-slate-700 flex">
-            <div class="h-full bg-emerald-500" style="width: 50%;"></div>
-            <div class="h-full bg-amber-400" style="width: 19.3%;"></div>
-            <div class="h-full bg-rose-500" style="width: 30.7%;"></div>
-            <div class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_6px_#fff]" style="left: 69.3%;"></div>
-            <div id="wind-limit-pin" class="absolute -top-0.5 w-2.5 h-4 rounded-sm bg-sky-200 border border-slate-950 -translate-x-1/2 transition-all duration-500" style="left: 73%;"></div>
-          </div>
-          <div id="wind-limit-warning" class="mt-1.5 px-2 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-bold text-amber-300 text-center truncate">
-            ⚠ 22 KT - EXCEEDS MAX LIMIT (20.8 KT)
-          </div>
-        </div>
-      </div>
-
-      <!-- Top-Center: LIVE REGIONAL NEXRAD & WIND PARTICLES -->
-      <div class="glass-card p-2.5 flex flex-col min-h-0 radar-stage">
-        <div class="flex items-center justify-between gap-2 pb-1.5 shrink-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
-            <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-100 truncate">
-              Live Regional NEXRAD &amp; Wind Particles
-            </h2>
-          </div>
-          <div class="flex items-center gap-1 font-mono text-[10px] shrink-0">
-            <button id="btn-toggle-streamlines" class="px-2 py-0.5 rounded border border-sky-400/50 bg-sky-500/20 text-sky-200 font-bold cursor-pointer">
-              STREAM: ON
-            </button>
-            <button id="btn-toggle-windy" class="px-2 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-300 hover:text-white cursor-pointer">
-              WINDY
-            </button>
-            <button id="btn-radar-zoom-out" class="px-1.5 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-200 cursor-pointer">−</button>
-            <button id="btn-radar-zoom-in" class="px-1.5 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-200 cursor-pointer">+</button>
-          </div>
-        </div>
-
-        <div class="relative flex-1 min-h-[220px] rounded-lg overflow-hidden border border-slate-700/70 bg-[#18222d]">
-          <canvas id="radar-canvas" class="w-full h-full block"></canvas>
-          <iframe
-            id="windy-frame"
-            class="hidden w-full h-full border-0"
-            title="Windy Live Radar Embed"
-            loading="lazy"
-          ></iframe>
-
-          <div class="absolute top-2 left-2 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700/80 text-[11px] font-mono text-slate-200 pointer-events-none">
-            ⊕ Western CO • <span id="radar-station-label">KGJT</span>
-          </div>
-
-          <div class="absolute bottom-2 right-2 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700/80 text-[10px] font-mono text-emerald-300 pointer-events-none flex items-center gap-2">
-            <span>NEXRAD LOOP</span>
-            <span class="text-slate-600">|</span>
-            <span id="radar-zoom-readout">1.0x</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Top-Right: METAR & TAF -->
-      <div class="glass-card p-3 flex flex-col justify-between gap-2 min-h-0">
-        <div class="flex items-center justify-between shrink-0">
-          <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-100">METAR &amp; TAF</h2>
-          <span id="metar-feed-tag" class="text-[10px] font-mono font-bold text-emerald-300">LIVE FAA PROXY</span>
-        </div>
-
-        <button
-          id="card-expand-metar"
-          type="button"
-          class="text-left bg-slate-950/75 hover:bg-slate-900/95 border border-slate-700/70 hover:border-sky-400/60 rounded-lg p-3 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-mono uppercase tracking-wider text-sky-300 font-bold">METAR</span>
-            <span class="text-[10px] font-mono text-slate-400">⤢ TAP TO EXPAND</span>
-          </div>
-          <div id="metar-raw" class="font-mono text-base lg:text-[18px] font-extrabold text-white leading-snug break-words">
-            KGJT 211520Z 24014G22KT 10SM CLR 18/04 A2992 RMK AO2
-          </div>
-          <div class="mt-2 flex items-center gap-2">
-            <span id="metar-cat-pill" class="px-2 py-0.5 rounded text-xs font-mono font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-              VFR
-            </span>
-            <span id="metar-obs-time" class="text-xs font-mono text-slate-400">Updated live</span>
-          </div>
-          <p id="metar-summary" class="mt-1.5 text-sm font-medium text-slate-200 leading-snug">
-            Wind 240° at 14 kt, gusts 22 kt. Vis 10SM. Sky CLR. Temp 64°F, Dew 39°F. Alt 29.92 inHg.
-          </p>
-        </button>
-
-        <button
-          id="card-expand-taf"
-          type="button"
-          class="text-left bg-slate-950/75 hover:bg-slate-900/95 border border-slate-700/70 hover:border-sky-400/60 rounded-lg p-3 flex-1 min-h-0 flex flex-col transition-colors cursor-pointer"
-        >
-          <div class="flex items-center justify-between mb-1 shrink-0 w-full">
-            <span class="text-xs font-mono uppercase tracking-wider text-sky-300 font-bold">TAF</span>
-            <span class="text-[10px] font-mono text-slate-400">⤢ TAP TO EXPAND</span>
-          </div>
-          <div id="taf-raw" class="font-mono text-sm lg:text-[16px] font-bold text-slate-100 leading-relaxed overflow-y-auto slim-scroll whitespace-pre-line w-full">
-            TAF KGJT 211120Z 2112/2212 23012KT P6SM SKC
-            FM211800 24015G24KT P6SM FEW070
-            FM220300 21010KT P6SM SKC
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- 3. BOTTOM ROW -->
-    <section class="bottom-bento-grid grid grid-cols-[24fr_26fr_23fr_27fr] gap-2 flex-1 min-h-[245px]">
-
-      <!-- Bottom-1: WINDS ALOFT -->
-      <div class="glass-card p-3 flex flex-col justify-between min-h-0">
-        <div class="flex items-center justify-between mb-1 shrink-0">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-100">
-            Winds Aloft (AGL) - Mini 4 Pro
-          </h2>
-          <span class="text-[10px] font-mono font-bold text-sky-300">MAX 400'</span>
-        </div>
-        <div id="aloft-rows" class="flex-1 min-h-0 flex flex-col justify-between gap-1.5 font-mono overflow-y-auto slim-scroll"></div>
-        <div id="aloft-warning" class="text-xs font-mono font-bold text-rose-300 mt-1 shrink-0 truncate">
-          EXCEEDS DRONE LIMIT 20.8 KT ALOFT
-        </div>
-      </div>
-
-      <!-- Bottom-2: LOCAL WEATHER & 7-DAY -->
-      <div class="glass-card p-3 flex flex-col justify-between min-h-0">
-        <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-100 truncate">
-            Local Weather &amp; 7-Day
-          </h2>
-          <button
-            id="btn-open-radar-modal"
-            type="button"
-            class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-[10px] font-mono font-bold text-sky-200 cursor-pointer shrink-0"
-          >
-            RAIN / SNOW RADAR ⤢
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between bg-slate-950/65 border border-slate-700/60 rounded-lg px-3 py-1.5 mb-1.5 shrink-0">
-          <div class="flex items-center gap-2.5">
-            <span id="wx-current-icon" class="text-3xl leading-none">⛅</span>
-            <div>
-              <div id="wx-current-temp" class="text-2xl font-extrabold font-mono text-white leading-none">64°F</div>
-              <div id="wx-current-desc" class="text-xs text-slate-200 font-semibold">Partly Cloudy</div>
-            </div>
-          </div>
-          <div class="text-right font-mono text-xs text-slate-200 leading-snug">
-            <div>PRECIP: <strong id="wx-current-precip" class="text-sky-300">0%</strong></div>
-            <div>H/L: <strong id="wx-current-hl" class="text-white">--° / --°</strong></div>
-          </div>
-        </div>
-
-        <div id="wx-forecast-list" class="flex-1 min-h-0 overflow-y-auto slim-scroll flex flex-col gap-1 pr-0.5 font-mono text-xs"></div>
-      </div>
-
-      <!-- Bottom-3: ENVIRONMENT & SPACE -->
-      <div class="glass-card p-3 flex flex-col justify-between min-h-0 gap-2">
-        <div class="flex items-center justify-between shrink-0">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-100 truncate">
-            Environment &amp; Space
-          </h2>
-          <span id="gps-status-pill" class="text-[10px] font-mono font-bold text-emerald-400">
-            GPS: EXCELLENT
-          </span>
-        </div>
-
-        <div class="flex flex-col justify-between bg-slate-950/60 border border-slate-700/60 rounded-lg p-2.5 flex-1 min-h-0">
-          <div class="flex items-start justify-between font-mono gap-2">
-            <div>
-              <div class="text-[10px] uppercase tracking-wider text-slate-400">Barometric Pressure</div>
-              <div id="pressure-readout" class="text-xl font-extrabold text-sky-300 leading-tight">29.92 inHg</div>
-              <div id="pressure-trend" class="text-[10px] font-bold text-slate-300">(STEADY)</div>
-            </div>
-            <svg id="pressure-chart" viewBox="0 0 160 54" class="w-[120px] h-[48px] overflow-visible shrink-0 mt-1">
-              <line x1="0" y1="12" x2="160" y2="12" stroke="#334155" stroke-width="0.7" stroke-dasharray="2 2" />
-              <line x1="0" y1="28" x2="160" y2="28" stroke="#334155" stroke-width="0.7" stroke-dasharray="2 2" />
-              <line x1="0" y1="44" x2="160" y2="44" stroke="#334155" stroke-width="0.7" stroke-dasharray="2 2" />
-              <polyline id="pressure-line" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="" />
-              <circle id="pressure-dot" cx="152" cy="24" r="3.5" fill="#7dd3fc" />
-            </svg>
-          </div>
-          <div id="env-temp-dew" class="font-mono text-xs font-bold text-slate-200 flex justify-between pt-1 border-t border-slate-800">
-            <span>TEMP: 64°F</span>
-            <span>DEW: 39°F</span>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between gap-3 bg-slate-950/60 border border-slate-700/60 rounded-lg px-2.5 py-2 h-[84px] shrink-0">
-          <div class="flex flex-col justify-between h-full flex-1">
-            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">NOAA Kp-Index</span>
-            <div id="kp-bars" class="flex-1 flex items-end justify-between gap-1 pt-1 pb-0.5"></div>
-          </div>
-          <div class="text-right font-mono shrink-0">
-            <div id="kp-badge-val" class="text-xl font-extrabold text-emerald-300 leading-none">Kp 2</div>
-            <div id="kp-status-word" class="text-[10px] font-bold text-slate-300 mt-1">(QUIET)</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom-4: STATION ADVISORIES / NOTAMs -->
-      <div class="glass-card p-3 flex flex-col min-h-0">
-        <div class="flex items-center justify-between mb-1.5 shrink-0">
-          <h2 id="notams-heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-100">
-            Advisories (3)
-          </h2>
-          <span class="text-[10px] font-mono text-sky-300">STATIC • ⤢ EXPAND</span>
-        </div>
-        <div id="notams-list" class="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto slim-scroll pr-0.5"></div>
-      </div>
-    </section>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="mount" viewBox="0 0 72 50">
+ <path d="M1 42 22 10 30 22 41 3 71 46 43 18 24 46 20 46 25 31 22 24 7 42Z" fill="currentColor" stroke="none"/>
+ <path d="m31 46 12-18 13 18-13-9Z" fill="#d8faff" stroke="none"/>
+ <path d="m56 5 1.5 4.5L62 11l-4.5 1.5L56 17l-1.5-4.5L50 11l4.5-1.5Z" fill="currentColor" stroke="none"/>
+</symbol>
+<symbol id="hub" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="m3 14 4.6.8 4.2-4.6-8.9-4 1.9-1.8 11 1.7L19 3c1.3-1.3 3.7-1.4 3 1.2-.1.6-.4 1.2-1.1 1.9l-3.1 3.1 1.7 11-1.9 1.8-4-8.9L9 17.3l.9 4.3-1.5.9-2.3-4.6-4.5-2.5Z"/></symbol>
+<symbol id="road" viewBox="0 0 24 24"><path d="M8 3 2 21M16 3l6 18M12 3v3m0 4v3m0 4v4"/></symbol>
+<symbol id="ham" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="1.35" fill="currentColor"/><path d="M7.7 4.3Q3.4 8.6 7.7 13M16.3 4.3Q20.6 8.6 16.3 13M4.5 1.5q-7 7 0 14M19.5 1.5q7 7 0 14M12 10 7.7 22M12 10l4.3 12m-6.9-4h5.2"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 16.4v-5.2M12 7.5v.2" stroke-width="2.5"/></symbol>
+<symbol id="dim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v2.4M12 20.6V23M1 12h2.4m17.2 0H23M4.2 4.2l1.7 1.7m12.2 12.2 1.7 1.7M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" stroke-width="3.5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+<symbol id="sun" viewBox="0 0 28 28"><path d="M2 21h24m-21 4h18M7 21a7 7 0 0 1 14 0M5.4 12.4 3.5 10.5M1 16l2.4.8M22.6 12.4l1.9-1.9M27 16l-2.4.8"/></symbol>
+<symbol id="partly" viewBox="0 0 80 70">
+<g stroke="var(--gold)" stroke-width="3"><path d="M35 35A14 14 0 1 1 56 42M48 5v6m18 1-4 5m12 12h-6M31 12l4 5m-12 12h5m38 13 4 3"/></g>
+<path d="M18 62a11 11 0 0 1-2-22 17 17 0 0 1 33.2 1 11 11 0 1 1 4 21Z" stroke="#dcf5ff" stroke-width="3.2" fill="#0a1621"/>
+</symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M10.5 4a1.7 1.7 0 0 1 3 0l9 15A1.6 1.6 0 0 1 21 21H3a1.6 1.6 0 0 1-1.5-2Z"/><path d="M12 9v4.6m0 3.3v.2" stroke-width="2.2"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="m7.5 12 3.1 3.1 6.2-6.2" stroke-width="2.3"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+</defs>
+</svg>
+<div class="display">
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#mount"/></svg><div><b aria-label="KE0DON">KE<em class="call-zero">0</em>DON</b><span>FRUITA, CO <i>•</i> DM59oc</span></div></div>
+  <nav aria-label="Consoles">
+    <a href="#main" aria-current="page"><svg><use href="#hub"/></svg>Main Hub</a>
+    <a href="aviation.html"><svg><use href="#plane"/></svg>Aviation</a>
+    <a href="road-ops.html"><svg><use href="#road"/></svg>Road &amp; Ops</a>
+    <a href="ham-ops.html"><svg><use href="#ham"/></svg>Ham Ops</a>
+  </nav>
+  <div class="modes" role="group" aria-label="Valley lighting">
+    <button id="autoMode" title="Follow Fruita sunrise and sunset" aria-pressed="true" aria-label="Automatic day and night">Auto</button>
+    <button id="dayMode" aria-label="Day" title="Preview daytime" aria-pressed="false"><svg aria-hidden="true"><use href="#dim"/></svg><span>Day</span></button>
+    <button id="nightMode" aria-label="Night" title="Preview nighttime" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 14.5A9.4 9.4 0 0 1 9.5 3.1a9.5 9.5 0 1 0 11.4 11.4Z"/></svg><span>Night</span></button>
   </div>
-
-  <!-- ==================== FUTURE MAIN HUB TAB VIEW ==================== -->
-  <section id="view-main-hub" class="hidden flex-1 glass-card p-6 flex flex-col items-center justify-center text-center gap-4">
-    <div class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 font-mono text-xs font-bold">
-      MODULAR TAB SLOT READY
+  <div class="actions">
+    <button id="about" aria-label="About sample data" aria-haspopup="dialog"><svg><use href="#info"/></svg>Sample data</button>
+    <button id="motion" aria-label="Pause animation" title="Pause animation" aria-pressed="false"><svg><use href="#pause"/></svg></button>
+    <button id="dark" aria-label="Dim screen" title="Dim screen" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button>
+    <button id="expand" aria-label="Full screen" title="Full screen"><svg><use href="#full"/></svg></button>
+  </div>
+</header>
+<main id="main">
+  <figure aria-label="Illustrated view from Colorado National Monument looking northeast toward the Book Cliffs and Mount Garfield. Fruita is on the left and Grand Junction is on the right. Traffic, contrails and radio signals are simulated.">
+    <div class="landscape">
+      <canvas id="land" width="1920" height="680" aria-hidden="true"></canvas>
+      <canvas id="dayLand" width="1920" height="680" aria-hidden="true"></canvas>
+      <canvas id="clouds" width="1440" height="212" aria-hidden="true"></canvas>
+      <canvas id="aurora" width="960" height="150" aria-hidden="true"></canvas>
+      <canvas id="solar" width="816" height="534" class="sky-object" aria-hidden="true"></canvas>
+      <canvas id="lunar" width="816" height="534" class="sky-object" aria-hidden="true"></canvas>
+      <canvas id="life" width="1920" height="680" aria-hidden="true"></canvas>
+      <button type="button" id="skySwitch" title="Fruita sky" aria-label="Open Fruita sky" aria-haspopup="dialog"></button>
     </div>
-    <h2 class="text-2xl font-extrabold text-white">Main Hub Dashboard (Future Expansion)</h2>
-    <p class="max-w-xl text-sm text-slate-300 leading-relaxed">
-      This tab is wired into the top bar so your Lenovo touchscreen can later host home weather, calendar, radio/ADS-B feeds, or system monitors while keeping this Aviation Ops Console intact as a dedicated tab.
-    </p>
-    <button
-      id="btn-return-aviation"
-      type="button"
-      class="px-5 py-2.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400 text-sky-100 font-mono font-bold text-sm cursor-pointer"
-    >
-      ← RETURN TO AVIATION CONSOLE
-    </button>
+  </figure>
+  <section class="clocks" aria-label="Live clocks">
+    <div class="eyebrow"><i class="signal"></i><span id="day">Local time</span></div>
+    <div class="time"><svg id="numbers" viewBox="0 0 314 96" aria-hidden="true"></svg><div class="sec"><span id="zone">MST</span><span id="sec">--</span></div></div>
+    <time id="textTime" class="sr">Mountain time</time>
+    <div class="utc"><svg><use href="#world"/></svg><b id="zulu">--:--:--</b><span>UTC</span><i></i><small id="udate"></small></div>
   </section>
-
-  <!-- ==================== 4. COMPACT BAR, LARGER STATUS TEXT ==================== -->
-  <footer class="glass-card shrink-0 h-[40px] px-4 flex items-center justify-between gap-3 font-mono text-sm lg:text-[15px] font-bold text-slate-100">
-    <div class="flex items-center gap-3 truncate">
-      <span>SUNRISE: <strong id="sunrise-text" class="text-white">07:22 MST</strong></span>
-      <span class="text-slate-600">•</span>
-      <span>SUNSET: <strong id="sunset-text" class="text-white">16:59 MST</strong></span>
-      <span class="text-slate-600 hidden md:inline">•</span>
-      <span id="status-date-text" class="text-sky-200 hidden md:inline">DEC 22, 2026</span>
+  <section class="weather" aria-label="Sample weather and calculated sunrise and sunset for Fruita">
+    <div class="eyebrow">Fruita weather <small class="sample">Sample</small></div>
+    <div class="conditions">
+      <svg id="wx" aria-hidden="true"><use href="#partly"/></svg>
+      <strong>36<span>°</span><em>F</em></strong>
+      <div><b>Partly cloudy</b><span>H <em>42°</em> &nbsp; L <em>24°</em></span></div>
     </div>
-    <div class="flex items-center gap-2 text-emerald-300 font-extrabold shrink-0">
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
-      <span id="status-updated-text">LIVE - UPDATED JUST NOW</span>
+    <div class="sun-times" title="Calculated for Fruita, CO in Mountain time" aria-label="Calculated for Fruita in Mountain time">
+      <span><svg viewBox="0 0 28 28"><use href="#sun"/><path d="M14 10V1m-4 4 4-4 4 4"/></svg>Sunrise <b id="sunrise">--:--</b></span>
+      <i></i>
+      <span><svg viewBox="0 0 28 28"><use href="#sun"/><path d="M14 1v9m-4-4 4 4 4-4"/></svg>Sunset <b id="sunset">--:--</b></span>
     </div>
-    <div class="text-slate-200 tracking-wide hidden lg:block shrink-0">
-      TOUCH SCREEN INTERACTIVE • CALIBRATED
-    </div>
-  </footer>
-
-  <!-- ==================== TAP-TO-EXPAND POP-UP MODAL ==================== -->
-  <div
-    id="expand-modal"
-    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 lg:p-8"
-  >
-    <div class="glass-card w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden border-sky-400/50 shadow-2xl">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-700/70 bg-slate-900/80">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span id="modal-badge" class="px-2 py-0.5 rounded text-xs font-mono font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/40 shrink-0">
-            DETAIL
-          </span>
-          <h3 id="modal-title" class="text-lg lg:text-xl font-extrabold text-white truncate">
-            Expanded View
-          </h3>
+  </section>
+  <section class="portals" aria-label="Open a live console. All readings displayed here are samples.">
+    <a class="portal air" href="aviation.html" aria-label="Open Aviation console. Sample wind check only.">
+      <div class="cap"><svg><use href="#plane"/></svg><h2>Aviation</h2><span class="sample">Sample</span></div>
+      <div class="info">
+        <div class="details">
+          <div class="kicker">Mini 4 Pro · Wind only</div>
+          <h3 class="ok"><svg><use href="#tick"/></svg>GO <i></i><b>8 <small>kt</small></b></h3>
+          <p>WNW <span>·</span> Gusts 13 kt</p>
         </div>
-        <button
-          id="modal-close-btn"
-          type="button"
-          class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/25 border border-slate-600 hover:border-rose-400 text-slate-200 hover:text-rose-200 font-mono text-xs font-bold cursor-pointer shrink-0"
-        >
-          ✕ CLOSE
-        </button>
+        <svg class="meter" id="wind" viewBox="0 0 144 144" aria-hidden="true"></svg>
       </div>
-      <div id="modal-body" class="p-5 overflow-y-auto slim-scroll flex-1 min-h-0"></div>
-    </div>
-  </div>
-
-  <script>
-    const FAA_PROXY_URL = 'https://faa-proxy.dmhj32.workers.dev/?ids=KGJT,KMTJ,KRIL';
-
-    const FALLBACK_7DAY = [
-      { day: 'TODAY', icon: '⛅', label: 'Partly Cloudy', hi: 44, lo: 24, precip: 10 },
-      { day: 'WED', icon: '☀️', label: 'Clear', hi: 46, lo: 23, precip: 5 },
-      { day: 'THU', icon: '🌤️', label: 'Fair', hi: 43, lo: 22, precip: 15 },
-      { day: 'FRI', icon: '🌨️', label: 'Snow Showers', hi: 36, lo: 19, precip: 45 },
-      { day: 'SAT', icon: '❄️', label: 'Snow', hi: 33, lo: 16, precip: 60 },
-      { day: 'SUN', icon: '⛅', label: 'Partly Cloudy', hi: 38, lo: 18, precip: 15 },
-      { day: 'MON', icon: '☀️', label: 'Clear', hi: 42, lo: 20, precip: 5 },
-    ];
-
-    const STATIONS = {
-      KGJT: {
-        icao: 'KGJT',
-        title: 'KGJT - GRAND JUNCTION REGIONAL',
-        elevFt: 4858,
-        lat: 39.1267,
-        lon: -108.5267,
-        windDir: 240,
-        windKt: 14,
-        gustKt: 22,
-        crosswindKt: 11,
-        vis: '10SM',
-        sky: 'CLR',
-        flightCat: 'VFR',
-        tempC: 18,
-        dewC: 4,
-        altInHg: 29.92,
-        sunrise: '07:22 MST',
-        sunset: '16:59 MST',
-        metar: 'KGJT 211520Z 24014G22KT 10SM CLR 18/04 A2992 RMK AO2',
-        taf: 'TAF KGJT 211120Z 2112/2212 23012KT P6SM SKC\nFM211800 24015G24KT P6SM FEW070\nFM220300 21010KT P6SM SKC',
-        pressureSeries: [29.91, 29.92, 29.91, 29.92, 29.93, 29.92, 29.92],
-        wxCode: 2,
-        precipChance: 0,
-        dailyForecast: FALLBACK_7DAY.map((d) => ({ ...d })),
-        notams: [
-          { title: 'RWY 04/22 CLSD TO ALL ACFT', sub: 'CRANE OPS IN VICINITY', detail: 'Runway 04/22 closed to fixed-wing and transient operations; verify LAANC grid before takeoff.' },
-          { title: 'OBSTACLE CRANE 1.2NM NE APCH', sub: '5,140 FT MSL', detail: 'Temporary crane lighted and marked 1.2 NM NE of approach end; maintain visual separation.' },
-          { title: 'MILITARY FLYING OPS IN R-2601', sub: 'ACTIVE 1600-2100Z', detail: 'High-speed low-altitude operations nearby; keep Mini 4 Pro well clear of restricted boundaries.' },
-        ],
-      },
-      KRIL: {
-        icao: 'KRIL',
-        title: 'KRIL - GARFIELD COUNTY REGIONAL',
-        elevFt: 5537,
-        lat: 39.5263,
-        lon: -107.7269,
-        windDir: 265,
-        windKt: 10,
-        gustKt: 15,
-        crosswindKt: 7,
-        vis: '10SM',
-        sky: 'FEW090',
-        flightCat: 'VFR',
-        tempC: 14,
-        dewC: 1,
-        altInHg: 30.04,
-        sunrise: '07:20 MST',
-        sunset: '16:55 MST',
-        metar: 'KRIL 211520Z 26510G15KT 10SM FEW090 14/01 A3004 RMK AO2',
-        taf: 'TAF KRIL 211120Z 2112/2212 26010KT P6SM FEW090\nFM211900 25012G17KT P6SM SCT100\nFM220200 VRB04KT P6SM CLR',
-        pressureSeries: [29.99, 30.00, 30.01, 30.02, 30.03, 30.04, 30.04],
-        wxCode: 1,
-        precipChance: 10,
-        dailyForecast: FALLBACK_7DAY.map((d) => ({ ...d, hi: d.hi - 2, lo: d.lo - 2 })),
-        notams: [
-          { title: 'VALLEY RIDGE ROTOR ADVISORY', sub: 'HOGBACK CORRIDOR', detail: 'Mechanical turbulence reported above 300 ft AGL along Colorado River valley walls.' },
-          { title: 'HELICOPTER TRAINING AREA', sub: 'SFC - 1,200 FT AGL', detail: 'EMS and utility rotorcraft operating near Rifle gap; monitor CTAF 122.8.' },
-        ],
-      },
-      KMTJ: {
-        icao: 'KMTJ',
-        title: 'KMTJ - MONTROSE REGIONAL',
-        elevFt: 5759,
-        lat: 38.5098,
-        lon: -107.8942,
-        windDir: 295,
-        windKt: 16,
-        gustKt: 23,
-        crosswindKt: 13,
-        vis: '10SM',
-        sky: 'SCT085',
-        flightCat: 'VFR',
-        tempC: 12,
-        dewC: -1,
-        altInHg: 29.88,
-        sunrise: '07:19 MST',
-        sunset: '16:57 MST',
-        metar: 'KMTJ 211520Z 29516G23KT 10SM SCT085 12/M01 A2988 RMK AO2',
-        taf: 'TAF KMTJ 211120Z 2112/2212 29015G22KT P6SM SCT085\nFM212000 27012G18KT P6SM BKN090\nFM220400 24007KT P6SM FEW110',
-        pressureSeries: [29.95, 29.93, 29.92, 29.90, 29.89, 29.88, 29.88],
-        wxCode: 3,
-        precipChance: 15,
-        dailyForecast: FALLBACK_7DAY.map((d) => ({ ...d, hi: d.hi - 4, lo: d.lo - 3 })),
-        notams: [
-          { title: 'CLASS D TOWER LAANC REQUIRED', sub: 'UNCOMPAHGRE BASIN', detail: 'Verify automated authorization prior to flight inside Montrose Class D airspace.' },
-          { title: 'UAS SURVEY OPS 2.5NM S', sub: 'SFC - 350 FT AGL', detail: 'Agricultural mapping flights active south of field; maintain separation.' },
-          { title: 'TWY B EDGE LIGHTS OTS', sub: 'NIGHT / TWILIGHT', detail: 'Taxiway B edge lighting unserviceable; use anti-collision strobes for twilight ops.' },
-        ],
-      },
-    };
-
-    let activeStationKey = 'KGJT';
-    let radarZoom = 1.0;
-    let streamlinesEnabled = true;
-    let windyEmbedEnabled = false;
-    let kpValues = [1.5, 2.0, 2.2, 1.8, 2.5, 3.0, 2.3, 2.0, 1.7, 2.1];
-
-    function wmoToInfo(code) {
-      if (code === 0) return { icon: '☀️', label: 'Clear' };
-      if (code === 1 || code === 2) return { icon: '⛅', label: 'Partly Cloudy' };
-      if (code === 3) return { icon: '☁️', label: 'Overcast' };
-      if (code >= 45 && code <= 48) return { icon: '🌫️', label: 'Fog' };
-      if (code >= 51 && code <= 67) return { icon: '🌧️', label: 'Rain / Mix' };
-      if (code >= 71 && code <= 77) return { icon: '❄️', label: 'Snow' };
-      if (code >= 80 && code <= 82) return { icon: '🌦️', label: 'Showers' };
-      if (code >= 85 && code <= 86) return { icon: '🌨️', label: 'Snow Showers' };
-      if (code >= 95) return { icon: '⛈️', label: 'Thunderstorm' };
-      return { icon: '🌤️', label: 'Fair' };
-    }
-
-    const modal = document.getElementById('expand-modal');
-    const modalBadge = document.getElementById('modal-badge');
-    const modalTitle = document.getElementById('modal-title');
-    const modalBody = document.getElementById('modal-body');
-
-    function openModal(badge, title, htmlContent) {
-      modalBadge.textContent = badge;
-      modalTitle.textContent = title;
-      modalBody.innerHTML = htmlContent;
-      modal.classList.remove('hidden');
-    }
-
-    function closeModal() {
-      modal.classList.add('hidden');
-      modalBody.innerHTML = '';
-    }
-
-    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-    });
-
-    function renderCompassTicks() {
-      const g = document.getElementById('compass-ticks');
-      g.innerHTML = '';
-      const intercardinals = new Set([45, 135, 225, 315]);
-
-      for (let deg = 0; deg < 360; deg += 5) {
-        const rad = ((deg - 90) * Math.PI) / 180;
-        const major30 = deg % 30 === 0;
-        const is45 = intercardinals.has(deg);
-        const minor10 = deg % 10 === 0;
-
-        let r1 = 82;
-        let stroke = '#334155';
-        let width = '0.9';
-
-        if (major30) {
-          r1 = 72;
-          stroke = '#e2e8f0';
-          width = '2';
-        } else if (is45) {
-          r1 = 70;
-          stroke = '#fbbf24';
-          width = '2.2';
-        } else if (minor10) {
-          r1 = 79;
-          stroke = '#475569';
-          width = '1';
-        }
-
-        const r2 = is45 ? 88 : 85;
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', (100 + r1 * Math.cos(rad)).toFixed(1));
-        line.setAttribute('y1', (100 + r1 * Math.sin(rad)).toFixed(1));
-        line.setAttribute('x2', (100 + r2 * Math.cos(rad)).toFixed(1));
-        line.setAttribute('y2', (100 + r2 * Math.sin(rad)).toFixed(1));
-        line.setAttribute('stroke', stroke);
-        line.setAttribute('stroke-width', width);
-        g.appendChild(line);
-
-        if (major30) {
-          const labelDeg = deg === 0 ? '360' : String(deg).padStart(3, '0');
-          const lr = 102;
-          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          text.setAttribute('x', (100 + lr * Math.cos(rad)).toFixed(1));
-          text.setAttribute('y', (100 + lr * Math.sin(rad) + 3.5).toFixed(1));
-          text.setAttribute('text-anchor', 'middle');
-          text.setAttribute('fill', deg % 90 === 0 ? '#7dd3fc' : '#cbd5e1');
-          text.setAttribute('font-family', 'JetBrains Mono, monospace');
-          text.setAttribute('font-size', deg % 90 === 0 ? '9.5' : '8.5');
-          text.setAttribute('font-weight', deg % 90 === 0 ? '800' : '600');
-          text.textContent = labelDeg;
-          g.appendChild(text);
-        }
-      }
-    }
-
-    function updateClocks() {
-      const now = new Date();
-      const utcHM = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`;
-      const mstStr = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Denver',
-        hour12: false,
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(now);
-      const dateStr = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Denver',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }).format(now).toUpperCase();
-      document.getElementById('clock-utc').textContent = utcHM;
-      document.getElementById('clock-mst').textContent = `${mstStr} MST`;
-      document.getElementById('status-date-text').textContent = dateStr;
-    }
-
-    function cToF(c) {
-      return Math.round((c * 9) / 5 + 32);
-    }
-
-    function renderStation() {
-      const st = STATIONS[activeStationKey];
-      document.getElementById('header-station-title').textContent = st.title;
-      document.getElementById('header-elev').textContent = `ELEV ${st.elevFt.toLocaleString()} FT`;
-      document.getElementById('header-flight-badge').textContent = `${st.flightCat} (VIS ${st.vis} | ${st.sky})`;
-      document.getElementById('compass-station-tag').textContent = st.icao;
-      document.getElementById('radar-station-label').textContent = st.icao;
-
-      document.querySelectorAll('.station-btn').forEach((btn) => {
-        const selected = btn.dataset.station === st.icao;
-        btn.className = `station-btn px-3 py-1.5 rounded-md font-mono font-bold text-xs border cursor-pointer transition-all ${
-          selected
-            ? 'bg-sky-500/25 text-sky-200 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.28)]'
-            : 'bg-slate-900/80 text-slate-400 border-slate-700 hover:text-slate-100'
-        }`;
-      });
-
-      document.getElementById('compass-arrow').style.transform = `rotate(${st.windDir}deg)`;
-      document.getElementById('wind-hero-readout').textContent = `${String(st.windDir).padStart(3, '0')}° @ ${Math.round(st.windKt)} KT`;
-      document.getElementById('gust-hero-readout').textContent = `G ${Math.round(st.gustKt)} KT`;
-      document.getElementById('crosswind-readout').textContent = `CROSSWIND: ${Math.round(st.crosswindKt)} KT`;
-      document.getElementById('wind-mph-readout').textContent = `${(st.windKt * 1.15078).toFixed(1)} MPH`;
-
-      const peakKt = Math.max(st.windKt, st.gustKt);
-      const pinPct = Math.max(2, Math.min(98, (peakKt / 30) * 100));
-      document.getElementById('wind-limit-pin').style.left = `${pinPct}%`;
-
-      const warnEl = document.getElementById('wind-limit-warning');
-      if (peakKt > 20.8) {
-        warnEl.textContent = `⚠ ${Math.round(peakKt)} KT - EXCEEDS MAX LIMIT`;
-        warnEl.className = 'mt-1.5 px-2 py-1 rounded bg-rose-500/20 border border-rose-500/50 text-[10px] font-mono font-bold text-rose-300 text-center truncate';
-      } else if (peakKt >= 15) {
-        warnEl.textContent = `▲ ${Math.round(peakKt)} KT - CAUTION ZONE`;
-        warnEl.className = 'mt-1.5 px-2 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-bold text-amber-300 text-center truncate';
-      } else {
-        warnEl.textContent = `✓ ${Math.round(peakKt)} KT - WITHIN LIMITS`;
-        warnEl.className = 'mt-1.5 px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-300 text-center truncate';
-      }
-
-      document.getElementById('metar-raw').textContent = st.metar;
-      document.getElementById('metar-cat-pill').textContent = st.flightCat;
-      document.getElementById('metar-summary').textContent =
-        `Wind ${st.windDir}° at ${Math.round(st.windKt)} kt, gusts ${Math.round(st.gustKt)} kt. Vis ${st.vis}. Sky ${st.sky}. Temp ${cToF(st.tempC)}°F, Dew ${cToF(st.dewC)}°F. Alt ${st.altInHg.toFixed(2)} inHg.`;
-      document.getElementById('taf-raw').textContent = st.taf;
-
-      const levels = [
-        { label: 'SFC:', mult: 1.0, shift: 0, note: '' },
-        { label: '100 FT:', mult: 1.14, shift: 5, note: '' },
-        { label: '200 FT:', mult: 1.26, shift: 10, note: '' },
-        { label: '400 FT:', mult: 1.48, shift: 20, note: 'MAX' },
-      ];
-      let anyExceeds = false;
-      document.getElementById('aloft-rows').innerHTML = levels.map((lvl) => {
-        const kt = st.windKt * lvl.mult;
-        const gust = st.gustKt * lvl.mult;
-        const dir = (st.windDir + lvl.shift) % 360;
-        const pct = Math.min(100, (gust / 30) * 100);
-        const exceeds = gust > 20.8 || kt > 20.8;
-        if (exceeds) anyExceeds = true;
-        const barColor = exceeds ? 'bg-rose-500' : kt >= 15 ? 'bg-amber-400' : 'bg-emerald-400';
-        return `
-          <div class="flex flex-col gap-0.5">
-            <div class="flex items-center justify-between text-xs font-bold">
-              <span class="${lvl.note === 'MAX' ? 'text-rose-300' : 'text-slate-100'}">${lvl.label} ${Math.round(kt)} KT${lvl.note === 'MAX' ? ` <span class="text-amber-300">G${Math.round(gust)}</span>` : ''}</span>
-              <span class="text-sky-300">→ ${dir}°</span>
-            </div>
-            <div class="h-3 rounded bg-slate-900 border border-slate-700/80 overflow-hidden">
-              <div class="h-full ${barColor} transition-all duration-500" style="width: ${pct.toFixed(0)}%;"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-      const aloftWarn = document.getElementById('aloft-warning');
-      aloftWarn.textContent = anyExceeds ? 'EXCEEDS 20.8 KT LIMIT ALOFT' : 'ALL LEVELS WITHIN 20.8 KT';
-      aloftWarn.className = `text-xs font-mono font-bold mt-1 shrink-0 truncate ${anyExceeds ? 'text-rose-300' : 'text-emerald-300'}`;
-
-      const wxInfo = wmoToInfo(st.wxCode);
-      document.getElementById('wx-current-icon').textContent = wxInfo.icon;
-      document.getElementById('wx-current-temp').textContent = `${cToF(st.tempC)}°F`;
-      document.getElementById('wx-current-desc').textContent = wxInfo.label;
-      document.getElementById('wx-current-precip').textContent = `${st.precipChance}%`;
-      const forecastRows = st.dailyForecast.length ? st.dailyForecast : FALLBACK_7DAY;
-      document.getElementById('wx-current-hl').textContent = `${forecastRows[0].hi}° / ${forecastRows[0].lo}°`;
-      document.getElementById('wx-forecast-list').innerHTML = forecastRows.map((d) => `
-        <div class="grid grid-cols-[54px_26px_68px_1fr] items-center gap-1.5 px-2 py-0.5 rounded bg-slate-950/50 border border-slate-800/80 font-bold">
-          <span class="text-slate-100">${d.day}</span>
-          <span class="text-base text-center leading-none">${d.icon}</span>
-          <span class="text-slate-100">${d.hi}°<span class="text-slate-400">/${d.lo}°</span></span>
-          <span class="text-sky-300 text-right">💧 ${d.precip}%</span>
+    </a>
+    <a class="portal route" href="road-ops.html" aria-label="Open Road and Ops console. Sample alert.">
+      <div class="cap"><svg><use href="#road"/></svg><h2>Road &amp; Ops</h2><span class="sample">Sample</span></div>
+      <div class="info">
+        <div class="details">
+          <div class="kicker">Top road alert</div>
+          <h3><svg><use href="#warn"/></svg>Lane closed</h3>
+          <p>I-70 EB <span>·</span> De Beque Canyon</p>
         </div>
-      `).join('');
+        <svg class="meter" id="canyon" viewBox="0 0 144 144" aria-hidden="true"></svg>
+      </div>
+    </a>
+    <a class="portal radio" href="ham-ops.html" aria-label="Open Ham Ops console. Simulated net at 19:00 Mountain time.">
+      <div class="cap"><svg><use href="#ham"/></svg><h2>Ham Ops</h2><span class="sample">Sample</span></div>
+      <div class="info">
+        <div class="details">
+          <div class="kicker">Next net <span>·</span> 19:00 <span id="netZone">MST</span></div>
+          <h3>Grand Valley Net</h3>
+          <p class="remaining"><svg><use href="#clock"/></svg><b id="count">--:--:--</b> <em>to go</em></p>
+        </div>
+        <svg class="meter" id="wave" viewBox="0 0 144 144" aria-hidden="true"></svg>
+      </div>
+    </a>
+  </section>
+</main>
+</div>
+<dialog id="skyPanel" aria-labelledby="skyHead">
+  <div class="skyTop"><span class="skyTown">FRUITA, CO</span><span id="skyDate"></span><button aria-label="Close sky information" id="skyClose"><svg><use href="#close"/></svg></button></div>
+  <div class="skyTabs" role="group" aria-label="View sky information">
+    <button id="showSun" aria-pressed="true"><svg><use href="#dim"/></svg>Sun</button>
+    <button id="showMoon" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.9 14.5A9.4 9.4 0 0 1 9.5 3.1a9.5 9.5 0 1 0 11.4 11.4Z"/></svg>Moon</button>
+  </div>
+  <div class="skyHero">
+    <canvas width="336" height="336" id="skyIllustration" aria-hidden="true"></canvas>
+    <div><div id="skyLabel"></div><h2 id="skyHead"></h2><p id="skySub"></p></div>
+  </div>
+  <dl id="skyRows"></dl>
+  <p id="skyNote"></p>
+  <a id="skyMore" rel="noopener noreferrer" target="_blank"></a>
+</dialog>
 
-      document.getElementById('pressure-readout').textContent = `${st.altInHg.toFixed(2)} inHg`;
-      const series = st.pressureSeries;
-      const delta = series[series.length - 1] - series[0];
-      document.getElementById('pressure-trend').textContent =
-        delta > 0.02 ? '(RISING)' : delta < -0.02 ? '(FALLING)' : '(STEADY)';
-      document.getElementById('env-temp-dew').innerHTML =
-        `<span>TEMP: ${cToF(st.tempC)}°F</span><span>DEW: ${cToF(st.dewC)}°F</span>`;
+<dialog id="explain" aria-labelledby="dlgtitle">
+  <button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
+  <h2 id="dlgtitle">About Main Hub</h2>
+  <p>The Mountain and UTC clocks follow your device. Mountain time switches between MST and MDT automatically.</p>
+  <p><strong>Auto</strong> changes scenes at the displayed sunrise and sunset. These times are calculated offline for Fruita, Colorado. Nearby ridges and atmospheric conditions can change when you actually see the sun.</p>
+  <p>Day and Night hold a preview until you choose Auto or reload. Tap the sun or moon to see calculated daylight, twilight and lunar information. The moon shading follows the estimated phase.</p>
+  <p>The weather, wind check, road alert and radio net are <strong>sample data</strong>. The countdown follows a fictional daily net at 19:00 in Fruita.</p>
+  <p>The northeast view is an illustration. The markers, sky positions, traffic, contrails and radio signals are illustrative. Open the relevant console and check current conditions before making flight or travel decisions.</p>
+  <p>Tap a console to open its live page. Use your browser’s Back button to return.</p>
+</dialog>
+<script>
+"use strict";
+if (location.hash.toLowerCase() !== "#aviation") {
+const $ = id=>document.getElementById(id);
+const tau = Math.PI*2, sin=Math.sin,cos=Math.cos,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const two=x=>String(x).padStart(2,'0');
+const paths=[
+'M17 6H43Q55 6 55 18V78Q55 90 43 90H17Q5 90 5 78V18Q5 6 17 6Z',
+'M14 24 35 6H40V90',
+'M5 21Q5 6 19 6H42Q55 6 55 18V29Q55 38 44 45L12 65Q5 70 5 78V90H55',
+'M6 6H42Q55 6 55 19V33Q55 47 42 47H23M42 47Q55 47 55 60V77Q55 90 42 90H7',
+'M44 90V6H39L4 57V65H58',
+'M54 6H7V43H40Q55 43 55 57V76Q55 90 41 90H6',
+'M51 6H20Q5 6 5 21V77Q5 90 18 90H42Q55 90 55 77V59Q55 46 42 46H18Q5 46 5 59',
+'M5 6H55V18L21 90',
+'M18 47Q6 47 6 35V18Q6 6 18 6H42Q54 6 54 18V35Q54 47 42 47ZM18 47Q5 47 5 60V77Q5 90 18 90H42Q55 90 55 77V60Q55 47 42 47',
+'M8 90H40Q55 90 55 75V19Q55 6 42 6H18Q5 6 5 19V37Q5 50 18 50H42Q55 50 55 37'
+];
+function drawNumbers(s){
+  $('numbers').innerHTML=[2,76,178,252].map((x,i)=>'<path stroke-linejoin="round" stroke-width="10" stroke-linecap="butt" transform="translate('+x+' 0)" d="'+paths[Number(s[i])]+'"/>').join('')+'<g fill="#90b7cf" stroke="none"><rect x="151" y="26" width="12" height="12" rx="3"/><rect x="151" y="60" width="12" height="12" rx="3"/></g>';
+}
+const localFormat = new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',weekday:'short',year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'short'});
+const utcFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'2-digit',month:'short'});
+const parts=d=>Object.fromEntries(localFormat.formatToParts(d).map(f=>[f.type,f.value]));
+const put=(id,val)=>{if($(id).textContent!==val) $(id).textContent=val};
+let prior='',target=0;
+function updateTime(d=new Date()){
+  const l=parts(d),key=l.hour+l.minute;
+  if(key!==prior){drawNumbers(key);prior=key}
+  put('day',l.weekday+' · '+l.day+' '+l.month+' '+l.year);
+  put('textTime',l.hour+':'+l.minute+':'+l.second+' '+l.timeZoneName);
+  put('zone',l.timeZoneName);put('sec',l.second);put('zulu',d.toISOString().slice(11,19));
+  const localDay=Date.UTC(+l.year,months.indexOf(l.month),+l.day);
+  const night=!syncLighting(d,localDay);
+  if(night!==updateTime.night){
+    updateTime.night=night;
+    $('wx').innerHTML=night?'<g transform="translate(0 0)"><svg viewBox="0 0 80 70"><path d="M53 6a19 19 0 1 0 20 25 20 20 0 0 1-20-25Z" stroke="#85c4f4" stroke-width="3"/><path d="M67 8v9m-4.5-4.5h9M25 8v6m-3-3h6" stroke="#addfff" stroke-width="2.3"/><path d="M18 62a11 11 0 0 1-2-22 17 17 0 0 1 33.2 1 11 11 0 1 1 4 21Z" stroke="#dcf5ff" stroke-width="3.2" fill="#0a1621"/></svg></g>':'<use href="#partly"/>';
+  }
+  put('udate',utcFormat.format(d).toUpperCase());
+  // Use the local calendar date and resolve Denver's actual offset at 19:00.
+  const dateKey=localDay+(+l.hour>=19?86400000:0);
+  if(dateKey!==target){
+    target=dateKey;
+    const test=target+25*3600000;
+    const atNet=test+(19-Number(parts(new Date(test)).hour))*3600000;
+    updateTime.deadline=atNet;
+    put('netZone',parts(new Date(atNet)).timeZoneName);
+  }
+  const secs=Math.max(0,Math.ceil((updateTime.deadline-d.getTime())/1000));
+  put('count',two(Math.floor(secs/3600))+':'+two(Math.floor(secs/60)%60)+':'+two(secs%60));
+}
+const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+function instrument(){
+  const ring='<circle cx="72" cy="72" r="68" stroke="currentColor" stroke-opacity=".24" fill="currentColor" fill-opacity=".023"/>';
+  const ticks=Array.from({length:72},(_,i)=>'<path d="M72 9v'+(i%9==0?8:i%3==0?5:2)+'" transform="rotate('+i*5+' 72 72)" stroke-opacity="'+(i%9==0?1:.44)+'" stroke-width="'+(i%9==0?2:1)+'"/>').join('');
+  const txt=(x,y,t,size,color='currentColor')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="middle" font-size="'+size+'" font-family="Consolas,monospace" stroke="none">'+t+'</text>';
+  $('wind').innerHTML=ring+ticks+txt(72,33,'N',15)+txt(72,121,'S',14,'#b6cdde')+txt(26,77,'W',14,'#b6cdde')+txt(118,77,'E',14,'#b6cdde')+
+  '<g transform="rotate(-67.5 72 72)"><path d="M72 13 61 72 72 66 83 72Z" stroke="none" fill="currentColor"/><path d="M72 123 61 72 72 78 83 72Z" fill="#143d51" stroke="#29738c"/><circle cx="72" cy="72" r="5" fill="#0c1726" stroke-width="2"/></g>';
+  $('canyon').innerHTML='<defs><clipPath id="map"><circle cx="72" cy="72" r="66"/></clipPath></defs>'+ring+
+  '<g clip-path="url(#map)"><g stroke="#996f3f" stroke-opacity=".41" fill="none" stroke-width=".8">'+Array.from({length:19},(_,i)=>'<path transform="translate(0 '+(i*10-90)+')" d="M-14 105C18 89 36 140 50 103S34 59 76 56 106 92 117 45 154 42 174 21"/>').join('')+'</g>'+
+  '<path d="M-5 122Q29 92 52 106T91 60T131 52T154 10" stroke="#44809a" stroke-width="3" opacity=".55"/>'+
+  '<path id="highway" d="M-2 130C26 51 22 130 65 78S94 89 112 42Q122 14 157 11" stroke="currentColor" stroke-width="10" opacity=".16"/><use href="#highway" style="opacity:1"/><path d="M-2 130C26 51 22 130 65 78S94 89 112 42Q122 14 157 11" stroke="currentColor" stroke-width="3.2"/>'+
+  '<circle cx="72" cy="72" r="16" stroke-width="2" fill="#2a1d12"/><path d="M65 72H79" stroke-width="4"/></g>';
+  const bars=Array.from({length:39},(_,i)=>{
+    const h=3+Math.abs(Math.cos(i*2.66)*Math.sin(i*.84))*(32+53*Math.exp(-((i-18)**2)/50))*(Math.sin(i/38*Math.PI));
+    return '<path d="M'+(5.5+i*3.5)+' '+(72-h/2)+'v'+h+'" stroke-width="2.15" stroke-opacity="'+(.55+h/130)+'"/>';
+  }).join('');
+  $('wave').innerHTML='<g opacity=".23" stroke-dasharray="2 5"><path d="M4 45H140M4 99H140M4 72H140M72 13V131M36 24V120M108 24V120"/></g>'+bars+'<path stroke-width=".85" opacity=".5" d="M4 116H140M4 28H140"/>'+Array.from({length:23},(_,i)=>'<path d="M'+(6+i*6)+' 116v'+(i%11===0?5:2)+'" opacity=".55"/>').join('');
+}
+instrument();
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let paused=reduced.matches,elapsed=0,last=null,frame;
+function setButton(id,label,glyph,pressed){
+  const el=$(id); el.title=label;el.setAttribute('aria-label',label);
+  if(glyph)el.querySelector('use').setAttribute('href','#'+glyph);
+  if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));
+}
+function motionState(){
+  setButton('motion',paused?'Play animation':'Pause animation',paused?'play':'pause',paused);
+  cancelAnimationFrame(frame);last=null;
+  if(!document.hidden&&!paused)frame=requestAnimationFrame(animate);
+}
+$('motion').onclick=()=>{paused=!paused;motionState()};
+document.addEventListener('visibilitychange',motionState);
+reduced.addEventListener?.('change',e=>{paused=e.matches;motionState()});
+$('dark').onclick=()=>{
+  const dim=document.body.classList.toggle('dim');setButton('dark',dim?'Restore brightness':'Dim screen',null,dim)
+};
+$('about').onclick=()=>$('explain').showModal();
+$('dismiss').onclick=()=>$('explain').close();
+$('explain').onclick=e=>{if(e.target===$('explain')&&e.target.closest('dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
+if(!document.fullscreenEnabled)$('expand').hidden=true;
+$('expand').onclick=async()=>{try{await (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())}catch{setButton('expand','Use F11 for full screen')}};
+document.addEventListener('fullscreenchange',()=>setButton('expand',document.fullscreenElement?'Exit full screen':'Full screen',document.fullscreenElement?'shrink':'full'));
 
-      const minP = Math.min(...series);
-      const maxP = Math.max(...series);
-      const spanP = Math.max(0.03, maxP - minP);
-      const coords = series.map((v, i) => {
-        const x = 6 + (i / Math.max(1, series.length - 1)) * 148;
-        const y = 44 - ((v - minP) / spanP) * 32;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      });
-      document.getElementById('pressure-line').setAttribute('points', coords.join(' '));
-      const last = coords[coords.length - 1].split(',');
-      document.getElementById('pressure-dot').setAttribute('cx', last[0]);
-      document.getElementById('pressure-dot').setAttribute('cy', last[1]);
-
-      document.getElementById('notams-heading').textContent = `Advisories (${st.notams.length})`;
-      document.getElementById('notams-list').innerHTML = st.notams.map((n, idx) => `
-        <button
-          type="button"
-          data-notam-idx="${idx}"
-          class="notam-item-btn w-full text-left rounded-lg bg-slate-950/75 hover:bg-slate-900/95 border border-slate-700/70 hover:border-amber-400/60 px-3 py-2 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-start gap-2 min-w-0">
-              <span class="text-amber-400 text-base shrink-0 mt-0.5">⚠</span>
-              <div class="min-w-0">
-                <div class="font-mono text-xs lg:text-[13px] font-extrabold text-amber-300 leading-snug">${n.title}</div>
-                <div class="font-mono text-[11px] text-slate-300 mt-0.5">${n.sub}</div>
-              </div>
-            </div>
-            <span class="text-slate-400 text-sm shrink-0">⤢</span>
-          </div>
-        </button>
-      `).join('');
-
-      document.querySelectorAll('.notam-item-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const n = st.notams[Number(btn.dataset.notamIdx)];
-          openModal(
-            'ADVISORY',
-            `${st.icao} — ${n.sub}`,
-            `<div class="space-y-4">
-              <div class="font-mono text-xl lg:text-2xl font-extrabold text-amber-300 leading-snug">${n.title}</div>
-              <div class="p-4 rounded-lg bg-slate-950/70 border border-slate-700/70 text-lg text-slate-100 leading-relaxed">${n.detail}</div>
-            </div>`
-          );
-        });
-      });
-
-      const windy = document.getElementById('windy-frame');
-      if (windyEmbedEnabled) {
-        windy.src = `https://embed.windy.com/embed2.html?lat=${st.lat}&lon=${st.lon}&detailLat=${st.lat}&detailLon=${st.lon}&width=800&height=500&zoom=8&level=surface&overlay=wind&product=ecmwf&metricWind=kt&metricTemp=%C2%B0F`;
+// Grand Valley night panorama. All geometry is original and illustrative.
+const W=1920,H=680;
+const c=$('land').getContext('2d',{alpha:false}), f=$('life').getContext('2d');
+let seed=101;
+function rnd(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const rr=(min,max)=>min+(max-min)*rnd();
+const bell=()=>rnd()+rnd()+rnd()+rnd()-2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+const slope=(a,b,t)=>smooth(clamp((t-a)/(b-a)));
+const gaussian=t=>Math.exp(-t*t);
+const ns=Float32Array.from({length:65536},()=>rnd()*2-1);
+function noise(x,y){
+  const ix=Math.floor(x),iy=Math.floor(y),u=smooth(x-ix),v=smooth(y-iy),i=ix+(iy*317);
+  return lerp(lerp(ns[i&65535],ns[(i+1)&65535],u),lerp(ns[(i+317)&65535],ns[(i+318)&65535],u),v)
+}
+function field(x,y,n=5){
+  let a=.55,sum=0;
+  for(let i=0;i<n;i++){sum+=noise(x,y)*a;const k=x;x=1.71*x+1.21*y+21;y=1.71*y-1.21*k+13;a*=.53}
+  return sum
+}
+function fill(g,color,x=0,y=0,w=W,h=H){g.fillStyle=color;g.fillRect(x,y,w,h)}
+function circle(g,x,y,r,color,outline,width=1){
+  g.beginPath();g.arc(x,y,r,0,tau);
+  if(color){g.fillStyle=color;g.fill()}
+  if(outline){g.strokeStyle=outline;g.lineWidth=width;g.stroke()}
+}
+function line(g,x,y,X,Y,col,w=1){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
+function drawPath(g,p,style,w,alpha=1){
+  g.save();g.globalAlpha*=alpha;g.strokeStyle=style;g.lineWidth=w;g.stroke(p);g.restore();
+}
+function halo(g,x,y,rx,ry,rgb,a){
+  g.save();g.translate(x,y);g.scale(rx,ry);
+  const gr=g.createRadialGradient(0,0,0,0,0,1);
+  gr.addColorStop(0,'rgba('+rgb+','+a+')');gr.addColorStop(.37,'rgba('+rgb+','+(a*.47)+')');gr.addColorStop(1,'rgba('+rgb+',0)');
+  fill(g,gr,-1,-1,2,2);g.restore()
+}
+function glint(g,x,y,r,col='149,221,255'){
+  halo(g,x,y,r*6,r*6,col,.32);halo(g,x,y,r*.5,r*5,col,.85);halo(g,x,y,r*4,r*.45,col,.8);
+  circle(g,x,y,r*.62,'#edfcff')
+}
+const blink=[];
+function sky(){
+  const bg=c.createLinearGradient(0,0,0,385);
+  bg.addColorStop(0,'#02060b');bg.addColorStop(.42,'#050f1d');bg.addColorStop(.84,'#113451');bg.addColorStop(1,'#0b2031');
+  fill(c,bg);
+  halo(c,960,298,734,236,'20,113,167',.41);
+  halo(c,955,290,400,63,'104,202,232',.47);
+  halo(c,960,291,910,29,'235,174,129',.42);
+  // A fine band of stardust across the sky.
+  c.globalCompositeOperation='lighter';
+  for(let i=0;i<5600;i++){
+    const x=rr(300,1540),y=230-(x-450)*.27+bell()*85+15*sin(x/84);
+    if(y<0||y>300)continue;
+    const n=field(x/88,y/37,4);
+    fill(c,'rgba(109,166,218,'+clamp((n+.47)*rr(.05,.4))+')',x,y,rr(.25,1.3),rr(.35,1.1));
+  }
+  for(let i=0;i<1950;i++){
+    const x=rnd()*W,y=rnd()*320,r=.23+Math.pow(rnd(),6)*.99;
+    const a=rr(.3,.94)*(1-slope(178,323,y));
+    if(r>1.14&&rnd()<.18){glint(c,x,y,rr(1.05,1.94));blink.push([x,y,rnd()*6])}
+    else{
+      circle(c,x,y,r,'rgba('+(rnd()>.88?'255,212,178':'165,214,255')+','+a+')');
+      if(r>.94)blink.push([x,y,rnd()*6])
+    }
+  }
+  c.globalCompositeOperation='source-over';
+  for(let a of [0,1920])halo(c,a,47,725,297,'1,5,10',.99);
+  // Soft horizontal bands of blue light above the distant rim.
+  for(let i=0;i<105;i++){
+    const x=rr(200,1720),y=250+bell()*34+12*cos(x/118);
+    halo(c,x,y,rr(45,325),rr(.33,2.25),'117,186,229',rr(.02,.103))
+  }
+}
+function moon(c,phase){
+  const backup=seed;seed=19690720;
+  c.clearRect(0,0,544,356);
+  const x=272,y=178,r=83;
+  halo(c,x,y,250,235,'36,140,207',.18);
+  halo(c,x,y,155,150,'83,174,237',.25);
+  c.save();c.translate(x,y);
+  const size=408;
+  const map=document.createElement('canvas');map.width=size;map.height=size;
+  const m=map.getContext('2d');
+  const craters=Array.from({length:670},()=>[rr(-1,1),rr(-1,1),.001+Math.pow(rnd(),4)*.069]);
+  const bump=new Float32Array(size*size);
+  for(const [ox,oy,d] of craters){
+    const tx=(ox+1)*size/2,ty=(oy+1)*size/2,R=d*size/2;
+    for(let j=Math.max(0,Math.floor(ty-R*1.45));j<Math.min(size,ty+R*1.45);j++){
+      for(let i=Math.max(0,Math.floor(tx-R*1.45));i<Math.min(size,tx+R*1.45);i++){
+        const vx=(i-tx)/R,vy=(j-ty)/R,l=Math.sqrt(vx*vx+vy*vy);
+        bump[j*size+i]+=(vx*.96-vy*.33)*gaussian((l-.75)/.33)*.16+gaussian((l-1)/.19)*.11-gaussian((l-.1)/.63)*.095
       }
     }
+  }
+  const tex=m.createImageData(size,size),data=tex.data;
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const u=2*(i+.5)/size-1,v=2*(j+.5)/size-1,z2=1-u*u-v*v;
+    if(z2<0)continue;
+    const z=Math.sqrt(z2),p=i+j*size,k=p*4;
+    const s=u*1.4+.36*z,t=v*1.5-.21*z;
+    const n=field(s*4.1+43,t*4.2,7);
+    const maria=slope(.04,.29,n+.13*field(s*21,t*21)-.24*v*v);
+    const detail=field(s*32,t*32,4)*.17+(rnd()-.5)*.11+bump[p];
+    const sun=(u*.995-v*.1)*sin(phase)-z*cos(phase)+detail*.093;
+    const bright=clamp(Math.pow(Math.max(0,sun),.39)*(.975-.36*maria+n*.13+detail)+.09*gaussian(z/.22));
+    const b=.53+.44*z+.28*n+detail*.43;
+    data[k]=b*18+bright*195;data[k+1]=b*38+bright*203;data[k+2]=b*57+bright*211;data[k+3]=255;
+  }
+  m.putImageData(tex,0,0);c.drawImage(map,-r,-r,r*2,r*2);
+  c.restore();seed=backup;
+}
+function shield(c){
+  c.save();c.translate(signX,signY);c.scale(.91,.91);
+  c.fillStyle='#051524';c.strokeStyle='#ffca6b';c.lineWidth=1.7;
+  const shield=new Path2D('M0 -17Q10 -15 19 -19C25 -5 21 15 0 22C-21 15 -25 -5 -19 -19Q-10 -15 0 -17Z');
+  c.fill(shield);c.stroke(shield);line(c,-20,-9,20,-9,'#ffca6b',1.5);
+  c.font='bold 21px Consolas,monospace';c.fillStyle='#ffd37c';c.textAlign='center';c.fillText('70',0,10);c.restore()
+}
+function tower(c){
+  c.save();c.translate(mastX,mastY);
+  halo(c,0,38,65,69,'34,250,179',.095);
+  c.strokeStyle='#71e9cc';c.lineWidth=1.35;
+  c.beginPath();c.moveTo(0,0);c.lineTo(0,13);c.lineTo(-15,96);c.moveTo(0,13);c.lineTo(15,96);
+  for(let i=0;i<6;i++){
+    let w=2+2.3*i,h=25+i*13;
+    c.moveTo(-w,h);c.lineTo(w,h);c.lineTo(-w-2,h+13);c.moveTo(-w,h);c.lineTo(w+2,h+13)
+  }
+  c.stroke();line(c,-7,20,7,20,'#95ffdf',2);
+  for(let a of [-1,1]){
+    line(c,a*4,32,a*45,96,'#66e3db88',.83);
+    line(c,a*8,19,a*8,27,'#8afed7',2);
+  }
+  circle(c,0,0,4,'#dfffee');halo(c,0,0,18,18,'51,255,191',.8);
+  c.restore();
+}
 
-    function renderKpChart() {
-      const container = document.getElementById('kp-bars');
-      const latest = kpValues[kpValues.length - 1] || 2;
-      const badge = document.getElementById('kp-badge-val');
-      const statusWord = document.getElementById('kp-status-word');
-      const gpsPill = document.getElementById('gps-status-pill');
+function meteor(t){
+  const period=24.5,arcs=[[1360,28,-246,104],[840,5,-238,113],[1190,15,206,128]];
+  const n=(t+17)/period,u=(n%1)*period/1.5;
+  if(u>1)return;
+  const [ox,oy,dx,dy]=arcs[Math.floor(n)%arcs.length];
+  const a=sin(Math.PI*u),x=ox+u*dx,y=oy+u*dy,tx=x-dx*.49,ty=y-dy*.49;
+  f.save();f.globalAlpha=a;
+  const trail=f.createLinearGradient(tx,ty,x,y);
+  trail.addColorStop(0,'#58b8ff00');trail.addColorStop(1,'#c5f8ff');
+  line(f,tx,ty,x,y,trail,1.45);halo(f,x,y,9,9,'83,205,255',.63);
+  circle(f,x,y,1.65,'#f8ffff');f.restore()
+}
+let lastAurora=-10;
 
-      badge.textContent = `Kp ${Math.round(latest)}`;
-      if (latest >= 5) {
-        badge.className = 'text-xl font-extrabold text-rose-400 leading-none';
-        statusWord.textContent = '(STORM)';
-        gpsPill.textContent = 'GPS: DEGRADED';
-        gpsPill.className = 'text-[10px] font-mono font-bold text-rose-400';
-      } else if (latest >= 4) {
-        badge.className = 'text-xl font-extrabold text-amber-300 leading-none';
-        statusWord.textContent = '(UNSETTLED)';
-        gpsPill.textContent = 'GPS: CAUTION';
-        gpsPill.className = 'text-[10px] font-mono font-bold text-amber-300';
-      } else {
-        badge.className = 'text-xl font-extrabold text-emerald-300 leading-none';
-        statusWord.textContent = '(QUIET)';
-        gpsPill.textContent = 'GPS: EXCELLENT';
-        gpsPill.className = 'text-[10px] font-mono font-bold text-emerald-400';
+function lights(t){
+  const g=curtain;g.clearRect(0,0,960,150);
+  g.globalCompositeOperation='lighter';
+  for(let k=0;k<3;k++){
+    const m=t*(.19+k*.03)+k*7.5;
+    const grad=g.createLinearGradient(0,-1,0,0);
+    const colors=k===0?['#9870ff00','#a669ff26','#7862f760','#3894d574','#309ae300']:k===1?
+      ['#3c57f700','#5865ff18','#1eecc244','#24dfbd90','#24cf8500']:
+      ['#1aaafd00','#43fce418','#35ffad56','#4affaece','#47ffae00'];
+    [0,.35,.71,.91,1].forEach((z,i)=>grad.addColorStop(z,colors[i]));
+    g.fillStyle=grad;
+    for(let x=54;x<906;x+=1){
+      const a=x/960,dist=Math.abs(a-.5),p=a*19+.73*m,amp=.34+.33*cos(p+1.3*sin(p*1.32));
+      const fold=sin(p*1.34+2.4*cos(p*.85)+.33*m);
+      const depth=sin(a*11+m*.61+sin(a*15+m*.3));
+      let y=94+21*depth+17*sin(5*a+m*.82)+14*amp*fold+9*sin(8*a+p*.36)-k*4;
+      y+=8*noise(x/62+5+k*11,t*.11);
+      const tall=93+29*noise(x/103,t*.17+k)+25*sin(a*16+.3*m)+4*fold;
+      const power=(.59+.26*noise(x/8,t*.19+k*12)+.15*noise(x/2.6,t*.28)+amp*.42)*slope(.41,.23,dist)*slope(.03,.19,dist)*slope(149,112,y);
+      if(power<=.01)continue;
+      g.globalAlpha=clamp(power*.88);
+      g.setTransform(1,0,(x-480)*.11,tall,x,y);
+      g.fillRect(0,-1,1.18,1);
+    }
+    g.resetTransform();g.globalAlpha=1;
+  }
+  g.globalCompositeOperation='source-over';maskSky(g);
+}
+
+// Daylight plate. The sun, sky, rock strata, river and fields are drawn locally.
+const dayArt=$('dayLand').getContext('2d',{alpha:false,willReadFrequently:true}),cloudArt=$('clouds').getContext('2d');
+const vapor=document.createElement('canvas');
+vapor.width=1440;vapor.height=212;
+function solarDisk(){
+  const g=$('solar').getContext('2d');
+  g.save();g.scale(1.5,1.5);g.translate(272,178);
+  halo(g,0,0,240,210,'255,200,73',.39);
+  halo(g,0,0,159,153,'255,203,69',.88);
+  halo(g,0,0,107,106,'255,229,153',.95);
+  const side=392,r=78,texture=document.createElement('canvas');
+  texture.width=side;texture.height=side;
+  const s=texture.getContext('2d'),im=s.createImageData(side,side),px=im.data;
+  for(let j=0;j<side;j++)for(let i=0;i<side;i++){
+    const x=i/196-1,y=j/196-1,d=x*x+y*y;
+    if(d>1)continue;
+    const z=Math.sqrt(1-d);
+    const u=x+.08*field(x*4,y*4,5),v=y+.07*field(y*4,x*4,4);
+    const flow=field(u*6,v*6,6);
+    const granules=field(38*u+flow,38*v+flow,4);
+    const threads=Math.exp(-Math.abs(field(u*12,v*12,4)-.18)*30);
+    const intensity=clamp(.53+flow*.64+.21*z-.32*d*d+.35*granules+.13*threads+.11*(rnd()-.5));
+    const k=(j*side+i)*4;
+    px[k]=255;px[k+1]=110+143*intensity;px[k+2]=2+147*intensity**2;px[k+3]=255;
+  }
+  s.putImageData(im,0,0);
+  g.save();g.globalCompositeOperation='screen';
+  for(let j=0;j<460;j++){
+    const a=rr(0,tau),k=r+rr(3,29)+noise(a*7,8)*15;
+    line(g,cos(a)*75,sin(a)*75,cos(a)*k,sin(a)*k,'rgba(255,184,81,'+rr(.03,.21)+')',rr(.4,1.9))
+  }
+  for(let a of [-2.28,-.16,.48,2.98,1.3]){
+    g.rotate(a);
+    for(let i=0;i<44;i++){
+      g.beginPath();g.moveTo(72,-16+rr(-6,7));g.bezierCurveTo(86+rr(1,19),-31+i*.18,97+rr(-6,9),-7+rr(1,15),73,13+rr(-11,8));
+      g.strokeStyle='rgba(255,141,38,'+rr(.04,.14)+')';g.lineWidth=rr(.5,1.8);g.stroke();
+    }
+    g.rotate(-a)
+  }
+  g.restore();
+  g.drawImage(texture,-r,-r,2*r,2*r);circle(g,0,0,r,null,'#fff6b4',1.95);
+  glint(g,57,-52,4.9,'255,230,138');g.restore()
+}
+function daytimeSky(g){
+  const sky=g.createLinearGradient(0,0,0,340);
+  for(const [p,k] of [[0,'#07365b'],[.36,'#1e79b7'],[.68,'#73c2ec'],[.86,'#c2e4ef'],[1,'#f5d5af']])sky.addColorStop(p,k);
+  fill(g,sky);
+  halo(g,960,203,505,220,'255,235,171',.37);
+  halo(g,960,256,490,97,'255,231,172',.7);
+  halo(g,960,287,890,56,'255,249,217',.78);
+  for(let i=0;i<94;i++){
+    const x=rr(0,1920),y=232+rr(-26,65)+14*sin(x/120);
+    halo(g,x,y,rr(47,287),rr(.25,2.2),'255,252,235',rr(.12,.29));
+  }
+  const m=vapor.getContext('2d'),map=m.createImageData(vapor.width,vapor.height),data=map.data;
+  for(let y=0;y<vapor.height;y++)for(let x=0;x<vapor.width;x++){
+    const u=x/1440,v=y/212;
+    const bed=gaussian((v-.36+.13*sin(u*13+1.3))/.125)*.55+gaussian((v-.78+.07*sin(u*23))/.135)*.9;
+    const n=field(x/171,y/48,6),w=field(x/58+2*n,y/19+2*n,5);
+    const k=4*(y*1440+x);
+    const d=bed*.69+n*.84+w*.28;
+    const a=slope(.36,.87,d)*slope(1,.84,v)*slope(0,.12,v)*slope(0,.12,u)*slope(1,.88,u);
+    const light=clamp(.74-d*.24-.42*w+.12*noise(x/7,y/7));
+    data[k]=201+69*light;data[k+1]=219+36*light;data[k+2]=242+6*light;data[k+3]=a*198
+  }
+  m.putImageData(map,0,0)
+}
+let lastCloud=-40;
+function daylightMotion(t){
+  if(t-lastCloud>.085){
+    lastCloud=t;
+    const w=vapor.width,h=vapor.height,x=(t*2.85)%w;
+    cloudArt.clearRect(0,0,w,h);cloudArt.drawImage(vapor,x,0);cloudArt.drawImage(vapor,x-w,0);maskSky(cloudArt)
+  }
+  for(let j=0;j<27;j++){
+    const phase=(t*.4+j*.354)%1;
+    const [x,y]=channel((.085+j*.034+phase*.006)%1);
+    const a=Math.pow(sin(phase*Math.PI),8);
+    f.globalAlpha=a*.9;
+    if(a>.34)glint(f,x,y+4*sin(j*71),rrStatic(j),'255,243,185')
+  }
+  f.globalAlpha=1
+}
+function rrStatic(j){return 1.35+.64*cos(j*55)}
+
+// Fruita town center. The calendar day is Denver's, even on a device in another zone.
+// Solar coordinates per Meeus / NOAA GML. Apparent upper limb, standard 90.833 degree zenith.
+// https://gml.noaa.gov/grad/solcalc/calcdetails.html
+const latitude=39.1589,longitude=-108.72899,rad=Math.PI/180;
+const sunClock=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Denver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function solarTimes(day){
+  function event(direction,zenith=90.833){
+    let stamp=day+60000*(720-4*longitude+360*direction);
+    for(let j=0;j<3;j++){
+      const T=(stamp/86400000+2440587.5-2451545)/36525;
+      const L=((280.46646+T*(36000.76983+.0003032*T))%360)*rad;
+      const M=(357.52911+T*(35999.05029-.0001537*T))*rad;
+      const e=.016708634-T*(.000042037+.0000001267*T);
+      const C=sin(M)*(1.914602-T*(.004817+.000014*T))+sin(2*M)*(.019993-.000101*T)+.000289*sin(3*M);
+      const omega=(125.04-1934.136*T)*rad;
+      const lambda=L+rad*(C-.00569-.00478*sin(omega));
+      const tilt=rad*(23+(26+(21.448-T*(46.815+T*(.00059-T*.001813)))/60)/60+.00256*cos(omega));
+      const decl=Math.asin(sin(tilt)*sin(lambda));
+      const y=Math.tan(tilt/2)**2;
+      const eq=4/rad*(y*sin(2*L)-2*e*sin(M)+4*e*y*sin(M)*cos(2*L)-.5*y*y*sin(4*L)-1.25*e*e*sin(2*M));
+      const lat=latitude*rad;
+      const hour=Math.acos(clamp((cos(zenith*rad)-sin(lat)*sin(decl))/(cos(lat)*cos(decl)),-1,1))/rad;
+      stamp=day+60000*(720-4*longitude-eq+direction*hour*4);
+    }
+    // Change the display at the same minute that the clock shows.
+    return Math.round(stamp/60000)*60000
+  }
+  return {day,rise:event(-1),set:event(1),dawn:event(-1,96),dusk:event(1,96)}
+}
+let sunSchedule=null,mode='auto',isDay=null;
+function labelSky(){
+  setButton('skySwitch',isDay?'Daylight and twilight in Fruita':'Moon phase and illumination',null)
+}
+function syncLighting(d,day){
+  if(!sunSchedule||sunSchedule.day!==day){
+    sunSchedule=solarTimes(day);
+    put('sunrise',sunClock.format(sunSchedule.rise));put('sunset',sunClock.format(sunSchedule.set));
+    $('autoMode').title='Fruita · Day at '+$('sunrise').textContent+' · Night at '+$('sunset').textContent;
+  }
+  const daylight=mode==='auto'?(d.getTime()>=sunSchedule.rise&&d.getTime()<sunSchedule.set):mode==='day';
+  if(daylight!==isDay){
+    isDay=daylight;
+    document.body.classList.toggle('daylight',daylight);
+    labelSky();
+    dynamic(elapsed)
+  }
+  return daylight
+}
+for(const name of ['auto','day','night']){
+  $(name+'Mode').onclick=()=>{
+    mode=name;
+    for(const button of document.querySelectorAll('.modes button'))button.setAttribute('aria-pressed',String(button.id===mode+'Mode'));
+    updateTime()
+  }
+}
+
+// Northeast-facing illustration of the Grand Valley. Positions are composed for
+// recognition from the rim, not projected map coordinates.
+const places=[[557,453,'FRUITA',83],[1351,436,'GJ',46]];
+const mastX=262,mastY=385;
+const road='M-50 501 C146 469 220 501 372 473 S565 436 700 459 S921 449 1003 425 S1199 401 1388 410 S1613 390 1960 407';
+const river='M-40 525 C122 503 200 579 338 539 S473 478 570 505 S743 578 889 541 S970 472 1084 475 S1212 549 1370 522 S1487 439 1613 449 S1729 493 1822 473 S1920 429 1970 432';
+const signX=819,signY=463;
+function pathLine(g,points,paint,thick){
+  const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));drawPath(g,p,paint,thick)
+}
+function shape(g,points,paint){
+  const p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();
+  g.fillStyle=paint;g.fill(p)
+}
+function profile(x,points){
+  for(let i=1;i<points.length;i++)if(x<=points[i][0]){
+    const [l,y]=points[i-1],[r,z]=points[i];
+    return lerp(y,z,clamp((x-l)/(r-l)))
+  }
+  return points[points.length-1][1]
+}
+const outline=[
+ [0,269],[85,267],[135,275],[164,276],[173,269],[221,267],[287,279],[352,267],
+ [415,269],[468,260],[486,256],[535,253],[557,258],[584,259],[608,264],[622,263],[628,253],[659,255],
+ [686,250],[749,255],[758,263],[786,260],[797,250],[820,248],[842,243],[870,246],[903,239],
+ [934,244],[942,252],[977,254],[987,249],[1040,251],[1093,245],[1112,249],[1155,246],
+ [1170,238],[1178,226],[1202,224],[1209,213],[1239,209],[1243,198],[1266,195],[1305,196],
+ [1313,200],[1316,218],[1328,221],[1333,235],[1353,247],[1365,250],[1385,251],[1403,258],
+ [1419,256],[1444,268],[1470,269],[1487,277],[1512,282],[1543,282],[1570,292],
+ [1597,299],[1647,305],[1698,315],[1745,311],[1782,321],[1870,316],[1920,308]
+];
+function rimTop(x){
+  const rough=1-.72*gaussian((x-1280)/135);
+  return profile(x,outline)+rough*(field(x/29,82,5)*4.6+noise(x*.9,13)*.91+noise(x/9,4)*1.27)
+}
+const horizonLine=Float32Array.from({length:W+1},(_,x)=>rimTop(x));
+function distantMesa(g,daytime){
+  // Distant blue tablelands on the east side of the valley.
+  for(let i=0;i<3;i++){
+    let p=[];
+    for(let x=0;x<=W;x+=2){
+      const y=profile(x,[[0,271],[208,270],[413,266],[830,272],[1291,262],[1487,270],[1552,243],[1790,239],[1920,228]])+i*26
+        +field(x/134,33+i,7)*(i?34:15)+8*sin(x/169+i);
+      p.push([x,y]);horizonLine[x]=Math.min(horizonLine[x],y);
+      if(x>0)horizonLine[x-1]=Math.min(horizonLine[x-1],y);
+    }
+    const gr=g.createLinearGradient(0,228+i*22,0,370+i*20);
+    gr.addColorStop(0,daytime?['#789fb9','#6689a4','#466a85'][i]:['#153753','#102e48','#0b243a'][i]);
+    gr.addColorStop(1,daytime?'#ccd5d1':'#28506a');
+    shape(g,[...p,[W,H],[0,H]],gr);pathLine(g,p,daytime?'#dbe6df99':'#91c9e838',1)
+  }
+}
+function maskSky(g){
+  const w=g.canvas.width,h=g.canvas.height;
+  g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.beginPath();
+  g.moveTo(0,h);
+  for(let x=0;x<=W;x+=2)g.lineTo(x*w/W,(horizonLine[x]-1)*h/(H*(g===curtain?.43:.41)));
+  g.lineTo(w,h);g.closePath();g.fill();g.restore()
+}
+function cliffs(){
+  const top=Float32Array.from({length:W},(_,x)=>rimTop(x));
+  const tile=document.createElement('canvas');tile.width=W;tile.height=236;
+  const a=tile.getContext('2d'),rgb=a.createImageData(W,236),night=a.createImageData(W,236);
+  const write=(b,k,r,g,m,alpha)=>{b[k]=r;b[k+1]=g;b[k+2]=m;b[k+3]=alpha};
+  for(let x=0;x<W;x++){
+    const skyline=top[x],garfield=gaussian((x-1280)/146);
+    const toes=381+10*sin(x/137)+9*field(x/85,12,4)-6*gaussian((x-805)/200);
+    const rise=toes-skyline,topBand=8+garfield*10+3.2*noise(x/47,13)+field(x/14,9,3)*2;
+    for(let y=Math.floor(skyline);y<=404;y++){
+      const k=((y-177)*W+x)*4,z=y-skyline,v=clamp(z/rise);
+      const alpha=clamp(z+1)*slope(toes+17,toes-8,y)*255;
+      if(!alpha)continue;
+      const d=clamp((z-topBand)/(rise-topBand));
+      // Widening rock spurs, split by narrower channels of eroded shale.
+      const spread=1+1.75*gaussian((x-1287)/208)*d;
+      const q=1287+(x-1287)/spread+(12+31*noise(x/150,4))*d+11*d*noise(x/87,17)+3.4*noise(x/28,y/73)+noise(x/7,y/12);
+      const u=(q*.151+2.6*noise(q*.022,22)+1.4*noise(q/90,y*.021));
+      const s=u*.58+.9*sin(.042*q)+.43*noise(x*.04,y*.066);
+      const branch=.5+.5*cos(u+.4*cos(s*3.1));
+      const bank=.56*sin(u+.4*cos(s*3.1))+.38*sin(u*1.72+.6*noise(q*.13,y*.045))+.2*noise(q/9,y/21);
+      const small=field(q*.22,y*.11,4),med=field(x/35,y/23,4),grain=(rnd()-.5)*11;
+      const rills=field(q*.053+1.8*d,y/61,4);
+      const erosion=(bank+.31*sin(3.22*u+d*5)+.38*sin(u*2.2+d*6)+small*.48+rills*.54)*slope(.01,.22,d)*slope(1.15,.47,d);
+      const shade=clamp(.56+.71*erosion+.36*med);
+      const wall=(y-205)+3*sin(x*.026)+noise(x/99,y/36)*6+noise(x/18,22)*1.15;
+      const seam=gaussian((wall-32)/1.35)+.44*gaussian((wall-67)/2.91)+.45*gaussian((wall-90)/2.1);
+      const band=sin(wall*.56)*2.6+noise(x/9,y*.65)*4.3-26*seam+noise(q/7,y/2)*3.3;
+      const cap=slope(topBand+1.6,topBand-.9,z);
+      const crown=slope(topBand*.54+.9,topBand*.54-1.7,z);
+      const lamina=slope(0,3,z)*slope(topBand+3,topBand-2,z);
+      const golden=gaussian((z-topBand-3.9)/3.1)*.6+gaussian((z-1)/1.15)*.83;
+      const chalk=clamp(.2+.72*slope(.12,.63,v)+.21*noise(x/76,y/24));
+      const under=gaussian((z-topBand-.24)/1.6);
+      const lower=gaussian((v-.78+noise(x/113,12)*.12)/.088)*.4;
+      const folds=slope(.05,.3,d)*(1-slope(.70,.99,v));
+      const light=clamp(.36+shade*.74+small*.19+med*.14-.15*gaussian((x-1196)/77)+garfield*.05);
+      const streak=cap*(noise(x/3,21)*20+noise(x/14,10)*9+small*16)+band*.9+grain+golden*42-38*under-14*lower-9*branch*folds;
+      const foot=slope(.77,1,v);
+      const haze=.13+.26*slope(1370,1764,x)+.05*cos(x/120)+.09*foot;
+      const red=lerp(191+44*chalk-38*cap-30*crown,180,foot);
+      const green=lerp(133+76*chalk-49*cap-20*crown,162,foot);
+      const blue=lerp(84+100*chalk-27*cap-12*crown,132,foot);
+      // Warm stone in direct light, cooler reflected skylight inside gullies.
+      const shadow=clamp(.42+.69*light+.16*med-.2*cap);
+      const flat=clamp(.64+(.6*light-.45)+.1*med-.14*lamina);
+      let r=red*flat+30+streak;
+      let g=green*flat+36+streak*.9;
+      let b=blue*flat+44+streak*.76;
+      const bench=gaussian((z-1.7*topBand-.65*noise(x/13,3)-2.5)/1.5);
+      const occlusion=(1-shade)*folds*.54;
+      r+=24*cap-21*bench+14*rills;g+=18*cap-18*bench+13*rills;b+=6*cap-14*bench+9*rills;
+      r=lerp(r,64,occlusion);g=lerp(g,74,occlusion);b=lerp(b,97,occlusion);
+      write(rgb.data,k,lerp(r,162,haze),lerp(g,180,haze),lerp(b,195,haze),alpha);
+      const moonlight=clamp((shadow*.73+flat*.38+.09*garfield-.21*cap-.31*occlusion+streak/157-.16)-foot*.16-.19*bench);
+      const tint=gaussian((x-952)/444)+.4*garfield;
+      write(night.data,k,5+moonlight*22+tint*5,13+moonlight*40+tint*7,26+moonlight*52+tint*10,alpha)
+    }
+  }
+  for(const [g,im,day] of [[dayArt,rgb,true],[c,night,false]]){
+    a.putImageData(im,0,0);g.drawImage(tile,0,177);
+    const edge=Array.from(top,(v,x)=>[x,v]);
+    pathLine(g,edge,day?'#ffe3acb0':'#87c8f1b0',1);
+    // Receding foothills at the foot of the cliffs.
+    for(let k=0;k<5;k++){
+      const pts=[];
+      for(let x=0;x<=W;x+=2){
+        const y=357+6*k+24*field(x/94,17+k*4.7,6)+7*sin(x*.012+k)+4*noise(x/18,59);
+        pts.push([x,y])
       }
-
-      container.innerHTML = kpValues.slice(-10).map((val) => {
-        const h = Math.max(14, Math.min(100, (val / 9) * 100));
-        const color = val >= 5 ? 'bg-rose-500' : val >= 4 ? 'bg-amber-400' : 'bg-emerald-500';
-        return `<div class="flex-1 rounded-t ${color}" style="height: ${h.toFixed(0)}%;" title="Kp ${val.toFixed(1)}"></div>`;
-      }).join('');
+      const gr=g.createLinearGradient(0,325+k*10,0,395+k*7);
+      gr.addColorStop(0,day?['#aaa099','#ae9b82','#928570','#ab967c','#847d65'][k]:['#0c243c','#102941','#122638','#0a1a2f','#061726'][k]);
+      gr.addColorStop(1,day?'#879176':'#091d2b');
+      shape(g,[...pts,[W,H],[0,H]],gr);pathLine(g,pts,day?'#ffe2b765':'#65c2e132',.9);
+      for(let i=0;i<pts.length;i++){
+        const [x,y]=pts[i],u=(pts[Math.max(0,i-3)][1]-y);
+        const gray=day?(u>0?'#faf1ce':'#404055'):(u>0?'#437699':'#020f1c');
+        g.globalAlpha=Math.min(.35,Math.abs(u)*.066);
+        line(g,x,y+1,x-4-10*noise(x/42,k),y+6+9*noise(x/34,6+k)+Math.abs(u),gray,1.7)
+      }
+      g.globalAlpha=1
     }
+  }
+}
+function cityPin(g,x,y,text,w){
+  const h=28,offset=text==='GJ'?57:61;
+  g.save();g.translate(x,y);
+  halo(g,0,0,65,25,'17,194,236',.37);
+  g.beginPath();g.ellipse(0,0,15,6,0,0,tau);g.lineWidth=1.55;g.strokeStyle='#97efff';g.stroke();
+  line(g,0,-offset,0,-4,'#015975',3.6);line(g,0,-offset,0,-4,'#a9f7ff',1.5);
+  circle(g,0,0,5,'#efffff','#15d6fb',2);
+  g.translate(0,-offset-h/2);g.fillStyle='#021526f2';g.strokeStyle='#96f1ff';g.lineWidth=1.15;
+  g.beginPath();g.roundRect(-w/2,-h/2,w,h,4);g.fill();g.stroke();
+  g.fillStyle='#c9faff';g.font='bold 16px Consolas,monospace';g.textAlign='center';g.textBaseline='middle';
+  for(let i=0;i<text.length;i++)g.fillText(text[i],(i-(text.length-1)/2)*10.95,1);
+  g.restore()
+}
 
-    const radarCanvas = document.getElementById('radar-canvas');
-    const radarCtx = radarCanvas.getContext('2d');
-    const particles = Array.from({ length: 70 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      speed: 0.002 + Math.random() * 0.003,
-      len: 10 + Math.random() * 14,
-    }));
-
-    function resizeRadarCanvas() {
-      const rect = radarCanvas.parentElement.getBoundingClientRect();
-      const targetW = Math.max(300, Math.floor(rect.width));
-      const targetH = Math.max(220, Math.floor(rect.height));
-      if (radarCanvas.width !== targetW || radarCanvas.height !== targetH) {
-        radarCanvas.width = targetW;
-        radarCanvas.height = targetH;
+function valleyFloor(g,day){
+  const savedSeed=seed;seed=191302;
+  const base=g.createLinearGradient(0,365,0,600);
+  base.addColorStop(0,day?'#7f966b00':'#06101a00');base.addColorStop(.25,day?'#788969':'#0c2030');base.addColorStop(.65,day?'#405849':'#06121f');base.addColorStop(1,day?'#192e2c':'#020813');
+  fill(g,base,0,365,W,315);
+  const greens=['#b59f58','#637e49','#729758','#809443','#859a6a','#676c40','#9a9d52','#397551','#52794a'];
+  const project=(x,z)=>[960+x*(z+70)/142,z+379+.012*x];
+  g.save();
+  for(let j=0;j<=24;j++){
+    const z=1+j*2.4+.35*j*j,h=2.75+.7*j;
+    const o=rr(0,36);
+    for(let i=-53;i<53;i++){
+      let x=i*41+o;
+      const p=project(x,z),q=project(x+40,z),r=project(x+40,z+h-.6),s=project(x,z+h-.6);
+      if(p[0]>W||q[0]<0)continue;
+      const block=greens[Math.floor(rnd()*greens.length)];
+      g.globalAlpha=slope(2,40,z)*(day?.86:.075);
+      shape(g,[p,q,r,s],day?block:'#113852');
+      const border=rnd()>.7;
+      if(border)line(g,...p,...q,day?'#fff3d66b':'#65d7f9',.75);
+      if(j>6&&rnd()>.69){
+        for(let n=1;n<10;n++){
+          const a=n/10;
+          line(g,lerp(p[0],q[0],a),lerp(p[1],q[1],a),lerp(s[0],r[0],a),lerp(s[1],r[1],a),day?'#243c2c52':'#274253',.66)
+        }
+      }
+      for(let n=0;n<rr(1,14);n++){
+        const u=rr(0,1),size=rr(.41,1.39)*(1+z/104);
+        const tx=lerp(p[0],q[0],u),ty=lerp(p[1],q[1],u),light=rnd()<.41;
+        if(day){
+          circle(g,tx,ty,size,'#234537');
+          circle(g,tx+.2,ty-size*.56,size*.66,light?'#879c4a':'#48713d');
+        }
       }
     }
-
-    function drawRadarFrame(timeMs) {
-      if (!windyEmbedEnabled) {
-        resizeRadarCanvas();
-        const w = radarCanvas.width;
-        const h = radarCanvas.height;
-        const st = STATIONS[activeStationKey];
-        const t = timeMs * 0.0004;
-
-        radarCtx.fillStyle = '#1b2632';
-        radarCtx.fillRect(0, 0, w, h);
-
-        radarCtx.save();
-        radarCtx.translate(w / 2, h / 2);
-        radarCtx.scale(radarZoom, radarZoom);
-        radarCtx.translate(-w / 2, -h / 2);
-
-        radarCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-        radarCtx.lineWidth = 2;
-        radarCtx.beginPath();
-        radarCtx.moveTo(0, h * 0.68);
-        radarCtx.quadraticCurveTo(w * 0.35, h * 0.62, w * 0.56, h * 0.45);
-        radarCtx.lineTo(w, h * 0.22);
-        radarCtx.stroke();
-
-        radarCtx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
-        radarCtx.lineWidth = 1.5;
-        radarCtx.beginPath();
-        radarCtx.moveTo(w * 0.44, h);
-        radarCtx.lineTo(w * 0.56, h * 0.45);
-        radarCtx.lineTo(w * 0.68, h * 0.88);
-        radarCtx.stroke();
-
-        const cells = [
-          { cx: 0.58, cy: 0.36, r: 95, color: 'rgba(34, 197, 94, 0.36)' },
-          { cx: 0.61, cy: 0.38, r: 58, color: 'rgba(250, 204, 21, 0.48)' },
-          { cx: 0.63, cy: 0.40, r: 28, color: 'rgba(239, 68, 68, 0.62)' },
-          { cx: 0.49, cy: 0.54, r: 62, color: 'rgba(56, 189, 248, 0.28)' },
-        ];
-        cells.forEach((c, i) => {
-          const dx = Math.sin(t + i) * 18;
-          const dy = Math.cos(t * 0.8 + i) * 12;
-          const grad = radarCtx.createRadialGradient(w * c.cx + dx, h * c.cy + dy, 4, w * c.cx + dx, h * c.cy + dy, c.r);
-          grad.addColorStop(0, c.color);
-          grad.addColorStop(1, 'rgba(34, 197, 94, 0)');
-          radarCtx.fillStyle = grad;
-          radarCtx.beginPath();
-          radarCtx.arc(w * c.cx + dx, h * c.cy + dy, c.r, 0, Math.PI * 2);
-          radarCtx.fill();
-        });
-
-        const labels = [
-          { name: 'Fruita', x: 0.39, y: 0.54 },
-          { name: 'Grand Junction', x: 0.50, y: 0.63 },
-          { name: 'Palisade', x: 0.69, y: 0.54 },
-          { name: 'Rifle', x: 0.57, y: 0.31 },
-          { name: 'Montrose', x: 0.57, y: 0.87 },
-        ];
-        radarCtx.font = '600 12px Inter, sans-serif';
-        labels.forEach((lbl) => {
-          const px = w * lbl.x;
-          const py = h * lbl.y;
-          radarCtx.fillStyle = '#0f172a';
-          radarCtx.beginPath();
-          radarCtx.arc(px - 6, py - 4, 3, 0, Math.PI * 2);
-          radarCtx.fill();
-          radarCtx.fillStyle = 'rgba(241, 245, 249, 0.9)';
-          radarCtx.fillText(lbl.name, px, py);
-        });
-
-        if (streamlinesEnabled) {
-          const rad = ((st.windDir - 90) * Math.PI) / 180;
-          const vx = Math.cos(rad);
-          const vy = Math.sin(rad);
-          radarCtx.strokeStyle = 'rgba(186, 230, 253, 0.32)';
-          radarCtx.lineWidth = 1.25;
-          particles.forEach((p) => {
-            p.x += vx * p.speed;
-            p.y += vy * p.speed;
-            if (p.x > 1.05) p.x = -0.05;
-            if (p.x < -0.05) p.x = 1.05;
-            if (p.y > 1.05) p.y = -0.05;
-            if (p.y < -0.05) p.y = 1.05;
-            const sx = p.x * w;
-            const sy = p.y * h;
-            radarCtx.beginPath();
-            radarCtx.moveTo(sx, sy);
-            radarCtx.lineTo(sx - vx * p.len, sy - vy * p.len);
-            radarCtx.stroke();
-          });
+  }
+  g.restore();
+  // Farm lanes, denser blocks toward Grand Junction, scattered orchards toward Fruita.
+  const towns=[[194,452,152,30,68],[560,452,134,32,172],[752,451,145,24,85],[958,441,159,35,158],[1274,433,286,39,382],[1465,450,233,49,312],[1660,420,246,40,210],[1242,467,137,36,132],[1061,412,247,22,83],[510,426,131,23,61],[359,442,176,27,58]];
+  const bulbs=['#ffbb58','#ffda91','#ffebce','#ff9832','#92d3ff','#edf8ff'];
+  for(const [cx,cy,w,h,n] of towns){
+    if(!day)halo(g,cx,cy,w*1.35,h*1.5,'255,133,41',.105);
+    g.save();
+    for(let i=0;i<n;i++){
+      const x=cx+bell()*w,y=cy+bell()*h;
+      if(y<386||y>521)continue;
+      const dir=rnd()<.58?-1:1,space=rr(2.05,7.3),m=rr(3,14);
+      const brightness=rr(.27,.85),colour=bulbs[Math.floor(rr(0,bulbs.length))];
+      const dy=dir<0?.048:.29;
+      if(day&&i%3===1)line(g,x,y,x+dir*space*m,y+dy*space*m,'#f8e5b045',.93);
+      for(let j=0;j<m;j++){
+        if(rnd()<.3)continue;
+        const xx=x+dir*j*space,yy=y+j*space*dy,amp=rnd(),sz=rr(.55,2.25);
+        const size=sz*(1+.007*(yy-390));
+        g.globalAlpha=brightness*(.25+amp*.92);
+        if(day){
+          fill(g,'#263a34c9',xx-size*.5,yy,size*1.95,size);
+          fill(g,amp>.68?'#faf3de':'#d6b597',xx,yy-.78,size*1.46,size*.59)
+        }else{
+          fill(g,colour,xx,yy,sz,sz*.7);
+          if(amp>.885){
+            halo(g,xx,yy,3+sz*2,1.7+sz,'255,165,63',.46);
+            if(j%10===1&&amp>.965)glint(g,xx,yy,sz*.54,'255,161,82')
+          }
         }
-
-        radarCtx.restore();
       }
-      requestAnimationFrame(drawRadarFrame);
     }
-
-    async function fetchLiveFeeds() {
-      const icon = document.getElementById('refresh-icon');
-      icon.classList.add('animate-spin');
-      const st = STATIONS[activeStationKey];
-      let usedFaaProxy = false;
-
-      try {
-        const faaRes = await fetch(FAA_PROXY_URL);
-        if (faaRes.ok) {
-          const reports = await faaRes.json();
-          if (Array.isArray(reports)) {
-            reports.forEach((rep) => {
-              const code = rep.icaoId;
-              if (!STATIONS[code]) return;
-              if (rep.rawOb) {
-                STATIONS[code].metar = rep.rawOb;
-                usedFaaProxy = true;
-              }
-              if (rep.rawTaf) STATIONS[code].taf = rep.rawTaf;
-              if (rep.fltCat) STATIONS[code].flightCat = rep.fltCat;
-              if (typeof rep.wdir === 'number') STATIONS[code].windDir = rep.wdir;
-              if (typeof rep.wspd === 'number') STATIONS[code].windKt = rep.wspd;
-              if (typeof rep.wgst === 'number') STATIONS[code].gustKt = rep.wgst;
-              if (typeof rep.temp === 'number') STATIONS[code].tempC = rep.temp;
-              if (typeof rep.dewp === 'number') STATIONS[code].dewC = rep.dewp;
-              if (typeof rep.altim === 'number') {
-                STATIONS[code].altInHg = Number((rep.altim * 0.02953).toFixed(2));
-              }
-              if (rep.visib !== undefined) STATIONS[code].vis = `${rep.visib}SM`;
-            });
-          }
-        }
-      } catch (_) {}
-
-      try {
-        const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${st.lat}&longitude=${st.lon}&current=temperature_2m,dew_point_2m,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&hourly=pressure_msl,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=celsius&wind_speed_unit=kn&timezone=America%2FDenver&forecast_days=7`;
-        const wxRes = await fetch(wxUrl);
-        if (wxRes.ok) {
-          const wx = await wxRes.json();
-          if (wx.current) {
-            if (typeof wx.current.weather_code === 'number') st.wxCode = wx.current.weather_code;
-            if (!usedFaaProxy) {
-              st.windKt = Number(wx.current.wind_speed_10m ?? st.windKt);
-              st.gustKt = Number(wx.current.wind_gusts_10m ?? st.gustKt);
-              st.windDir = Math.round(wx.current.wind_direction_10m ?? st.windDir);
-              st.tempC = Math.round(wx.current.temperature_2m ?? st.tempC);
-              st.dewC = Math.round(wx.current.dew_point_2m ?? st.dewC);
-              if (wx.current.pressure_msl) {
-                st.altInHg = Number((wx.current.pressure_msl * 0.02953).toFixed(2));
-              }
-            }
-          }
-          if (wx.hourly?.pressure_msl?.length >= 7) {
-            const pSlice = wx.hourly.pressure_msl.slice(0, 7).filter((v) => typeof v === 'number');
-            if (pSlice.length >= 2) {
-              st.pressureSeries = pSlice.map((hpa) => Number((hpa * 0.02953).toFixed(2)));
-            }
-          }
-          if (wx.hourly?.precipitation_probability?.length) {
-            st.precipChance = wx.hourly.precipitation_probability[0] ?? 0;
-          }
-          if (wx.daily?.time?.length && wx.daily?.temperature_2m_max?.length && wx.daily?.temperature_2m_min?.length) {
-            const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-            const built = wx.daily.time.map((dateStr, i) => {
-              const code = wx.daily.weather_code?.[i] ?? 2;
-              const info = wmoToInfo(code);
-              const dt = new Date(dateStr + 'T12:00:00');
-              const hiC = wx.daily.temperature_2m_max[i];
-              const loC = wx.daily.temperature_2m_min[i];
-              if (typeof hiC !== 'number' || typeof loC !== 'number') return null;
-              return {
-                day: i === 0 ? 'TODAY' : days[dt.getDay()],
-                icon: info.icon,
-                label: info.label,
-                hi: cToF(hiC),
-                lo: cToF(loC),
-                precip: wx.daily.precipitation_probability_max?.[i] ?? 0,
-              };
-            }).filter(Boolean);
-            if (built.length) st.dailyForecast = built;
-          }
-        }
-      } catch (_) {}
-
-      try {
-        const kpRes = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
-        if (kpRes.ok) {
-          const rows = await kpRes.json();
-          const parsed = rows.slice(1).slice(-10).map((r) => parseFloat(r[1])).filter((n) => !Number.isNaN(n));
-          if (parsed.length) kpValues = parsed;
-        }
-      } catch (_) {}
-
-      document.getElementById('metar-feed-tag').textContent = usedFaaProxy ? 'LIVE FAA PROXY' : 'FALLBACK CACHE';
-      renderStation();
-      renderKpChart();
-
-      const nowStr = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Denver',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      }).format(new Date());
-      document.getElementById('status-updated-text').textContent = `LIVE - UPDATED ${nowStr} MST`;
-      setTimeout(() => icon.classList.remove('animate-spin'), 450);
+    g.restore()
+  }
+  // The Colorado River and I-70 share the same paths on both plates.
+  const water=new Path2D(river),roadway=new Path2D(road);
+  const riverLayers=day?[[35,'#263f2b',.55],[26,'#244933',1],[19,'#c2b588',1],[16,'#175c80',1],[13,'#247d9e',1],[8,'#329bbc',1],[4,'#61b7c9',.75]]:
+    [[36,'#124379',.14],[19,'#086fc8',.31],[15,'#3588b0',.92],[12.7,'#071830',1],[9,'#0b3553',.95],[5,'#0d4977',.9],[2,'#236897',.77]];
+  for(let [w,color,a] of riverLayers)drawPath(g,water,color,w,a);
+  for(let i=0;i<965;i++){
+    const [x,y,angle]=channel(rnd()),d=rnd()>.5?-1:1,r=rr(1.3,5),alt=rnd();
+    g.save();g.translate(x,y);g.rotate(angle);
+    if(day)circle(g,0,d*(11+r),r,alt>.43?'#2e5f38':'#77873c');
+    else if(alt>.87)circle(g,0,d*(10+r),r*.6,'#02101a');
+    line(g,0,d*r,4+7*alt,d*r,day?'#efffff66':'#66ceff32',.69);g.restore()
+  }
+  halo(g,990,490,179,55,day?'255,244,181':'32,157,241',day?.19:.31);
+  const highways=day?[[14,'#192822',.62],[11,'#fff1cc',1],[9,'#544f47',1],[7,'#263037',1],[1.37,'#ffb94d',1]]:
+    [[30,'#ff830e',.075],[18,'#ff9318',.135],[12,'#f2a920',.26],[6.4,'#ffb23b',1],[4.2,'#44200d',1],[2.4,'#a85512',1],[.86,'#ffd380',1]];
+  for(const [w,k,a] of highways)drawPath(g,roadway,k,w,a);
+  seed=savedSeed
+}
+function ledges(g,day){
+  // The near side of the view is the sandstone rim of the Monument.
+  const saved=seed;seed=823;
+  function juniper(x,y,size){
+    const b=[day?'#1c3430':'#030a13',day?'#354b35':'#07192a',day?'#77733e':'#0c2d3c'];
+    line(g,x,y,x+1,y-size*.69,day?'#492e24':'#020910',size*.105);
+    for(let i=0;i<18;i++){
+      const dx=bell()*.32*size,dy=rr(-.91,-.26)*size,r=rr(.10,.29)*size;
+      line(g,x,y-size*.15,x+dx,y+dy,day?'#4a3425':'#020b14',size*.045);
+      circle(g,x+dx,y+dy,r,b[0]);
+      for(let j=0;j<10;j++)circle(g,x+dx+bell()*r*.72,y+dy+bell()*r*.63-r*.33,rr(.15,.54)*r,b[j>7?2:1])
     }
+  }
+  for(let side=0;side<2;side++){
+    g.save();if(side){g.translate(W,0);g.scale(-1,1)}
+    const base=side?[[0,431],[52,437],[110,453],[162,457],[194,480],[262,485],[290,517],[374,520],[424,546],[485,557],[638,612]]:
+      [[0,424],[74,436],[148,463],[203,481],[278,482],[312,492],[343,525],[412,528],[481,540],[548,574],[610,604]];
+    let edge=(x)=>profile(x,base)+field(x/32,14+side*3,5)*9+noise(x/5,3)*1.5;
+    for(let k=0;k<3;k++){
+      const max=side?637:610,points=[];
+      for(let i=0;i<max;i++){
+        const y=edge(i)+k*(49+15*cos(i/73+k))+k*field(i/63,k)*24;
+        points.push([i,y])
+      }
+      shape(g,[...points,[max,700],[0,700]],day?'#54342a':'#040f1f');g.save();
+      g.beginPath();for(let pt of points)g.lineTo(...pt);g.lineTo(max,700);g.lineTo(0,700);g.closePath();g.clip();
+      for(let x=0;x<max;x++){
+        const y=points[x][1],a=clamp(.64+field(x/53,k*6)*.62+noise(x/10,26)*.28+.12*(rnd()-.5));
+        const depth=15+noise(x/50,k)*10+2*noise(x/9,5);
+        line(g,x,y-1,x,y+depth,day?'rgba(255,174,98,'+(.33+a*.66)+')':'rgba(37,117,152,'+(.16+a*.24)+')',1.6);
+        line(g,x,y+depth,x-4,650,day?'rgba(221,106,55,'+a*.84+')':'rgba(13,44,68,'+a*.86+')',1.78);
+        if(rnd()<.54)line(g,x,y,x+1,y+rr(.5,5),day?'#ffe4ab99':'#7cd1ed55',1)
+      }
+      for(let j=0;j<23;j++){
+        const ridge=[];
+        for(let x=0;x<max;x+=4)ridge.push([x,406+j*8+x*.27+28*field(x/136,9+j*.071,4)+noise(x*.1,j)]);
+        pathLine(g,ridge,day?(j%3?'#52282070':'#ffce8e5c'):'#22709099',day?rr(1,4):1)
+      }
+      for(let j=0;j<13;j++){
+        const x=rr(2,max-2),y=points[Math.floor(x)][1];
+        line(g,x,y,x-rr(0,22),y+rr(12,49),day?'#4922226e':'#02081399',rr(.6,1.9))
+      }
+      g.restore();pathLine(g,points,day?'#ffe7ba':'#3084a0',1.16)
+    }
+    for(let x=0;x<555;x+=rr(16,49)){
+      const s=rr(3,12);
+      if(Math.abs(x-258)>15)juniper(x,edge(x)+rr(1,12),s)
+    }
+    for(const [x,s] of (side?[[54,53],[124,24],[280,29],[317,18],[473,15]]:[[62,27],[103,47],[187,15],[345,23],[516,14]]))juniper(x,edge(x)+4,s);
+    g.restore()
+  }
+  const shade=g.createLinearGradient(0,526,0,625);
+  shade.addColorStop(0,'#02050800');shade.addColorStop(.57,'#0205086c');shade.addColorStop(1,'#020508fa');
+  fill(g,shade,0,507,W,173);seed=saved
+}
+function drawPanoramas(){
+  sky();daytimeSky(dayArt);distantMesa(c,false);distantMesa(dayArt,true);cliffs();
+  for(const [g,day] of [[c,false],[dayArt,true]]){
+    valleyFloor(g,day);ledges(g,day);
+    if(day){
+      for(const x of [30,W-30]){
+        halo(g,x,75,700,360,'2,16,30',.94);halo(g,x,138,618,236,'0,13,29',.78);
+        halo(g,x<100?295:1625,180,340,116,'0,20,45',.43);
+      }
+      halo(g,mastX,mastY+24,113,94,'4,35,46',.46);
+      halo(g,979,370,973,61,'224,206,180',.20)
+    }
+    g.save();g.shadowColor='#00111b';g.shadowBlur=4;tower(g);g.restore();shield(g);
+    for(const pt of places)cityPin(g,...pt)
+  }
+  solarDisk()
+}
 
-    document.getElementById('card-expand-metar').addEventListener('click', () => {
-      const st = STATIONS[activeStationKey];
-      openModal(
-        st.flightCat,
-        `${st.icao} — Full METAR Report`,
-        `<div class="space-y-4">
-          <div class="p-4 rounded-lg bg-slate-950/80 border border-slate-700 font-mono text-xl lg:text-2xl font-bold text-white leading-relaxed break-words">${st.metar}</div>
-          <div class="text-lg text-slate-200 leading-relaxed">
-            Wind <strong>${st.windDir}°</strong> at <strong>${Math.round(st.windKt)} kt</strong> (gusts <strong>${Math.round(st.gustKt)} kt</strong>) • Visibility <strong>${st.vis}</strong> • Sky <strong>${st.sky}</strong> • Temp <strong>${cToF(st.tempC)}°F</strong> / Dew Point <strong>${cToF(st.dewC)}°F</strong> • Altimeter <strong>${st.altInHg.toFixed(2)} inHg</strong>
-          </div>
-        </div>`
-      );
-    });
+// Low-precision lunar elongation using the main longitude terms from Meeus, ch. 47.
+// Suitable for a phase illustration and estimated dates, not pointing or navigation.
+const mtDate=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',month:'short',day:'numeric',year:'numeric'});
+const panel=$('skyPanel'),lunar=$('lunar').getContext('2d');
+lunar.scale(1.5,1.5);
+let moonTick=-1,panelTick=-1,panelType='sun';
+function elongation(stamp){
+  const T=(stamp/86400000+2440587.5+69/86400-2451545)/36525;
+  const D=rad*(297.8501921+T*(445267.1114034-.0018819*T));
+  const M=rad*(357.5291092+T*(35999.0502909-.0001536*T));
+  const L=rad*(134.9633964+T*(477198.8675055+.0087414*T));
+  const F=rad*(93.272095+T*(483202.0175233-.0036539*T));
+  const solar=(1.914602-.004817*T)*sin(M)+.019993*sin(2*M)+.000289*sin(3*M);
+  const delta=6.288774*sin(L)+1.274027*sin(2*D-L)+.658314*sin(2*D)+.213618*sin(2*L)
+    -.185116*sin(M)-.114332*sin(2*F)+.058793*sin(2*D-2*L)+.057066*sin(2*D-M-L)
+    +.053322*sin(2*D+L)+.045758*sin(2*D-M)-.040923*sin(M-L)-.03472*sin(D)
+    -.030383*sin(M+L)+.015327*sin(2*D-2*F)-.012528*sin(L+2*F)+.01098*sin(L-2*F)
+    +.010675*sin(4*D-L)+.010034*sin(3*L)+.008548*sin(4*D-2*L)-.007888*sin(2*D+M-L)
+    -.006766*sin(2*D+M)-.005163*sin(D-L)+.004987*sin(D+M)+.004036*sin(2*D-M+L);
+  return ((D+(delta-solar)*rad)%tau+tau)%tau
+}
+function nextPhase(now,wanted){
+  const from=elongation(now);
+  let goal=(wanted-from+tau)%tau;if(goal<1e-8)goal=tau;
+  let lo=0,hi=32;
+  for(let i=0;i<20;i++){
+    const mid=(lo+hi)/2;
+    let advance=elongation(now+mid*86400000)-from;
+    advance+=tau*Math.round(mid/29.53059-advance/tau);
+    if(advance<goal)lo=mid;else hi=mid
+  }
+  return now+hi*86400000
+}
+function phaseName(phi){
+  const j=Math.round(phi*4/tau);
+  if(Math.abs(phi-j*tau/4)<rad*1.1)return ['New moon','First quarter','Full moon','Last quarter','New moon'][j];
+  return ['Waxing crescent','Waxing gibbous','Waning gibbous','Waning crescent'][Math.floor(phi*4/tau)]
+}
+function refreshMoon(now=Date.now()){
+  if(Math.floor(now/600000)!==moonTick){
+    moonTick=Math.floor(now/600000);moon(lunar,elongation(now))
+  }
+  if(panel.open&&panelTick!==Math.floor(now/60000))renderAlmanac(panelType,now)
+}
+function renderAlmanac(kind,now=Date.now()){
+  const night=kind==='moon',when=new Date(now),l=parts(when);
+  const day=Date.UTC(+l.year,months.indexOf(l.month),+l.day);
+  const times=solarTimes(day);
+  panelTick=Math.floor(now/60000);panelType=kind;
+  panel.classList.toggle('night',night);
+  $('showMoon').setAttribute('aria-pressed',String(night));$('showSun').setAttribute('aria-pressed',String(!night));
+  put('skyDate',l.month.toUpperCase()+' '+l.day+' · '+l.timeZoneName);
+  const g=$('skyIllustration').getContext('2d');
+  g.clearRect(0,0,336,336);
+  g.drawImage($(night?'lunar':'solar'),232,91,352,352,0,0,336,336);
+  let entries;
+  if(night){
+    const phi=elongation(now),illum=(1-cos(phi))*50;
+    put('skyLabel','Current phase');put('skyHead',phaseName(phi));put('skySub',Math.round(illum)+'% illuminated');
+    const next=[['New moon',0],['First quarter',tau/4],['Full moon',tau/2],['Last quarter',3*tau/4]]
+      .map(([s,angle])=>[s,nextPhase(now,angle)]).sort((a,b)=>a[1]-b[1]);
+    entries=next.map(([s,v])=>[s,mtDate.format(v)]);
+    put('skyNote','Estimated phases by local date. Shading follows the lunar cycle. The moon’s position in the scene is decorative.');
+    put('skyMore','Explore moon phases at NASA');$('skyMore').href='https://science.nasa.gov/moon/moon-phases/'
+  }else{
+    const minutes=(times.set-times.rise)/60000;
+    const next=now<times.rise?times.rise:now<times.set?times.set:solarTimes(day+86400000).rise;
+    const wait=Math.max(1,Math.ceil((next-now)/60000));
+    put('skyLabel','Daylight today');put('skyHead',Math.floor(minutes/60)+'h '+two(minutes%60)+'m');
+    put('skySub',(next===times.set?'Sunset':'Sunrise')+' in '+(wait>=60?Math.floor(wait/60)+'h ':'')+two(wait%60)+'m');
+    entries=[['Civil dawn',times.dawn],['Sunrise',times.rise],['Sunset',times.set],['Civil dusk',times.dusk]].map(([s,v])=>[s,sunClock.format(v)]);
+    put('skyNote','Calculated for Fruita in Mountain time. Nearby ridges can hide the sun. The illustration does not show current solar activity.');
+    put('skyMore','View NOAA solar imagery');$('skyMore').href='https://www.spaceweather.gov/products/goes-solar-ultraviolet-imager-suvi'
+  }
+  $('skyRows').replaceChildren(...entries.map(([label,value])=>{
+    const wrap=document.createElement('div'),term=document.createElement('dt'),desc=document.createElement('dd');
+    term.textContent=label;desc.textContent=value;wrap.append(term,desc);return wrap
+  }))
+}
+$('skySwitch').onclick=()=>{refreshMoon();renderAlmanac(isDay?'sun':'moon');panel.showModal()};
+$('showSun').onclick=()=>renderAlmanac('sun');
+$('showMoon').onclick=()=>renderAlmanac('moon');
+$('skyClose').onclick=()=>panel.close();
+panel.onclick=e=>{
+  if(e.target!==panel)return;
+  const r=panel.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()
+};
 
-    document.getElementById('card-expand-taf').addEventListener('click', () => {
-      const st = STATIONS[activeStationKey];
-      openModal(
-        'TAF',
-        `${st.icao} — Terminal Aerodrome Forecast`,
-        `<div class="p-4 rounded-lg bg-slate-950/80 border border-slate-700 font-mono text-lg lg:text-xl font-semibold text-slate-100 leading-relaxed whitespace-pre-line">${st.taf}</div>`
-      );
-    });
+// A few high-altitude flyovers, with intervals of empty sky. No aircraft tracking.
+let passIndex=0;
+const directions=[1,-1,-1,1,-1,1,1,-1];
+function newPass(start){
+  const n=passIndex++,dir=directions[n%directions.length];
+  const a=n===0?168:rr(18,197),b=n===0?9:rr(10,196);
+  return {start,dir,a,b:Math.abs(a-b)<55?(a>95?b-47:b+58):b,seconds:rr(26,41),length:rr(10,17),key:n*13.71+2.8,scale:rr(.71,1.15)}
+}
+let skyPass=newPass(5);
+function traceAt(p,t){
+  const u=(t-p.start)/p.seconds;
+  return [p.dir===1?lerp(-120,2040,u):lerp(2040,-120,u),lerp(p.a,p.b,u)]
+}
+function passingTraffic(g,t){
+  if(t>skyPass.start+skyPass.seconds+skyPass.length)skyPass=newPass(t+rr(25,70));
+  const p=skyPass;if(t<p.start)return;
+  const [x,y]=traceAt(p,t);
+  g.save();
+  if(isDay){
+    const [head]=traceAt(p,t-.19),[tail]=traceAt(p,t-p.length-.19);
+    const paint=g.createLinearGradient(head,0,tail,0);
+    for(let j=0;j<=40;j++){
+      const u=j/40,ax=lerp(head,tail,u);
+      const alpha=(1-u)**1.9*slope(421,611,ax)*slope(1445,1267,ax)*(.84+.12*noise(ax/18,p.key))*slope(0,.027,u);
+      paint.addColorStop(u,'rgba(255,254,252,'+alpha+')');
+    }
+    for(const side of [-1,1]){
+      const pts=[];
+      for(let j=0;j<=100;j++){
+        const u=j/100,[ax,ay]=traceAt(p,t-u*p.length-.19);
+        const drift=noise(ax/120+p.key,t/12)*u*u*13+noise(ax/23,t/8)*u*3;
+        pts.push([ax,ay+drift+side*(1.29+1.1*u)*p.scale+u*u*9,(.44+4.6*u**1.45)*p.scale])
+      }
+      for(let [width,alpha] of [[3,.13],[1.8,.23],[1,.8]]){
+        const top=pts.map(([a,b,w])=>[a,b-w*width]);
+        const base=pts.map(([a,b,w])=>[a,b+w*width]).reverse();
+        g.globalAlpha=alpha;shape(g,[...top,...base],paint)
+      }
+    }
+  }
+  if(x>0&&x<W){
+    const alpha=slope(422,545,x)*slope(1440,1340,x);
+    g.globalAlpha=alpha;
+    g.translate(x,y);g.rotate(Math.atan2(p.b-p.a,p.dir*2160));g.scale(p.scale,p.scale);
+    if(isDay){
+      line(g,-4,.51,3.8,.51,'#2645619c',2.3);
+      line(g,-4,0,4,0,'#f4fcff',1.7);
+      if((t-p.start)%12.4<.38)glint(g,3,0,1.57,'247,248,228')
+    }else{
+      circle(g,1,0,.71,'#f1ebdc');circle(g,-1,-1,.66,'#ff987e');
+      if((t-p.start)%1.71<.099)glint(g,0,0,1.32,'216,236,255')
+    }
+  }
+  g.restore()
+}
 
-    document.getElementById('btn-open-radar-modal').addEventListener('click', () => {
-      const st = STATIONS[activeStationKey];
-      openModal(
-        'RADAR',
-        `${st.icao} — Rain, Snow & Precipitation Radar (Windy.com)`,
-        `<div class="w-full h-[65vh] rounded-lg overflow-hidden border border-slate-700 bg-slate-950">
-          <iframe
-            class="w-full h-full border-0"
-            src="https://embed.windy.com/embed2.html?lat=${st.lat}&lon=${st.lon}&detailLat=${st.lat}&detailLon=${st.lon}&width=900&height=600&zoom=8&level=surface&overlay=rain&product=ecmwf&metricWind=kt&metricTemp=%C2%B0F"
-            title="Live Precipitation Radar"
-          ></iframe>
-        </div>`
-      );
-    });
+// Sample paths once so low-power displays only need to composite a small motion layer.
+function follow(d){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',d);
+  const length=path.getTotalLength(),steps=Math.ceil(length/3),points=[];
+  for(let n=0;n<=steps;n++)points.push(path.getPointAtLength(n*length/steps));
+  return t=>{
+    let q=clamp(t)*(steps-.0001),i=Math.floor(q),a=points[i],b=points[i+1];
+    return [lerp(a.x,b.x,q-i),lerp(a.y,b.y,q-i),Math.atan2(b.y-a.y,b.x-a.x)]
+  }
+}
+const hwy=follow(road),channel=follow(river);
+const cars=Array.from({length:55},(_,i)=>[rnd(),rr(.006,.014)*(i%2?1:-1),rr(1,2)]);
+function dynamic(t){
+  f.clearRect(0,0,W,H);
+  if(!isDay&&t-lastAurora>.14){lights(t);lastAurora=t}
+  if(isDay)daylightMotion(t);
+  else meteor(t);
+  if(!isDay)for(const [x,y,p] of blink){
+    if(y>horizonLine[Math.round(x)]-2)continue;
+    const a=(.5+sin(p+t*1.05)*.47);
+    f.globalAlpha=a*.72;circle(f,x,y,1,'#bde5f5')
+  }
+  f.globalAlpha=1;
+  passingTraffic(f,t);
+  f.save();f.translate(mastX,mastY);
+  for(let i=0;i<4;i++){
+    let a=((i+.55+t*.74)%4)/4,r=12+83*a;
+    f.globalAlpha=Math.pow(1-a,.85)*slope(0,.1,a);
+    f.strokeStyle='#69ffcc';f.lineWidth=2.7-a*1.5;
+    if(isDay){f.shadowBlur=3;f.shadowColor='#002126';f.strokeStyle='#77ffce';f.lineWidth+=.8}
+    for(let j=0;j<2;j++){
+      f.beginPath();f.arc(0,0,r,j*Math.PI-.77,j*Math.PI+.77);f.stroke()
+    }
+  }
+  f.globalAlpha=.75+.25*cos(t*4.65);
+  glint(f,0,0,4,'67,255,179');
+  f.restore();
+  for(let [p,s,h] of cars){
+    let [x,y,ang]=hwy((p+s*t+1e3)%1);
+    if(Math.abs(x-signX)<21||x<314||x>1823||Math.abs(x-557)<9)continue;
+    f.save();f.translate(x,y);f.rotate(ang);f.translate(0,s>0?2.2:-2.2);
+    const hot=s<0;colorCar(f,h,hot);
+    f.restore();
+  }
+  for(let i=0;i<places.length;i++){
+    const [x,y]=places[i];
+    const beat=t+1.25*i;
+    f.save();f.translate(x,y);
+    for(let j=0;j<2;j++){
+      const k=(beat/4.7+j/2)%1;
+      f.beginPath();f.ellipse(0,0,15+104*k,6+37*k,0,0,tau);
+      f.strokeStyle='rgba(87,233,255,'+(.84*(1-k)**2)+')';f.lineWidth=1.6;f.stroke()
+    }
+    halo(f,0,0,20,15,'61,231,255',.5+.33*cos(beat*3.2));circle(f,0,0,3.4,'#f5ffff');f.restore();
+  }
+}
+function colorCar(g,h,hot){
+  if(isDay){
+    g.fillStyle=hot?'#ffbd52':'#ffffff';g.fillRect(-2.9*h,-1.34,5.8*h,2.7);
+    fill(g,'#5195ae',hot?-1.9*h:.8*h,-1.34,1.1*h,2.7);return
+  }
+  halo(g,0,0,19,6,hot?'255,116,28':'255,222,139',.65);
+  g.lineCap='round';
+  line(g,0,0,h*(hot?6:-6),0,hot?'#ff8024aa':'#ffedb088',2.1);
+  line(g,0,0,h*(hot?2.1:-2.1),0,hot?'#ffd197':'#fffceb',2.5);
+}
+function animate(now){
+  if(last===null)last=now;
+  if(now-last>=1000/25-1){
+    elapsed+=Math.min(.125,(now-last)/1000);last=now;dynamic(elapsed)
+  }
+  if(!paused&&!document.hidden)frame=requestAnimationFrame(animate)
+}
+const curtain=$('aurora').getContext('2d');
+drawPanoramas();refreshMoon();
+updateTime();motionState();
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ready')));
+setInterval(()=>{updateTime();refreshMoon()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateTime();refreshMoon()}});
+window.addEventListener('pageshow',()=>updateTime());
 
-    document.querySelectorAll('.station-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeStationKey = btn.dataset.station;
-        renderStation();
-        fetchLiveFeeds();
-      });
-    });
-
-    document.getElementById('btn-refresh').addEventListener('click', fetchLiveFeeds);
-
-    document.getElementById('btn-toggle-streamlines').addEventListener('click', (e) => {
-      streamlinesEnabled = !streamlinesEnabled;
-      e.currentTarget.textContent = `STREAM: ${streamlinesEnabled ? 'ON' : 'OFF'}`;
-      e.currentTarget.className = streamlinesEnabled
-        ? 'px-2 py-0.5 rounded border border-sky-400/50 bg-sky-500/20 text-sky-200 font-bold cursor-pointer'
-        : 'px-2 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-400 cursor-pointer';
-    });
-
-    document.getElementById('btn-toggle-windy').addEventListener('click', (e) => {
-      windyEmbedEnabled = !windyEmbedEnabled;
-      radarCanvas.classList.toggle('hidden', windyEmbedEnabled);
-      document.getElementById('windy-frame').classList.toggle('hidden', !windyEmbedEnabled);
-      e.currentTarget.className = windyEmbedEnabled
-        ? 'px-2 py-0.5 rounded border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 font-bold cursor-pointer'
-        : 'px-2 py-0.5 rounded border border-slate-600 bg-slate-800/80 text-slate-300 hover:text-white cursor-pointer';
-      renderStation();
-    });
-
-    document.getElementById('btn-radar-zoom-in').addEventListener('click', () => {
-      radarZoom = Math.min(1.6, Number((radarZoom + 0.15).toFixed(2)));
-      document.getElementById('radar-zoom-readout').textContent = `${radarZoom.toFixed(1)}x`;
-    });
-
-    document.getElementById('btn-radar-zoom-out').addEventListener('click', () => {
-      radarZoom = Math.max(0.8, Number((radarZoom - 0.15).toFixed(2)));
-      document.getElementById('radar-zoom-readout').textContent = `${radarZoom.toFixed(1)}x`;
-    });
-
-    const showMainHub = (hub) => {
-      document.getElementById('view-aviation').classList.toggle('hidden', hub);
-      document.getElementById('view-main-hub').classList.toggle('hidden', !hub);
-      document.getElementById('tab-main-hub').className = hub
-        ? 'px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer'
-        : 'px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white cursor-pointer';
-      document.getElementById('tab-aviation').className = !hub
-        ? 'px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-sky-400/60 bg-sky-500/20 text-sky-200 cursor-pointer'
-        : 'px-3.5 py-2 rounded-lg text-xs font-mono font-bold tracking-wider border border-slate-600/60 bg-slate-800/70 text-slate-300 hover:text-white cursor-pointer';
-      if (!hub) resizeRadarCanvas();
-    };
-    document.getElementById('tab-main-hub').addEventListener('click', () => showMainHub(true));
-    document.getElementById('tab-aviation').addEventListener('click', () => showMainHub(false));
-    document.getElementById('btn-return-aviation').addEventListener('click', () => showMainHub(false));
-
-    window.addEventListener('resize', resizeRadarCanvas);
-    window.addEventListener('load', () => {
-      renderCompassTicks();
-      resizeRadarCanvas();
-      renderStation();
-      renderKpChart();
-      updateClocks();
-      setInterval(updateClocks, 1000);
-      setInterval(fetchLiveFeeds, 300000);
-      fetchLiveFeeds();
-      requestAnimationFrame(drawRadarFrame);
-    });
-    window.addEventListener('DOMContentLoaded', () => {
-  if (location.hash === '#hub') document.getElementById('tab-main-hub')?.click();
-  if (location.hash === '#aviation') document.getElementById('tab-aviation')?.click();
-});
-  </script>
+}
+</script>
 </body>
 </html>
