@@ -226,7 +226,7 @@
           <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 font-mono text-xs space-y-1.5">
             <div>FEED: <span id="dbg-channel" class="text-cyan-300"></span></div>
             <div>STATE: <span id="dbg-state" role="status" class="text-slate-200">READY</span></div>
-            <div>STREAM URL: <span id="dbg-url" class="text-slate-400 break-all"></span></div>
+            <div><span id="dbg-url-label">STREAM URL</span>: <span id="dbg-url" class="text-slate-400 break-all"></span></div>
           </div>
           <a id="scanner-provider" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm text-cyan-300 underline"></a>
           <label for="vol-scanners" class="block mt-4 text-xs font-mono text-slate-300">Volume</label>
@@ -315,7 +315,7 @@
             <label for="cfg-proxy" class="block font-mono text-xs text-slate-400 mb-1">Cloudflare Worker Base URL</label>
             <input id="cfg-proxy" type="url" placeholder="https://faa-proxy.dmhj32.workers.dev" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
           </div>
-          <p id="scanner-settings-help" class="text-xs text-slate-300">Scanner overrides are optional. Use a direct HTTPS MP3 or AAC URL. Leave the JunctionNow field blank to use its built-in feed.</p>
+          <p id="scanner-settings-help" class="text-xs text-slate-300">Scanner overrides are optional. Use a direct HTTPS MP3 or AAC URL. Leave the JunctionNow field blank to use its built-in feed. CSP Troop 4A and 5C open in Broadcastify Calls.</p>
           <div id="scanner-settings-fields" class="space-y-3"></div>
         </div>
         <div class="mt-4 flex justify-end gap-2">
@@ -425,14 +425,14 @@
         availability: 'IN MESA COUNTY MIX', provider: JUNCTIONNOW,
       },
       {
-        id: 'csp', name: 'CSP Troop 4A · Grand Junction', label: 'State Patrol', cfgKey: 'streamCsp',
-        description: 'A dedicated continuous stream is unverified. Check Broadcastify for posted radio calls or add a direct stream in settings.',
-        provider: { name: 'Broadcastify Calls', url: 'https://www.broadcastify.com/calls/coverage/ctid/?ctid=279&tagId=2' },
+        id: 'csp', name: 'CSP Troop 4A · Grand Junction', label: 'State Patrol',
+        description: 'Listen to posted radio calls on Broadcastify Calls.',
+        externalUrl: 'https://www.broadcastify.com/calls/tg/329/8102',
       },
       {
-        id: 'csp5c', name: 'CSP Troop 5C · Montrose', label: 'State Patrol', cfgKey: 'streamCsp5c',
-        description: 'A dedicated continuous stream is unverified. Check Broadcastify for posted radio calls or add a direct stream in settings.',
-        provider: { name: 'Broadcastify Calls', url: 'https://www.broadcastify.com/calls/coverage/ctid/?ctid=283&tagId=2' },
+        id: 'csp5c', name: 'CSP Troop 5C · Montrose', label: 'State Patrol',
+        description: 'Listen to posted radio calls on Broadcastify Calls.',
+        externalUrl: 'https://www.broadcastify.com/calls/tg/329/8114',
       },
     ];
 
@@ -600,31 +600,35 @@
     }
 
     function scUrl(scanner, config) {
+      if (scanner.externalUrl) return '';
       const override = config[scanner.cfgKey];
       return isHttpsUrl(override) ? override.trim() : (scanner.defaultUrl || '');
     }
 
     function renderScanners() {
       const config = loadConfig();
-      const html = SCANNERS.map(scanner => {
+      const cards = openExternal => SCANNERS.map(scanner => {
         const selected = scanner.id === activeScannerId;
         const url = scUrl(scanner, config);
-        const availability = url ? (url === scanner.defaultUrl ? 'BUILT-IN' : 'CUSTOM STREAM') : (scanner.availability || 'NO STREAM VERIFIED');
-        return `<button type="button" data-scanner-id="${scanner.id}" aria-pressed="${selected}" onclick="selectScanner('${scanner.id}')" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${selected ? 'glass-card-active bg-cyan-950/35' : 'bg-slate-950/55 border-slate-800 hover:border-slate-600'}">
+        const availability = scanner.externalUrl ? 'OPEN BROADCASTIFY ↗'
+          : url ? (url === scanner.defaultUrl ? 'BUILT-IN' : 'CUSTOM STREAM') : (scanner.availability || 'NO STREAM VERIFIED');
+        const launch = openExternal && scanner.externalUrl ? '; toggleAudioPlayback()' : '';
+        return `<button type="button" data-scanner-id="${scanner.id}" aria-pressed="${selected}" onclick="selectScanner('${scanner.id}')${launch}" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${selected ? 'glass-card-active bg-cyan-950/35' : 'bg-slate-950/55 border-slate-800 hover:border-slate-600'}">
           <div class="font-mono text-xs font-extrabold text-white">${scanner.name}</div>
-          <div class="mt-1 font-mono text-[11px] text-slate-300">${availability}</div>
+          <div class="mt-1 font-mono text-[11px] ${scanner.externalUrl ? 'text-cyan-300' : 'text-slate-300'}">${availability}</div>
         </button>`;
       }).join('');
-      document.getElementById('scanner-list-hub').innerHTML = html;
-      document.getElementById('scanner-grid-full').innerHTML = html;
+      document.getElementById('scanner-list-hub').innerHTML = cards(false);
+      document.getElementById('scanner-grid-full').innerHTML = cards(true);
       const scanner = currentScanner();
       const url = scUrl(scanner, config);
       const provider = document.getElementById('scanner-provider');
-      provider.href = scanner.provider.url;
-      provider.textContent = `Open ${scanner.provider.name} ↗`;
+      provider.href = scanner.externalUrl || scanner.provider.url;
+      provider.textContent = scanner.externalUrl ? 'Open Broadcastify Calls ↗' : `Open ${scanner.provider.name} ↗`;
       document.getElementById('active-feed').textContent = scanner.label;
       document.getElementById('dbg-channel').textContent = scanner.name;
-      document.getElementById('dbg-url').textContent = url || 'Not configured';
+      document.getElementById('dbg-url-label').textContent = scanner.externalUrl ? 'CALLS URL' : 'STREAM URL';
+      document.getElementById('dbg-url').textContent = scanner.externalUrl || url || 'Not configured';
       document.getElementById('scanner-description').textContent = url && url !== scanner.defaultUrl
         ? 'Using a stream URL saved in this browser.' : scanner.description;
       renderScannerState();
@@ -632,7 +636,8 @@
 
     function renderScannerState() {
       const current = currentScanner();
-      const status = scUrl(current, loadConfig()) ? scannerState : 'NO STREAM CONFIGURED';
+      const status = current.externalUrl ? 'EXTERNAL LINK'
+        : scUrl(current, loadConfig()) ? scannerState : 'NO STREAM CONFIGURED';
       const badge = status === 'PLAYING' ? 'LIVE' : status === 'READY' ? 'STANDBY' : status;
       document.getElementById('dbg-state').textContent = status;
       document.getElementById('scanner-badge').textContent = badge;
@@ -669,6 +674,11 @@
     }
 
     function toggleAudioPlayback() {
+      const feed = currentScanner();
+      if (feed.externalUrl) {
+        window.open(feed.externalUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
       if (scannerSession) stopScanner('STOPPED');
       else startAudioForCurrent();
     }
@@ -761,7 +771,7 @@
     function openSettingsModal() {
       const cfg = loadConfig();
       document.getElementById('cfg-proxy').value = cfg.proxy || '';
-      document.getElementById('scanner-settings-fields').innerHTML = SCANNERS.map(scanner => `
+      document.getElementById('scanner-settings-fields').innerHTML = SCANNERS.filter(scanner => scanner.cfgKey).map(scanner => `
         <div>
           <label for="cfg-${scanner.id}" class="block font-mono text-xs text-slate-400 mb-1">${scanner.name} stream URL</label>
           <input id="cfg-${scanner.id}" data-scanner-config="${scanner.cfgKey}" type="url" aria-describedby="scanner-settings-help" placeholder="${scanner.defaultUrl ? 'Built-in JunctionNow feed' : 'https://…'}" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-white" />
