@@ -53,6 +53,35 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6); }
       50% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
     }
+    #netList, #repeaterList { display:grid; gap:6px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+    #repeaterList { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .net-tile, .rf-chip { min-width:0; background:#0f172abd; border:1px solid #29394e; border-radius:11px; padding:7px 9px; color:#f1f5f9 }
+    .net-tile { display:flex; flex-direction:column; gap:3px; font-size:13px; line-height:1.2 }
+    .net-tile:last-child:nth-child(odd) { grid-column:1/-1 }
+    .net-tile.live { background:#092b29; border-color:#34d399 }
+    #nextNetCard { border-color:#b88b41; padding:10px 12px; margin-bottom:7px }
+    #nextNetCard.live { border-color:#34d399 }
+    #nextNetCard strong { font-size:16px }
+    .net-info { display:flex; align-items:center; justify-content:space-between; gap:2px 6px; flex-wrap:wrap; color:#cbd5e1; font-size:11px }
+    .net-timer, .net-links, .rf-chip span { font-family:'JetBrains Mono', monospace; font-variant-numeric:tabular-nums }
+    .net-timer { color:#fcd34d; font-size:12px; font-weight:700 }
+    .live .net-timer { color:#6ee7b7 }
+    #nextNetCard .net-timer { font-size:20px }
+    .net-links { margin-top:auto; display:flex; gap:6px; font-size:12px; font-weight:600; color:#a5f3fc }
+    .net-links button, .rf-chip { min-height:44px; touch-action:manipulation }
+    .net-links button { flex:1; background:#164e6359; border-radius:7px; border:1px solid #245063 }
+    .net-links button:hover, .rf-chip:hover { border-color:#67e8f9; background:#164e63 }
+    .rf-chip { font-size:12px; line-height:1.25; padding:5px 2px; font-weight:600 }
+    .rf-chip span { display:block; color:#67e8f9 }
+    .rf-chip small { display:block; font-size:10px; color:#cbd5e1 }
+    @media(max-width:1500px), (max-height:960px) {
+      .net-tile { padding:4px 6px; gap:2px; font-size:12px }
+      .net-info, .net-links, .net-timer, .rf-chip { font-size:10.5px }
+      #nextNetCard { padding:6px 8px }
+      #nextNetCard .net-timer { font-size:16px }
+      #nextNetCard strong { font-size:14px }
+    }
+    @media(max-width:500px) { #netList { grid-template-columns:1fr } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col select-none">
@@ -90,39 +119,30 @@
   <!-- MAIN BENTO GRID -->
   <main class="flex-1 p-2.5 grid grid-cols-12 gap-2.5 max-w-[1920px] w-full mx-auto">
 
-    <!-- LEFT COLUMN: NETS + REPEATERS + SIMPLEX (col-span-3) -->
-    <section class="col-span-12 lg:col-span-3 flex flex-col gap-2.5">
+    <!-- LEFT COLUMN: NETS + REPEATERS + SIMPLEX (col-span-4) -->
+    <section class="col-span-12 lg:col-span-4 flex flex-col gap-2.5">
 
       <!-- ACTIVE / UPCOMING NET -->
       <div class="glass-card p-3">
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
           <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Active / Upcoming Nets</h2>
+          <span class="text-[10px] text-cyan-200">Copy + open EchoLink ↗</span>
           <span id="netStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">TRACKING</span>
         </div>
-        <div id="nextNetCard" class="p-2.5 rounded-xl bg-slate-900/70 border border-amber-400/25">
-          <div class="text-sm font-bold text-white" id="nextNetName">Loading...</div>
-          <div class="text-[11px] font-mono text-cyan-300 mt-0.5" id="nextNetFreq">--</div>
-          <div class="mt-2 h-2.5 rounded-full bg-slate-800 overflow-hidden">
-            <div id="netProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 w-2/3 transition-all"></div>
-          </div>
-          <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1 tabular">
-            <span id="nextNetWhen">--</span>
-            <span id="nextNetCountdown" class="text-amber-300 font-semibold">--</span>
-          </div>
-        </div>
-        <div id="netList" class="mt-2 space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+        <div id="netHero"></div>
+        <div id="netList"></div>
       </div>
 
       <!-- WESTERN SLOPE REPEATERS -->
-      <div class="glass-card p-3 flex-1 flex flex-col">
+      <div class="glass-card p-2.5 flex flex-col">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Quick-Tune Repeaters</h2>
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Quick Check-In Repeaters</h2>
           <span class="text-[10px] text-slate-400 font-mono">TAP FOR INFO</span>
         </div>
-        <div id="repeaterList" class="space-y-2 flex-1"></div>
+        <div id="repeaterList" class="grid"></div>
 
         <!-- 146.520 SIMPLEX CARD -->
-        <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between">
+        <div class="mt-1.5 px-2 py-1 rounded-xl bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-between">
           <div>
             <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">National Calling Simplex</div>
             <div class="text-base font-mono font-bold text-white tabular">146.520 MHz <span class="text-[10px] text-slate-300 font-normal">FM · No Tone</span></div>
@@ -132,8 +152,8 @@
       </div>
     </section>
 
-    <!-- CENTER COLUMN: SOLAR + ECHOLINK STATIONS & PTT (col-span-5) -->
-    <section class="col-span-12 lg:col-span-5 flex flex-col gap-2.5">
+    <!-- CENTER COLUMN: SOLAR + ECHOLINK STATIONS & PTT (col-span-4) -->
+    <section class="col-span-12 lg:col-span-4 flex flex-col gap-2.5">
 
       <!-- SOLAR & HF PROPAGATION STRIP -->
       <div class="glass-card p-3">
@@ -301,7 +321,6 @@
     </div>
   </div>
 
-  <script src="ham-nets.js"></script>
   <script>
     const DEFAULT_PROXY = "https://faa-proxy.dmhj32.workers.dev";
     const proxyUrl = () => localStorage.getItem("ham_proxy_url") || DEFAULT_PROXY;
@@ -341,7 +360,6 @@
       }
     ];
 
-    // Shared Mountain time schedule in ham-nets.js
 
     // --- FAVORITE ECHOLINK NODES ---
     const DEFAULT_FAVS = [
@@ -383,13 +401,8 @@
     function renderRepeaters() {
       const el = document.getElementById("repeaterList");
       el.innerHTML = REPEATERS.map((r, i) => `
-        <button onclick="openRepeaterModal(${i})" class="w-full text-left p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60 hover:border-cyan-400/50 transition">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-xs text-white">${r.name}</span>
-            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded ${r.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/30'}">${r.status}</span>
-          </div>
-          <div class="text-sm font-mono font-bold text-cyan-300 mt-0.5 tabular">${r.freq} <span class="text-[10px] text-slate-400 font-normal">${r.offset} · ${r.tone}</span></div>
-          <div class="text-[10px] text-slate-400 mt-0.5">${r.site}</div>
+        <button class="rf-chip" onclick="openRepeaterModal(${i})" title="${r.site} · ${r.offset} · ${r.tone}">
+          ${r.name}<span>${r.freq}</span><small>${r.status}</small>
         </button>
       `).join("");
     }
@@ -411,19 +424,18 @@
     }
 
     // --- NET COUNTDOWN ---
-    // Ham Ops additions only. Main Hub continues to use the shared schedule.
+    // Ten scheduled Ham Ops nets. Main Hub continues to use the shared schedule.
     const hamNets = [
-      { name: "Colorado Section ARES State VHF/UHF FM Net", day: 0, hour: 20, min: 0, duration: 60, freq: "Colorado Connection / Fun Machine", echo: "*CANONCTY*", topic: "Statewide emergency comms readiness, formal check-ins, district announcements." },
-      { name: "SkyHubLink Digital Learning Net", day: 3, hour: 19, min: 0, duration: 90, from: Date.UTC(2027, 0, 6), freq: "SkyHubLink", echo: "W0SKY-L (Node 985839)", topic: "Digital repeaters, hotspots, codeplugs, YSF, DMR, WIRES-X Q&A. Starts Jan 6, 2027." },
-      { name: "NCARC Monday Tech Net", day: 1, hour: 18, min: 0, duration: 60, freq: "Horsetooth 447.275", echo: "W0UPS-R (Node 4236)", topic: "Open Q&A for radios, antennas, and projects." },
-      { name: "NCARC Wednesday Club Net", day: 3, hour: 18, min: 30, duration: 60, freq: "Horsetooth 447.275", echo: "W0UPS-R (Node 4236)", topic: "Formal check-ins, board Q&A, informal ragchew." },
-      { name: "NCARC ARES Net (Region 1 District 1)", day: 4, hour: 19, min: 0, duration: 60, district: true, freq: "Horsetooth 447.275", echo: "W0UPS-R (Node 4236)", topic: "Regional emergency comms net. No 3rd Thu · 1st Thu on DMR TG-721." },
-      { name: "Colorado Traffic Net", day: -1, hour: 19, min: 0, duration: 45, freq: "Colorado Connection (RF: 88.5 Hz TX / 123.0 Hz RX)", echo: "*CANONCTY*", topic: "Formal message-handling/traffic net." },
-      { name: "Colorado Connection Repeater Net", day: 4, hour: 20, min: 0, duration: 60, freq: "Colorado Connection", echo: "*CANONCTY*", topic: "System-wide weekly check-in and announcements." },
-      { name: "Colorado Preparedness Net", day: 6, hour: 9, min: 30, duration: 60, freq: "Colorado Connection", echo: "*CANONCTY*", topic: "Emergency preparedness, gear, readiness discussion." },
-      { name: "DoDropIn Conference Nets", day: -1, hour: 0, min: 0, continuous: true, freq: "24/7 rotating", echo: "*DODROPIN* (Node 355800) · Overflow *DoDropN2* / 605013", topic: "Ragchews, trivia, hobby nets." },
-      { name: "East Coast Reflector Tech / Swap Net", day: 2, hour: 18, min: 0, duration: 120, freq: "East Coast Reflector", echo: "Node 57780 / 375103", topic: "New-to-net check-ins, Q&A, Swap & Shop, general check-ins." },
-      { name: "East Coast Reflector Morning Brew Net", day: -1, weekdays: true, hour: 5, min: 0, duration: 60, freq: "East Coast Reflector", echo: "Node 57780 / 375103", topic: "Informal morning commuter/coffee chat." }
+      { name: "Colorado Section ARES State VHF/UHF FM Net", day: 0, hour: 20, min: 0, duration: 60, freq: "Colorado Connection / Fun Machine", gateways: [["*CANONCTY*","*CANONCTY*"]], topic: "Statewide emergency comms readiness, formal check-ins, district announcements." },
+      { name: "SkyHubLink Digital Learning Net", day: 3, hour: 19, min: 0, duration: 90, from: Date.UTC(2027, 0, 6), freq: "SkyHubLink", gateways: [["W0SKY-L","985839"]], topic: "Digital repeaters, hotspots, codeplugs, YSF, DMR, WIRES-X Q&A." },
+      { name: "NCARC Monday Tech Net", day: 1, hour: 18, min: 0, duration: 60, freq: "Horsetooth 447.275", gateways: [["W0UPS-R","4236"]], topic: "Open Q&A for radios, antennas, and projects." },
+      { name: "NCARC Wednesday Club Net", day: 3, hour: 18, min: 30, duration: 60, freq: "Horsetooth 447.275", gateways: [["W0UPS-R","4236"]], topic: "Formal check-ins, board Q&A, informal ragchew." },
+      { name: "NCARC ARES Net (Region 1 District 1)", day: 4, hour: 19, min: 0, duration: 60, district: true, freq: "Horsetooth 447.275", gateways: [["W0UPS-R","4236"]], topic: "Regional emergency comms net. No 3rd Thu · 1st Thu on DMR TG-721." },
+      { name: "Colorado Traffic Net", day: -1, hour: 19, min: 0, duration: 45, freq: "Colorado Connection (RF: 88.5 Hz TX / 123.0 Hz RX)", gateways: [["*CANONCTY*","*CANONCTY*"]], topic: "Formal message-handling/traffic net." },
+      { name: "Colorado Connection Repeater Net", day: 4, hour: 20, min: 0, duration: 60, freq: "Colorado Connection", gateways: [["*CANONCTY*","*CANONCTY*"]], topic: "System-wide weekly check-in and announcements." },
+      { name: "Colorado Preparedness Net", day: 6, hour: 9, min: 30, duration: 60, freq: "Colorado Connection", gateways: [["*CANONCTY*","*CANONCTY*"]], topic: "Emergency preparedness, gear, readiness discussion." },
+      { name: "East Coast Reflector Tech / Swap Net", day: 2, hour: 18, min: 0, duration: 120, freq: "East Coast Reflector", gateways: [["57780","57780"],["375103","375103"]], topic: "New-to-net check-ins, Q&A, Swap & Shop, general check-ins." },
+      { name: "East Coast Reflector Morning Brew Net", day: -1, weekdays: true, hour: 5, min: 0, duration: 60, freq: "East Coast Reflector", gateways: [["57780","57780"],["375103","375103"]], topic: "Informal morning commuter/coffee chat." }
     ];
     const mtParts = new Intl.DateTimeFormat('en-US', { timeZone:'America/Denver', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', hourCycle:'h23' });
     const mtLabel = new Intl.DateTimeFormat('en-US', { timeZone:'America/Denver', weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
@@ -435,7 +447,6 @@
     function hamSchedule(now) {
       const today = Math.floor(wallTime(now) / 86400000) * 86400000;
       const rows = hamNets.map(n => {
-        if (n.continuous) return {...n, when:'Daily · 24/7 MT'};
         for (let d = Math.max(today, n.from || 0); ; d += 86400000) {
           const date = new Date(d), day = date.getUTCDay(), week = Math.ceil(date.getUTCDate()/7);
           if (n.day !== -1 && n.day !== day) continue;
@@ -448,37 +459,59 @@
           if (end <= now) continue;
           const active = next <= now;
           const freq = n.district && week === 1 ? 'DMR TG-721 · First Thursday' : n.freq;
-          return {...n, freq, next, active, mins:Math.ceil(((active ? end : next)-now)/60000)};
+          return {...n, freq, next, active, end, first:n.from === d && !active};
         }
       });
-      rows.push(...(window.upcomingNets?.(now) || []));
-      rows.sort((a,b) => (a.next ?? Infinity) - (b.next ?? Infinity));
-      return rows;
+      return rows.sort((a,b) => a.next - b.next);
     }
+    const shortMT = new Intl.DateTimeFormat('en-US', {timeZone:'America/Denver', weekday:'short', hour:'numeric', minute:'2-digit'});
+    function netCard(n, index) {
+      const hero = index === 0;
+      const when = (hero ? mtLabel : shortMT).format(n.next) + ' MT';
+      const buttons = n.gateways.map(([call,node]) => {
+        const label = call === node ? call : call + ' · ' + node;
+        return `<button type="button" aria-label="Copy ${node} and open EchoLink for ${n.name}" onclick="copyNodeAndLaunch('${node}', '${call}')">${label} ↗</button>`;
+      }).join('');
+      return `<article ${hero ? 'id="nextNetCard"' : ''} class="net-tile ${n.active ? 'live' : ''}" title="${n.freq} · ${n.topic}">
+        <strong>${n.name}</strong>
+        <div class="net-info"><span>${when}</span><span class="net-timer"></span></div>
+        ${n.first ? '<b class="text-cyan-200">Starts Jan 6, 2027</b>' : ''}
+        ${hero || n.freq.startsWith('DMR') ? '<span class="text-xs text-slate-300">' + n.freq + '</span>' : ''}
+        ${hero ? '<div class="h-1 rounded bg-slate-800"><div id="netProgressBar" class="h-full rounded bg-cyan-400"></div></div>' : ''}
+        <div class="net-links">${buttons}</div>
+      </article>`;
+    }
+    let currentNets, netMinute, timerFields;
     function updateNets() {
-      const now = new Date(), slot = Math.floor(+now / 60000);
-      if (updateNets.slot === slot) return;
-      const computed = hamSchedule(now);
-      updateNets.slot = slot;
-      const top = computed[0];
-      const countdown = n => n.active ? 'ACTIVE · ' + n.mins + 'm left' : 'T-' + (n.mins >= 60 ? Math.floor(n.mins/60) + 'h ' : '') + n.mins%60 + 'm';
-      const cd = countdown(top);
-      const info = n => [n.freq, n.echo && 'EchoLink: ' + n.echo, n.topic].filter(Boolean).join(' · ');
-      const when = n => n.continuous ? n.when : mtLabel.format(n.next) + ' MT' + (n.duration ? ' · ' + n.duration + ' min' : '');
-      document.getElementById('netStatusBadge').textContent = top.active ? 'ACTIVE · MT' : 'TRACKING · MT';
-      document.getElementById('nextNetName').textContent = top.name;
-      document.getElementById('nextNetFreq').textContent = info(top);
-      document.getElementById('nextNetWhen').textContent = when(top);
-      document.getElementById('nextNetCountdown').textContent = cd;
-      document.getElementById('footerNet').textContent = (top.active ? 'ACTIVE: ' : 'NEXT NET: ') + top.name + ' (' + cd + ')';
-      const pct = top.active ? 100*(1-top.mins/top.duration) : Math.max(8, 100-top.mins/14.4);
-      document.getElementById('netProgressBar').style.width = pct + '%';
-      document.getElementById('netList').innerHTML = computed.slice(1).map(n =>
-        '<div class="px-2 py-1.5 rounded-lg bg-slate-900/50 border text-[11px] ' + (n.active ? 'border-emerald-400 text-emerald-300' : 'border-slate-800 text-slate-200') + '">' +
-        '<div class="font-bold">' + n.name + '</div><div class="font-mono text-cyan-300">' + when(n) + ' · ' + (n.continuous ? 'ALWAYS OPEN' : countdown(n)) + '</div>' +
-        '<div class="text-slate-400">' + info(n) + '</div></div>'
-      ).join('');
+      const now = new Date(), minute = Math.floor(+now/60000);
+      if (minute !== netMinute) {
+        const rows = hamSchedule(now);
+        if (!currentNets || rows.some((n,i) => +n.next !== +currentNets[i].next || n.active !== currentNets[i].active)) {
+          document.getElementById('netHero').innerHTML = netCard(rows[0],0);
+          document.getElementById('netList').innerHTML = rows.slice(1).map((n,i) => netCard(n,i+1)).join('');
+          document.getElementById('netStatusBadge').textContent = rows[0].active ? 'LIVE NOW · MT' : 'UP NEXT · MT';
+          timerFields = document.querySelectorAll('.net-timer');
+        }
+        currentNets = rows;
+        netMinute = minute;
+      }
+      currentNets.forEach((n,i) => {
+        const seconds = Math.ceil(((n.active ? n.end : n.next) - now)/1000);
+        const days = Math.floor(seconds/86400), hours = Math.floor(seconds/3600)%24;
+        const mins = Math.floor(seconds/60)%60;
+        const clock = [hours,mins,seconds%60].map(v => String(v).padStart(2,'0')).join(':');
+        const compact = days ? days + 'd ' + hours + 'h' : hours ? hours + 'h ' + mins + 'm' : mins + 'm ' + seconds%60 + 's';
+        const value = i ? compact : (days ? days + 'd ' : '') + clock;
+        const text = n.active ? (i ? 'LIVE · ' : '') + value + ' left' : 'in ' + value;
+        if (timerFields[i].textContent !== text) timerFields[i].textContent = text;
+        if (!i) {
+          document.getElementById('footerNet').textContent = (n.active ? 'LIVE: ' : 'NEXT: ') + n.name + ' · ' + text;
+          const progress = 1 - seconds / (n.active ? n.duration*60 : 86400);
+          document.getElementById('netProgressBar').style.width = Math.max(0,100*progress) + '%';
+        }
+      });
     }
+    document.addEventListener('visibilitychange', updateNets);
     setInterval(updateNets, 1000);
     updateNets();
 
