@@ -348,7 +348,12 @@
       { callsign: "*ECHOTEST*", node: "9999", location: "Audio Test Server", type: "Conferences", status: "ON" },
       { callsign: "*COLORADO*", node: "", location: "Colorado Conference", type: "Conferences", status: "ON" },
       { callsign: "*SKYHUB*", node: "", location: "SkyHubLink", type: "Conferences", status: "ON" },
-      { callsign: "K0WSC-R", node: "", location: "Grand Junction / W. CO", type: "Repeaters", status: "ON" }
+      { callsign: "K0WSC-R", node: "", location: "Grand Junction / W. CO", type: "Repeaters", status: "ON" },
+      { callsign: "*CANONCTY*", node: "", location: "CO ARES / Connection", type: "Conferences", status: "ON", note: "Linked to Colorado Connection & Fun Machine · Sun 8 PM MT ARES · Daily 7 PM MT Traffic" },
+      { callsign: "W0UPS-R", node: "4236", location: "NCARC Horsetooth 447.275", type: "Repeaters", status: "ON", note: "Mon 6 PM Tech · Wed 6:30 PM Club · Thu 7 PM ARES MT (skip 3rd Thu · 1st Thu DMR TG-721)" },
+      { callsign: "*DODROPIN*", node: "355800", location: "DoDropIn Conference", type: "Conferences", status: "ON", note: "24/7 rotating nets · Overflow: *DoDropN2* (605013)" },
+      { callsign: "57780", node: "57780", location: "East Coast Reflector (Primary)", type: "Links", status: "ON", note: "Tue 6–8 PM MT Tech/Swap · Mon–Fri 5 AM MT Morning Brew" },
+      { callsign: "375103", node: "375103", location: "East Coast Reflector (Alt)", type: "Links", status: "ON", note: "Alternate EchoLink gateway for East Coast Reflector" }
     ];
 
     let selectedBand = "2m";
@@ -406,39 +411,73 @@
     }
 
     // --- NET COUNTDOWN ---
+    // Ham Ops additions only. Main Hub continues to use the shared schedule.
+    const hamNets = [
+      { name: "Colorado Section ARES State VHF/UHF FM Net", day: 0, hour: 20, min: 0, duration: 60, freq: "Colorado Connection / Fun Machine", echo: "*CANONCTY*", topic: "Statewide emergency comms readiness, formal check-ins, district announcements." },
+      { name: "SkyHubLink Digital Learning Net", day: 3, hour: 19, min: 0, duration: 90, from: Date.UTC(2027, 0, 6), freq: "SkyHubLink", echo: "W0SKY-L (Node 985839)", topic: "Digital repeaters, hotspots, codeplugs, YSF, DMR, WIRES-X Q&A. Starts Jan 6, 2027." },
+      { name: "NCARC Monday Tech Net", day: 1, hour: 18, min: 0, duration: 60, freq: "Horsetooth 447.275", echo: "W0UPS-R (Node 4236)", topic: "Open Q&A for radios, antennas, and projects." },
+      { name: "NCARC Wednesday Club Net", day: 3, hour: 18, min: 30, duration: 60, freq: "Horsetooth 447.275", echo: "W0UPS-R (Node 4236)", topic: "Formal check-ins, board Q&A, informal ragchew." },
+      { name: "NCARC ARES Net (Region 1 District 1)", day: 4, hour: 19, min: 0, duration: 60, district: true, freq: "Horsetooth 447.275", echo: "W0UPS-R (Node 4236)", topic: "Regional emergency comms net. No 3rd Thu · 1st Thu on DMR TG-721." },
+      { name: "Colorado Traffic Net", day: -1, hour: 19, min: 0, duration: 45, freq: "Colorado Connection (RF: 88.5 Hz TX / 123.0 Hz RX)", echo: "*CANONCTY*", topic: "Formal message-handling/traffic net." },
+      { name: "Colorado Connection Repeater Net", day: 4, hour: 20, min: 0, duration: 60, freq: "Colorado Connection", echo: "*CANONCTY*", topic: "System-wide weekly check-in and announcements." },
+      { name: "Colorado Preparedness Net", day: 6, hour: 9, min: 30, duration: 60, freq: "Colorado Connection", echo: "*CANONCTY*", topic: "Emergency preparedness, gear, readiness discussion." },
+      { name: "DoDropIn Conference Nets", day: -1, hour: 0, min: 0, continuous: true, freq: "24/7 rotating", echo: "*DODROPIN* (Node 355800) · Overflow *DoDropN2* / 605013", topic: "Ragchews, trivia, hobby nets." },
+      { name: "East Coast Reflector Tech / Swap Net", day: 2, hour: 18, min: 0, duration: 120, freq: "East Coast Reflector", echo: "Node 57780 / 375103", topic: "New-to-net check-ins, Q&A, Swap & Shop, general check-ins." },
+      { name: "East Coast Reflector Morning Brew Net", day: -1, weekdays: true, hour: 5, min: 0, duration: 60, freq: "East Coast Reflector", echo: "Node 57780 / 375103", topic: "Informal morning commuter/coffee chat." }
+    ];
+    const mtParts = new Intl.DateTimeFormat('en-US', { timeZone:'America/Denver', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', hourCycle:'h23' });
+    const mtLabel = new Intl.DateTimeFormat('en-US', { timeZone:'America/Denver', weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+    // Treat Denver wall-clock fields as a calendar coordinate, then correct for DST at the event.
+    function wallTime(date) {
+      const p = Object.fromEntries(mtParts.formatToParts(date).map(x => [x.type, +x.value]));
+      return Date.UTC(p.year, p.month-1, p.day, p.hour, p.minute);
+    }
+    function hamSchedule(now) {
+      const today = Math.floor(wallTime(now) / 86400000) * 86400000;
+      const rows = hamNets.map(n => {
+        if (n.continuous) return {...n, when:'Daily · 24/7 MT'};
+        for (let d = Math.max(today, n.from || 0); ; d += 86400000) {
+          const date = new Date(d), day = date.getUTCDay(), week = Math.ceil(date.getUTCDate()/7);
+          if (n.day !== -1 && n.day !== day) continue;
+          if (n.weekdays && (day === 0 || day === 6)) continue;
+          if (n.district && week === 3) continue;
+          const target = d + (60*n.hour+n.min)*60000;
+          const guess = target + 7*3600000;
+          const next = new Date(guess + target - wallTime(guess));
+          const end = +next + n.duration*60000;
+          if (end <= now) continue;
+          const active = next <= now;
+          const freq = n.district && week === 1 ? 'DMR TG-721 · First Thursday' : n.freq;
+          return {...n, freq, next, active, mins:Math.ceil(((active ? end : next)-now)/60000)};
+        }
+      });
+      rows.push(...(window.upcomingNets?.(now) || []));
+      rows.sort((a,b) => (a.next ?? Infinity) - (b.next ?? Infinity));
+      return rows;
+    }
     function updateNets() {
-      const now = new Date();
-      const computed = window.upcomingNets?.(now);
-      if (!computed?.length) {
-        document.getElementById("nextNetName").textContent = "Schedule unavailable";
-        document.getElementById("netStatusBadge").textContent = "OFFLINE";
-        document.getElementById("footerNet").textContent = "NET SCHEDULE UNAVAILABLE";
-        return;
-      }
-      const top = computed[0];
-      const slot = top.next.getTime() + ":" + top.mins;
+      const now = new Date(), slot = Math.floor(+now / 60000);
       if (updateNets.slot === slot) return;
+      const computed = hamSchedule(now);
       updateNets.slot = slot;
-      const hrs = Math.floor(top.mins / 60);
-      const rem = top.mins % 60;
-      const cd = hrs > 0 ? `T-${hrs}h ${rem}m` : `T-${rem}m`;
-
-      document.getElementById("nextNetName").textContent = top.name;
-      document.getElementById("nextNetFreq").textContent = top.freq;
-      document.getElementById("nextNetWhen").textContent = top.when;
-      document.getElementById("nextNetCountdown").textContent = cd;
-      document.getElementById("footerNet").textContent = `NEXT NET: ${top.name} (${cd})`;
-      const pct = Math.max(8, Math.min(100, 100 - (top.mins / 1440) * 100));
-      document.getElementById("netProgressBar").style.width = pct + "%";
-
-      document.getElementById("netList").innerHTML = computed.slice(1).map(n => {
-        const h = Math.floor(n.mins / 60);
-        const m = n.mins % 60;
-        return `<div class="px-2 py-1.5 rounded-lg bg-slate-900/50 border border-slate-800 flex items-center justify-between text-[11px]">
-          <span class="text-slate-200 truncate pr-2">${n.name}</span>
-          <span class="font-mono text-slate-400 shrink-0">${h}h ${m}m</span>
-        </div>`;
-      }).join("");
+      const top = computed[0];
+      const countdown = n => n.active ? 'ACTIVE · ' + n.mins + 'm left' : 'T-' + (n.mins >= 60 ? Math.floor(n.mins/60) + 'h ' : '') + n.mins%60 + 'm';
+      const cd = countdown(top);
+      const info = n => [n.freq, n.echo && 'EchoLink: ' + n.echo, n.topic].filter(Boolean).join(' · ');
+      const when = n => n.continuous ? n.when : mtLabel.format(n.next) + ' MT' + (n.duration ? ' · ' + n.duration + ' min' : '');
+      document.getElementById('netStatusBadge').textContent = top.active ? 'ACTIVE · MT' : 'TRACKING · MT';
+      document.getElementById('nextNetName').textContent = top.name;
+      document.getElementById('nextNetFreq').textContent = info(top);
+      document.getElementById('nextNetWhen').textContent = when(top);
+      document.getElementById('nextNetCountdown').textContent = cd;
+      document.getElementById('footerNet').textContent = (top.active ? 'ACTIVE: ' : 'NEXT NET: ') + top.name + ' (' + cd + ')';
+      const pct = top.active ? 100*(1-top.mins/top.duration) : Math.max(8, 100-top.mins/14.4);
+      document.getElementById('netProgressBar').style.width = pct + '%';
+      document.getElementById('netList').innerHTML = computed.slice(1).map(n =>
+        '<div class="px-2 py-1.5 rounded-lg bg-slate-900/50 border text-[11px] ' + (n.active ? 'border-emerald-400 text-emerald-300' : 'border-slate-800 text-slate-200') + '">' +
+        '<div class="font-bold">' + n.name + '</div><div class="font-mono text-cyan-300">' + when(n) + ' · ' + (n.continuous ? 'ALWAYS OPEN' : countdown(n)) + '</div>' +
+        '<div class="text-slate-400">' + info(n) + '</div></div>'
+      ).join('');
     }
     setInterval(updateNets, 1000);
     updateNets();
@@ -549,11 +588,15 @@
       }
 
       if (currentElTab === "Favorites") {
-        box.innerHTML = DEFAULT_FAVS.map(s => `
+        // Resolve the saved conference alias without duplicating the favorite.
+        const favorites = DEFAULT_FAVS.map(s => s.callsign === '*SKYHUB*' && !s.node
+          ? {...s, node:'985839', location:'SkyHubLink · W0SKY-L'} : s);
+        box.innerHTML = favorites.map(s => `
           <button onclick="copyNodeAndLaunch('${s.node || s.callsign}', '${s.callsign}')" class="w-full p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-400/40 flex items-center justify-between text-left">
             <div>
               <div class="text-xs font-mono font-bold text-emerald-300">${s.callsign}</div>
               <div class="text-[10px] text-slate-400">${s.location}</div>
+              ${s.note ? `<div class="text-[10px] text-slate-300">${s.note}</div>` : ""}
             </div>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${s.node || "CONNECT"}</span>
           </button>
@@ -652,8 +695,13 @@
     }
 
     function copyNodeAndLaunch(node, name) {
-      navigator.clipboard?.writeText(node);
-      document.getElementById("elSelectedStatus").textContent = `Copied ${name} (${node}) → opening EchoLink Web`;
+      const status = document.getElementById('elSelectedStatus');
+      const manual = () => { status.textContent = 'Copy manually: ' + node + ' · ' + name; };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(node).then(() => {
+          status.textContent = 'Copied ' + name + ' (' + node + ') → EchoLink Web';
+        }, manual);
+      } else manual();
       openEchoLinkWeb();
     }
 
