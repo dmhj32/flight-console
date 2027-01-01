@@ -59,6 +59,53 @@
       50% { opacity: 0.45; transform: scale(0.85); }
     }
     .live-dot { animation: pulseDot 1.8s infinite ease-in-out; }
+/* Preserve the original single header and control order on smaller displays. */
+@media (min-width:1150px) and (max-width:1699px) {
+  body>header.h-16 {padding-inline:10px;gap:6px;white-space:nowrap}
+  body>header.h-16>div:first-child {flex:none;gap:5px}
+  body>header.h-16>div:first-child .text-lg {font-size:14px;letter-spacing:.02em;line-height:22px}
+  body>header.h-16>div:first-child .tracking-widest {font-size:10px;letter-spacing:.035em}
+  body>header.h-16>div:first-child .gap-2 {gap:6px}
+  body>header.h-16 #feed-health {font-size:10px;letter-spacing:0;padding-inline:6px;gap:4px}
+  #subtab-bar,body>header.h-16 nav[aria-label] {gap:3px;padding:3px}
+  #subtab-bar button,body>header.h-16 nav[aria-label] a {padding:8px 5px;font-size:11px;letter-spacing:0;line-height:16px}
+  body>header.h-16>div:last-child {gap:6px}
+  body>header.h-16>div:last-child>div {margin-right:0;display:flex}
+  body>header.h-16>div:last-child>button {padding-inline:8px;font-size:11px}
+  #clock-display {font-size:12px}
+  #clock-display+div {font-size:10.5px}
+}
+@media (min-width:1150px) and (max-width:1249px) {
+  #subtab-bar button,body>header.h-16 nav[aria-label] a {font-size:11px;padding-inline:5px}
+  body>header.h-16>div:first-child .text-lg {font-size:14px}
+  body>header.h-16>div:first-child .tracking-widest {font-size:9px}
+  #clock-display {font-size:11px}
+}
+
+#feed-health[data-level] {background:#35291c;border-color:#806036;color:#ffcf80}
+#feed-health[data-level] #health-dot{background:#ffbf55}
+#feed-health[data-level="ok"]{background:#103231;border-color:#29775d;color:#8eeacd}
+#feed-health[data-level="ok"] #health-dot{background:#34d399}
+#feed-health[data-level="loading"]{background:#172d42;color:#bde6ff;border-color:#3a5773}
+#feed-health[data-level="loading"] #health-dot{background:#91d9ff}
+#view-wx{grid-template-rows:minmax(0,1fr)}
+#road-location{text-align:right}
+#road-stamp{white-space:nowrap}
+#road-stamp[data-old],#hdr-temp[data-old],#road-location[data-old]{color:#ffcf80}
+#nws-list,#incidents-list{overflow-wrap:anywhere}
+
+#alerts-mini button span{font-weight:700}
+#corridor-list a{display:block}
+#corridor-list a:hover,#corridor-list a:focus-visible {border-color:#63d6fd}
+#nws-list a,#wx-meters a,#incidents-list a {text-decoration:underline;text-underline-offset:3px;color:#83dafa}
+[id^=reading-][data-old]{font-size:12px;color:#ffcf80;line-height:24px}
+#nws-list details summary{cursor:pointer}
+#nws-list details p{white-space:pre-line}
+#nws-list details[open] summary{margin-bottom:6px}
+#view-incidents h2,#view-wx h2{overflow-wrap:anywhere}
+#last-poll{white-space:nowrap}
+@media (max-width:1500px){#road-location{font-size:11px}#nws-list{font-size:13px}}
+
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen bg-[#0b1118] text-slate-100">
@@ -69,8 +116,8 @@
       <div class="flex flex-col leading-tight">
         <div class="flex items-center gap-2">
           <span class="font-mono font-extrabold text-lg tracking-wider text-white">ROAD &amp; OPS CONSOLE</span>
-          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>LIVE
+          <span id="feed-health" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+            <span id="health-dot" class="w-2 h-2 rounded-full"></span><span id="health-text">LOADING</span>
           </span>
         </div>
         <span class="text-[11px] font-mono tracking-widest text-slate-400 uppercase">// WESTERN CO · FRUITA · GJ · MONTROSE</span>
@@ -88,7 +135,7 @@
     <div class="flex items-center gap-3 shrink-0">
       <div class="hidden xl:flex flex-col items-end leading-tight mr-1">
         <div id="clock-display" class="font-mono text-sm font-extrabold text-cyan-300 tabular-nums">--:--:-- MST | --:--:-- UTC</div>
-        <div class="font-mono text-[11px] text-slate-400">FRUITA, CO · <span id="hdr-temp" class="text-slate-200 font-semibold">29°F</span></div>
+        <div class="font-mono text-[11px] text-slate-400"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" title="Fruita model temperature via Open-Meteo">FRUITA, CO</a> · <span id="hdr-temp" class="text-slate-200 font-semibold">—</span></div>
       </div>
 
       <button type="button" onclick="openSettingsModal()" title="Configure Feed & Stream URLs" class="px-2.5 py-2 rounded-lg font-mono text-xs font-bold border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-cyan-400/60 hover:text-cyan-200 cursor-pointer transition">FEEDS</button>
@@ -149,36 +196,36 @@
         <div class="glass-card rounded-2xl p-3 flex-1 min-h-0 flex flex-col">
           <div class="flex items-center justify-between mb-2">
             <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-cyan-300">Corridor Speeds</h2>
-            <span class="font-mono text-[11px] text-slate-400">CDOT</span>
+            <span class="font-mono text-[11px] text-slate-400"><a href="https://www.cotrip.org/" target="_blank" rel="noopener noreferrer" class="text-cyan-300" title="The connected feeds do not include measured speeds for these five corridors. Open COtrip for the traffic map.">COtrip ↗</a></span>
           </div>
           <div id="corridor-list" class="space-y-2 overflow-y-auto custom-scroll pr-0.5"></div>
         </div>
 
         <div class="glass-card rounded-2xl p-3 shrink-0">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-amber-300">Road Weather</h2>
+            <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-amber-300">Road Weather</h2><span id="road-stamp" class="font-mono text-[10px] text-slate-300">Loading</span>
             <button type="button" onclick="switchSubtab('wx')" class="font-mono text-[11px] text-cyan-300 hover:underline cursor-pointer">EXPAND</button>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="bg-slate-950/60 rounded-lg p-2 border border-slate-800/80">
               <div class="text-[10px] font-mono text-slate-400">PAVEMENT</div>
-              <div class="font-mono text-base font-extrabold text-amber-300 tabular-nums">23°F</div>
+              <div class="font-mono text-base font-extrabold text-amber-300 tabular-nums" id="reading-surface">—</div>
             </div>
             <div class="bg-slate-950/60 rounded-lg p-2 border border-slate-800/80">
               <div class="text-[10px] font-mono text-slate-400">WIND</div>
-              <div class="font-mono text-base font-extrabold text-cyan-300 tabular-nums">G22</div>
+              <div class="font-mono text-base font-extrabold text-cyan-300 tabular-nums" id="reading-wind">—</div>
             </div>
             <div class="bg-slate-950/60 rounded-lg p-2 border border-slate-800/80">
               <div class="text-[10px] font-mono text-slate-400">VIS</div>
-              <div class="font-mono text-base font-extrabold text-emerald-300 tabular-nums">4.5MI</div>
+              <div class="font-mono text-base font-extrabold text-emerald-300 tabular-nums" id="reading-visibility">—</div>
             </div>
           </div>
         </div>
 
         <div class="glass-card rounded-2xl p-3 shrink-0">
           <div class="flex items-center justify-between mb-1.5">
-            <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-rose-400">Active Alerts</h2>
-            <button type="button" onclick="switchSubtab('incidents')" id="alerts-count-btn" class="font-mono text-[11px] text-rose-300 hover:underline cursor-pointer">ALL (3)</button>
+            <h2 class="font-mono text-xs font-extrabold tracking-widest uppercase text-rose-400" id="road-alert-title">CDOT Alerts</h2>
+            <button type="button" onclick="switchSubtab('incidents')" id="alerts-count-btn" class="font-mono text-[11px] text-rose-300 hover:underline cursor-pointer">CHECKING</button>
           </div>
           <div id="alerts-mini" class="space-y-1.5"></div>
         </div>
@@ -244,27 +291,18 @@
       <div class="col-span-7 glass-card rounded-2xl p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-2">
           <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-cyan-300">Pavement &amp; Traction Telemetry</h2>
-          <span class="font-mono text-xs text-amber-300 font-bold">FROST / CHAIN WATCH</span>
+          <span class="font-mono text-xs text-amber-300 font-bold" id="road-location">Loading CDOT</span>
         </div>
         <div id="wx-meters" class="space-y-4 my-auto"></div>
       </div>
-      <div class="col-span-5 glass-card rounded-2xl p-4 flex flex-col">
+      <div class="col-span-5 min-h-0 glass-card rounded-2xl p-4 flex flex-col">
         <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-amber-300 mb-3">NWS Western CO Advisories</h2>
-        <div class="space-y-2.5 text-sm">
-          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/40">
-            <div class="font-mono text-xs font-extrabold text-amber-300">WINTER WEATHER ADVISORY</div>
-            <div class="text-slate-200 mt-1">Grand Mesa, Vail Pass &amp; Red Mountain Pass — blowing snow, 3–7" accumulation.</div>
-          </div>
-          <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/35">
-            <div class="font-mono text-xs font-extrabold text-cyan-300">CANYON CROSSWINDS</div>
-            <div class="text-slate-200 mt-1">De Beque &amp; Book Cliffs — gusts to 38 mph on high-profile vehicles.</div>
-          </div>
-        </div>
+        <div id="nws-list" class="space-y-2.5 text-sm min-h-0 overflow-y-auto custom-scroll">Checking NWS…</div>
       </div>
     </section>
 
     <section id="view-incidents" class="tab-view hidden h-full glass-card rounded-2xl p-4 overflow-y-auto custom-scroll">
-      <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-rose-400 mb-3">Active CDOT Closures, Chain Laws &amp; Incidents</h2>
+      <h2 class="font-mono text-sm font-extrabold tracking-wider uppercase text-rose-400 mb-3" id="incident-heading">CDOT incidents · Checking</h2>
       <div id="incidents-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
     </section>
   </main>
@@ -274,11 +312,11 @@
       <span class="text-slate-300">GITHUB PAGES // ROAD CONSOLE</span>
       <span id="status-cotrip" class="text-emerald-400">COTRIP [SYNCING]</span>
       <span id="status-dispatch" class="text-cyan-300">DISPATCH [STANDBY]</span>
-      <span class="text-emerald-400">NWS [OK]</span>
+      <span id="nws-status" class="text-slate-300">NWS [LOADING]</span>
     </div>
     <div class="flex items-center gap-4">
-      <span id="last-poll" class="text-slate-400 tabular-nums">POLL: --:--:--</span>
-      <span class="text-slate-300">CHROMEOS FLEX 1920x1080</span>
+      <span id="last-poll" class="text-slate-400 tabular-nums">INCIDENTS —</span>
+      <span class="text-slate-300" id="screen-size"></span>
       <button type="button" onclick="toggleFullscreen()" class="text-cyan-300 hover:text-white cursor-pointer">[FULLSCREEN]</button>
     </div>
   </footer>
@@ -437,25 +475,12 @@
     ];
 
     const CORRIDORS = [
-      { name: 'I-70 W · FRUITA ↔ UT LINE', speed: '75 MPH', pct: 95, color: 'bg-emerald-400' },
-      { name: 'I-70 E · GJ ↔ DE BEQUE', speed: '68 MPH', pct: 84, color: 'bg-emerald-400' },
-      { name: 'I-70 E · GLENWOOD CANYON', speed: '41 MPH', pct: 55, color: 'bg-amber-400' },
-      { name: 'US-50 · GJ ↔ MONTROSE', speed: '54 MPH', pct: 72, color: 'bg-cyan-400' },
-      { name: 'US-550 · RED MTN PASS', speed: '18 MPH', pct: 28, color: 'bg-rose-400' },
-    ];
-
-    const INCIDENTS = [
-      { tag: 'CHAIN LAW', route: 'US-550 RED MTN PASS', color: 'rose', desc: 'Commercial traction/chain law active. Expect delays and icy grades.' },
-      { tag: 'LANE BLOCKED', route: 'I-70 MP 118 GLENWOOD', color: 'amber', desc: 'Spin-out reported in right lane; CSP on scene.' },
-      { tag: 'MAINTENANCE', route: 'I-70 MP 19 FRUITA', color: 'cyan', desc: 'De-icing & shoulder sweeping operations in progress.' },
-    ];
-
-    const WX_METERS = [
-      { label: 'PAVEMENT TEMP VS FREEZE', value: '23°F (-9°F SPREAD)', pct: 78, color: 'bg-amber-400' },
-      { label: 'CROSSWIND GUST INDEX', value: '22 MPH GUSTS', pct: 52, color: 'bg-cyan-400' },
-      { label: 'VISIBILITY / BLOWING SNOW', value: '4.5 MI', pct: 64, color: 'bg-emerald-400' },
-      { label: 'TRACTION / CHAIN RISK', value: 'ELEVATED', pct: 74, color: 'bg-rose-400' },
-    ];
+      "I-70 W · FRUITA ↔ UT LINE",
+      "I-70 E · GJ ↔ DE BEQUE",
+      "I-70 E · GLENWOOD CANYON",
+      "US-50 · GJ ↔ MONTROSE",
+      "US-550 · RED MTN PASS"
+];
 
     let activeRoute = 'ALL';
     let activeScannerId = SCANNERS[0].id;
@@ -478,7 +503,7 @@
         <rect width="800" height="450" fill="url(#g)"/>
         <polygon points="340,450 460,450 412,230 388,230" fill="#334155"/>
         <line x1="400" y1="230" x2="400" y2="450" stroke="#e2e8f0" stroke-dasharray="14 12" stroke-width="4"/>
-        <text x="24" y="42" fill="#38bdf8" font-family="monospace" font-size="20" font-weight="bold">${route} · COTRIP SNAPSHOT</text>
+        <text x="24" y="42" fill="#38bdf8" font-family="monospace" font-size="20" font-weight="bold">${route} · NO CAMERA IMAGE</text>
         <text x="24" y="422" fill="#cbd5e1" font-family="monospace" font-size="18">${title}</text>
       </svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -705,38 +730,287 @@
       });
     }
 
-    function mapGeoJsonIncidents(data) {
-      return (Array.isArray(data?.features) ? data.features : []).slice(0, 12).map(f => {
-        const p = f.properties || {};
-        const route = p.routeName || 'CDOT';
-        const start = p.startMarker != null ? ` MP ${p.startMarker}` : '';
-        const type = (p.type || p.category || 'ALERT').toUpperCase();
-        const sev = (p.severity || '').toLowerCase();
-        return { tag: type, route: `${route}${start}`, color: sev === 'major' || type.includes('CHAIN') || type.includes('CLOSURE') ? 'rose' : sev === 'moderate' ? 'amber' : 'cyan', desc: p.travelerInformationMessage || p.additionalImpacts?.[0] || 'Active CDOT road advisory.' };
-      });
+    // Road & Ops 3.0. No sample reports. Keep each source and its success time independent.
+    const byId=id=>document.getElementById(id);
+    const put=(id,v)=>{const n=byId(id);if(n.textContent!==v)n.textContent=v};
+    const finite=Number.isFinite, minute=60000;
+    const text=v=>typeof v==='string'?v.trim():'';
+    const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const mtFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
+    const mt=t=>mtFormat.format(t);
+    const dated=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Denver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+    const house='https://www.cotrip.org/';
+    const chains=house+'?view=list&layers=chain%2Ftraction_law&lat=39.0000&lng=-108.5212&zoom=7.00';
+    const official=(uri,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(uri)+'">'+esc(label)+' ↗</a>';
+    function features(data){
+      if(data?.type!=='FeatureCollection'||!Array.isArray(data.features)||data.features.some(f=>!f?.properties||typeof f.properties!=='object'||Array.isArray(f.properties)))throw Error('Invalid collection');
+      return data.features;
+    }
+    function stamp(x){
+      if(x===null||x===''||x===undefined)return 0;
+      const value=finite(x)?x:Date.parse(x);
+      if(!finite(value)||value<0)throw Error('Invalid timestamp');
+      return value;
+    }
+    const westernSlopeCounties=new Set(['DELTA','MONTROSE','GARFIELD','EAGLE','PITKIN','OURAY','SAN MIGUEL','GUNNISON','LA PLATA','SAN JUAN','DOLORES','MONTEZUMA','ARCHULETA','HINSDALE','RIO BLANCO','MOFFAT','ROUTT']);
+    function incidentTier(p,geometry){
+      const counties=Array.isArray(p.jurisdictions)?p.jurisdictions.map(value=>
+        String(value).trim().toUpperCase().replace(/\s*(?:\(COUNTY\)| COUNTY)$/,'')):[];
+      const city=String(p.city||'').trim().toUpperCase().replace(/\s*\(CITY\)$/,'');
+      if(counties.includes('MESA')||/^(FRUITA|GRAND JUNCTION|PALISADE)$/.test(city))return 0;
+      const route=String(p.routeName||'').trim().toUpperCase().replace(/\s*-?\s*(?=\d)/,'-').replace(/(\d)\s*[NSEW]B?$/,'$1');
+      const miles=[p.startMarker,p.endMarker,p.marker].filter(value=>value!=null&&String(value).trim()!=='').map(Number).filter(value=>finite(value)&&value>=0);
+      const firstMile=Math.min(...miles);
+      const hasPoint=(coords,inArea)=>Array.isArray(coords)&&(finite(coords[0])?
+        finite(coords[1])&&inArea(coords[0],coords[1]):coords.some(point=>hasPoint(point,inArea)));
+      const grandValley=(lon,lat)=>lon>=-109.06&&lon<=-108.24&&lat>=38.93&&lat<=39.29;
+      if(route==='CO-340'||(route==='I-70'&&firstMile<=47)||
+         (/^(I-70|US-6|US-50|CO-141)$/.test(route)&&hasPoint(geometry?.coordinates,grandValley)))return 0;
+      if(counties.some(county=>westernSlopeCounties.has(county))||route==='US-550'||route==='CO-82'||
+         (route==='I-70'&&(firstMile<=147||hasPoint(geometry?.coordinates,(lon,lat)=>lon>=-109.06&&lon<=-106.83&&lat>=39.05&&lat<=39.75)))||
+         (route==='US-50'&&hasPoint(geometry?.coordinates,(lon,lat)=>lon>=-109.06&&lon<=-106.33&&lat>=38.1&&lat<=39.3)))return 1;
+      return 2;
     }
 
-    async function fetchLiveCotrip() {
-      const statusEl = document.getElementById('status-cotrip');
+    function readIncidents(data,now) {
+      const rows=new Map();
+      for(const f of features(data)){
+        const p=f.properties;
+        if(![p.type,p.category,p.travelerInformationMessage].some(text))throw Error('Incomplete incident');
+        const start=stamp(p.startTime), end=stamp(p.endTime||p.expirationTime), updated=stamp(p.lastUpdated)||start;
+        if(/^(cleared|cancelled|canceled|inactive|completed|closed report|ended|resolved|removed|expired)$/i.test(text(p.status))||/\blifted\s*$/i.test(text(p.type))||/^MEXL Open$/i.test(text(p.type)))continue;
+        if(end&&end<=now)continue;
+        if(start>now) continue;
+        if(updated>now+minute*5)throw Error('Future incident update');
+        const detail=text(p.travelerInformationMessage)||text(p.description)||text(p.additionalImpacts?.[0])||text(p.category);
+        let tag=text(p.type);
+        if(!tag||/^other$/i.test(tag)) tag=p.isOversizedLoadsProhibited===true?'No oversize loads':text(p.category)||'Advisory';
+        if(p.roadClosed===true) tag='Road closed';
+        const road=text(p.routeName).replace(/(\d)([NSEW])$/,'$1 $2B');
+        const city=text(p.city).replace(/ \(CITY\)$/i,'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+        const route=[road,p.startMarker!=null&&String(p.startMarker).trim()?'MP '+p.startMarker:'',city].filter(Boolean).join(' · ')||text(p.jurisdictions?.[0])||'Colorado';
+        const tier=incidentTier(p,f.geometry);
+        const severity=text(p.severity).toLowerCase();
+        const score=(p.roadClosed===true||/road closed|closure/i.test(tag)?10:0)+({critical:4,major:3,moderate:2,minor:1}[severity]||0);
+        const law=/\b(chain|traction)\s+law\b/i.test(tag+' '+text(p.category))||p.chainLaw===true||p.tractionLaw===true;
+        const key=p.id||[tag,route,detail].join('|');
+        if(!rows.has(key)||rows.get(key).updated<updated) rows.set(key,{tag,route,detail,tier,updated,end,severity,score,law});
+      }
+      return [...rows.values()].sort((a,b)=>a.tier-b.tier||b.score-a.score||b.updated-a.updated);
+    }
+    function readNotices(data,now){
+      const rows=new Map();
+      for(const f of features(data)){
+        const p=f.properties;
+        if(!text(p.status)||!text(p.event)||!text(p.senderName)||!text(p.expires))throw Error('Incomplete NWS alert');
+        if(p.status!=='Actual'||/^(Cancel|Ack|Error)$/i.test(p.messageType))continue;
+        const codes=Array.isArray(p.geocode?.UGC)?p.geocode.UGC:[];
+        // State-filtered NWS alerts from the Grand Junction office, plus overlapping western zones.
+        if(!/Grand Junction/i.test(p.senderName)&&!codes.some(c=>/^COZ(00[1-9]|01\d|02[01])$/.test(c)))continue;
+        const end=Math.min(stamp(p.expires),stamp(p.ends)||Infinity);
+        if(end<=now)continue;
+        const start=stamp(p.effective)||stamp(p.sent), id=p.id||f.id||[p.event,p.areaDesc,end].join('|');
+        if(!start||!text(p.areaDesc))throw Error('Missing NWS location or date');
+        const score={Extreme:4,Severe:3,Moderate:2,Minor:1}[p.severity]||0;
+        rows.set(id,{id,title:p.event,area:p.areaDesc,detail:[p.description,p.instruction].filter(text).join('\n\n'),onset:stamp(p.onset),start,end,score});
+      }
+      return [...rows.values()].sort((a,b)=>b.score-a.score||a.end-b.end);
+    }
+    function readAir(data,now){
+      const row=data?.current, units=data?.current_units;
+      if(units?.temperature_2m!=='°F'||units.time!=='unixtime'||!finite(row?.temperature_2m)||!finite(row.time)||row.time*1000>now+minute||row.temperature_2m< -90||row.temperature_2m>140)throw Error('Invalid Fruita model');
+      return {time:row.time*1000,temp:Math.round(row.temperature_2m)};
+    }
+    function readStation(data,now){
+      const hits=features(data).map(f=>f.properties).filter(p=>p.id==='OpenTMS-Weather516895'&&p.routeName==='I-70E'&&/Palisade/i.test(p.publicName||p.name));
+      if(!hits.length)return null;
+      const p=hits[0], time=stamp(p.lastUpdated);
+      if(!time||time>now+minute||!Array.isArray(p.sensors)||p.communicationStatus!=='operational')throw Error('Station offline');
+      function sensor(name,min,max){
+        const raw=p.sensors.find(s=>s?.type===name)?.currentReading;
+        if(!finite(raw)&&! /^-?\d+(\.\d+)?$/.test(text(raw)))return null;
+        const n=Number(raw);
+        return n>=min&&n<=max?n:null;
+      }
+      // The COtrip roadside station supplies Celsius, m/s and metres. Never substitute air for pavement.
+      const fault=p.sensors.some(s=>s?.type==='road surface sensor error'&&text(s.currentReading)!=='none');
+      const pavement=fault?null:sensor('road surface temperature',-65,90);
+      const speed=sensor('average wind speed',0,100),gust=sensor('gust wind speed',0,110);
+      const distance=sensor('visibility',0,100000);
+      const direction=text(p.sensors.find(s=>s?.type==='average wind direction')?.currentReading);
+      const dir=/^[NSEW]{1,3}$/.test(direction)?direction:'';
+      const mph=v=>v===null?null:Math.round(v*2.236936);
+      return {time,pavement:pavement===null?null:Math.round((32+pavement*1.8)*10)/10,speed:mph(speed),gust:mph(gust),dir,
+        miles:distance===null?null:Math.round(distance/1609.344*10)/10,belowTenth:distance>0&&distance<161};
+    }
+
+    const sources={
+      incidents:{path:'/incidents',parse:readIncidents,every:2,limit:6},
+      station:{path:'/weather-stations',parse:readStation,every:5,limit:12,ageLimit:30},
+      nws:{url:'https://api.weather.gov/alerts/active?area=CO',parse:readNotices,every:5,limit:12},
+      air:{url:'https://api.open-meteo.com/v1/forecast?latitude=39.1589&longitude=-108.72899&current=temperature_2m&temperature_unit=fahrenheit&timezone=America%2FDenver&timeformat=unixtime',parse:readAir,every:15,limit:30,ageLimit:45}
+    };
+    function status(s,now){
+      if(s.failed)return 'FAILED';
+      if(!s.ok)return 'LOADING';
+      if(now-s.ok>=s.limit*minute||(s.ageLimit&&s.data&&now-s.data.time>=s.ageLimit*minute))return 'STALE';
+      if(s.data==null)return 'NO DATA';
+      if(Array.isArray(s.data)&&!active(s,now).length)return 'EMPTY';
+      if(s===sources.station&&[s.data.pavement,s.data.speed,s.data.gust,s.data.miles].includes(null))return 'PARTIAL';
+      return 'OK';
+    }
+    function active(s,now){return (s.data||[]).filter(row=>(!row.start||row.start<=now)&&(!row.end||row.end>now))}
+    function available(v){return v==='OK'||v==='EMPTY'||v==='PARTIAL'}
+    async function poll(s){
+      const controller=new AbortController();
+      s.controller=controller;
+      s.attempt=Date.now();
+      const timeout=setTimeout(()=>controller.abort(),15000);
       try {
-        const res = await fetch(`${getProxyBase()}/incidents`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const live = mapGeoJsonIncidents(await res.json());
-        if (live.length) INCIDENTS.splice(0, INCIDENTS.length, ...live);
-        statusEl.className = 'text-emerald-400'; statusEl.textContent = 'COTRIP [OK]';
-        updatePollStamp(); renderCorridorsAlertsAndWx();
-      } catch {
-        statusEl.className = 'text-amber-400'; statusEl.textContent = 'COTRIP [CACHED]';
+        const res=await fetch(s.url||getProxyBase()+s.path,{signal:controller.signal,credentials:'omit',cache:'no-store'});
+        if(!res.ok)throw Error('Source unavailable');
+        const data=await res.json(),now=Date.now();
+        if(controller!==s.controller)return;
+        const value=s.parse(data,now);
+        s.data=value;s.ok=now;s.failed=false;
+      }catch(e){
+        if(controller===s.controller)s.failed=true;
+      }finally{
+        clearTimeout(timeout);
+        if(controller===s.controller){s.controller=null;renderAll()}
       }
     }
-
-    function renderCorridorsAlertsAndWx() {
-      document.getElementById('corridor-list').innerHTML = CORRIDORS.map(c => `<div class="bg-slate-950/60 rounded-xl p-2 border border-slate-800/80"><div class="flex items-center justify-between font-mono text-[11px] font-bold mb-1"><span class="text-slate-200 truncate">${c.name}</span><span class="text-white tabular-nums ml-2">${c.speed}</span></div><div class="meter-track h-2"><div class="${c.color} h-full" style="width:${c.pct}%"></div></div></div>`).join('');
-      document.getElementById('alerts-count-btn').textContent = `ALL (${INCIDENTS.length})`;
-      document.getElementById('alerts-mini').innerHTML = INCIDENTS.slice(0, 3).map(i => `<button type="button" onclick="switchSubtab('incidents')" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-rose-400/50 font-mono text-[11px] text-slate-200 truncate cursor-pointer"><span class="text-rose-400 font-bold">${i.tag}:</span> ${i.route}</button>`).join('');
-      document.getElementById('incidents-list').innerHTML = INCIDENTS.map(i => `<div class="glass-card rounded-xl p-4 border border-slate-700/80"><div class="font-mono text-xs font-extrabold text-rose-300 uppercase">${i.tag} · ${i.route}</div><p class="text-sm text-slate-200 mt-2">${i.desc}</p></div>`).join('');
-      document.getElementById('wx-meters').innerHTML = WX_METERS.map(m => `<div><div class="flex justify-between font-mono text-xs font-bold mb-1.5"><span class="text-slate-300">${m.label}</span><span class="text-white">${m.value}</span></div><div class="meter-track h-3.5"><div class="${m.color} h-full" style="width:${m.pct}%"></div></div></div>`).join('');
+    function resetRoadFeeds(){
+      for(const s of Object.values(sources)) if(s.path){
+        s.controller?.abort();
+        Object.assign(s,{controller:null,ok:0,attempt:0,failed:false,data:null});
+        poll(s);
+      }
+      renderAll();
     }
+    function checkDue(online=false){
+      if(document.hidden)return;
+      const now=Date.now();
+      renderAll();
+      for(const s of Object.values(sources)){
+        if(!s.controller&&(!s.attempt||now-s.attempt>=s.every*minute||now<s.attempt||(online&&s.failed)))poll(s);
+      }
+    }
+    function renderCorridors(){
+      // No matching measured speeds exist on the connected routes. Retain each row and meter for future data.
+      const centers=[[39.18,-108.88],[39.22,-108.26],[39.58,-107.25],[38.83,-108.20],[37.90,-107.71]];
+      byId('corridor-list').innerHTML=CORRIDORS.map((name,i)=>{
+        const [lat,lon]=centers[i];
+        return '<a href="'+house+'?lat='+lat+'&amp;lng='+lon+'&amp;zoom=10.00" target="_blank" rel="noopener noreferrer" class="bg-slate-950/60 rounded-xl p-2 border border-slate-800/80" title="No measured speed available for '+esc(name)+'. Open COtrip."><div class="flex items-center justify-between font-mono text-[11px] font-bold mb-1"><span class="text-slate-200 truncate">'+esc(name)+'</span><span class="text-cyan-300 ml-2 shrink-0">No data ↗</span></div><div class="meter-track h-2"></div></a>';
+      }).join('');
+    }
+    function indicator(id,name,v){
+      put(id,name+' ['+v+']');
+      byId(id).className=v==='OK'||v==='EMPTY'?'text-cyan-300':v==='LOADING'?'text-slate-300':'text-amber-300';
+    }
+    function message(v,name){
+      return v==='LOADING'?'Checking '+name+'…':v==='STALE'?name+' data is stale.':v==='FAILED'?name+' check failed.':name+' unavailable.';
+    }
+    function renderTraffic(now,v,rows) {
+      const s=sources.incidents;
+      indicator('status-cotrip','CDOT INC',v);
+      put('last-poll','INCIDENTS '+(s.ok?mt(s.ok)+' MT':'—'));
+      byId('last-poll').title=s.ok?'Last successful incident check · '+dated(s.ok):'No successful incident check yet';
+      const ok=available(v);
+      const last=s.ok?' · Last checked '+dated(s.ok):'';
+      const label=ok?(rows.length?'Western Slope first · '+rows.length+' reported':'No current reports returned'):message(v,'COtrip');
+      put('incident-heading','CDOT closures, chain laws & incidents · '+label+last);
+      put('road-alert-title',ok&&rows.length?(rows[0].tier<2?'Western CO first':'Statewide alerts'):'CDOT alerts');
+      put('alerts-count-btn',ok?'ALL ('+rows.length+')':v+' ↗');
+      const mini=byId('alerts-mini'),list=byId('incidents-list');
+      if(!ok||!rows.length){
+        const note=ok?'No current incident reports returned.':message(v,'COtrip');
+        mini.innerHTML='<button class="w-full text-left font-mono text-[11px] text-slate-200 py-1.5" type="button" onclick="switchSubtab(\'incidents\')">'+esc(note)+' Details ↗</button>';
+        list.innerHTML='<div class="glass-card rounded-xl p-4 text-sm">'+esc(note)+' Conditions may still vary. '+official(house,'Check COtrip')+'</div>';
+        return;
+      }
+      const ageFlag=r=>!r.updated?'Undated':now-r.updated>=24*60*minute?'24h+':'';
+      const title=r=>r.tag+' · '+r.route;
+      mini.innerHTML=rows.slice(0,3).map(r=>'<button type="button" onclick="switchSubtab(\'incidents\')" title="'+esc(title(r))+'" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-rose-400/50 font-mono text-[11px] text-slate-200 truncate cursor-pointer"><span class="text-amber-300">'+esc((ageFlag(r)?ageFlag(r)+' · ':'')+r.tag.toUpperCase())+'</span> · '+esc(r.route)+'</button>').join('');
+      list.innerHTML=rows.map(r=>{
+        const meta=[['Mesa / Grand Valley','Western Slope','Statewide'][r.tier],r.severity,r.updated?'Updated '+dated(r.updated):'Update time unknown',r.end?'Ends '+dated(r.end):''].filter(Boolean).join(' · ');
+        return '<div class="glass-card rounded-xl p-4 border border-slate-700/80"><div class="font-mono text-xs font-extrabold text-rose-300 uppercase">'+esc(title(r))+'</div><p class="text-sm text-slate-200 mt-2">'+esc(r.detail||'See COtrip for details.')+'</p><p class="font-mono text-xs text-slate-300 mt-2">'+esc(meta)+(ageFlag(r)?' · '+official(house,'Verify older or undated report'):'')+'</p></div>';
+      }).join('');
+    }
+    function renderNws(now,v,rows){
+      indicator('nws-status','NWS',v);
+      const list=byId('nws-list'),s=sources.nws;
+      const time=s.ok?' · Checked '+dated(s.ok):'';
+      const note=available(v)?(rows.length?'Colorado · Grand Junction forecast area':'No active Western CO alerts returned.'):message(v,'NWS');
+      const open=new Set([...list.querySelectorAll('details[open]')].map(n=>n.dataset.alert));
+      list.innerHTML='<p class="font-mono text-xs text-slate-300">'+esc(note+time)+' · '+official('https://www.weather.gov/gjt/','NWS')+'</p>';
+      if(!available(v))return;
+      for(const r of rows){
+        const d=document.createElement('details');
+        d.className='p-3 rounded-xl bg-amber-500/10 border border-amber-400/40';d.dataset.alert=r.id;d.open=open.has(r.id);
+        const when=(r.onset>now?'Starts '+dated(r.onset)+' · ':'')+'Until '+dated(r.end);
+        d.innerHTML='<summary class="font-mono text-xs font-extrabold text-amber-300">'+esc(r.title)+'<span class="block text-slate-200 mt-1">'+esc(r.area)+'</span><span class="block text-slate-300 mt-1">'+esc(when)+'</span></summary><p>'+esc(r.detail||'See NWS for details.')+'</p>';
+        list.appendChild(d);
+      }
+    }
+    function renderReadings(now,sv,tv,av,rows){
+      const s=sources.station, air=sources.air, live=available(sv)?s.data:null;
+      const old=sv==='STALE'?'Stale':sv==='LOADING'?'…':sv==='FAILED'?'Offline':'No data';
+      const value=(n,u)=>n==null?old:n+u;
+      const pavement=value(live?.pavement,'°F'),wind=value(live?.speed,' mph');
+      const visibility=live?.belowTenth?'<0.1 mi':value(live?.miles,' mi');
+      const pin=live?'Palisade '+mt(live.time):'Palisade '+sv;
+      put('road-stamp',pin);
+      put('road-location','I-70 EB · Palisade MP 43.75 · '+(live?mt(live.time)+' MT':sv));
+      const tooltip='COtrip · I-70 EB MP 43.75 in Palisade'+(s.data?' · '+dated(s.data.time):'');
+      for(const id of ['road-stamp','road-location']){
+        byId(id).title=tooltip;byId(id).toggleAttribute('data-old',!live);
+      }
+      for(const [id,val,n] of [['surface',pavement,live?.pavement],['wind',wind,live?.speed],['visibility',visibility,live?.miles]]){
+        put('reading-'+id,val);const el=byId('reading-'+id);el.title=tooltip;el.toggleAttribute('data-old',n==null);
+      }
+      const airOk=av==='OK';
+      put('hdr-temp',airOk?air.data.temp+'°F model':av==='LOADING'?'…':av==='STALE'?'Stale':'No data');
+      byId('hdr-temp').toggleAttribute('data-old',!airOk);
+      byId('hdr-temp').title='Open-Meteo · Fruita model temperature'+(air.data?' · '+dated(air.data.time):'')+' · '+av;
+      const law=rows.filter(r=>r.tier<2&&r.law);
+      const lstate=available(tv)?law.length?law.length+' CDOT report'+(law.length===1?'':'s'):'No matching reports':tv;
+      const spread=live?.pavement==null?'':live.pavement===32?' · At freezing':' · '+Number(Math.abs(live.pavement-32).toFixed(1))+'°F '+(live.pavement>32?'above':'below')+' freezing';
+      const gust=live?.gust!=null?' · Gust '+live.gust+' mph':live?' · Gust unavailable':'';
+      const winds=(live?.speed!=null&&live.dir?live.dir+' ':'')+wind+gust;
+      const meters=[
+        ['Pavement · 0–100°F',pavement+spread,live?.pavement,'#ffca7a'],
+        ['Wind / gust · 0–60 mph',winds,live?.speed==null?null:live.speed*100/60,'#83dfff'],
+        ['Visibility · 0–15 mi',visibility,live?.miles==null?null:live.miles*100/15,'#93e4e9'],
+        ['Western CO chain / traction',lstate,law.length&&available(tv)?100:null,'#ffca7a']
+      ];
+      byId('wx-meters').innerHTML=meters.map(([name,val,pct,color],i)=>{
+        const extra=i===3?' · '+official(chains,'Verify on COtrip'):'';
+        return '<div><div class="flex justify-between font-mono text-xs font-bold mb-1.5"><span class="text-slate-300">'+esc(name)+'</span><span class="text-white">'+esc(val)+extra+'</span></div><div class="meter-track h-3.5" aria-hidden="true"><div class="h-full" style="background:'+color+';width:'+(finite(pct)?Math.min(100,Math.max(0,pct)):0)+'%"></div></div></div>';
+      }).join('');
+    }
+    let rendered={};
+    function renderAll(){
+      const now=Date.now(),{incidents,station,nws,air}=sources;
+      const [tv,sv,nv,av]=[incidents,station,nws,air].map(s=>status(s,now));
+      const rows=active(incidents,now), alerts=active(nws,now);
+      const aKey=[tv,incidents.ok,rows.length,rows.filter(r=>now-r.updated>=24*60*minute).length].join('|');
+      const nKey=[nv,nws.ok,alerts.map(a=>a.id+(a.onset>now)).join(',')].join('|');
+      const wKey=[av,air.ok,sv,station.ok,aKey].join('|');
+      if(rendered.traffic!==aKey)renderTraffic(now,tv,rows);
+      if(rendered.nws!==nKey)renderNws(now,nv,alerts);
+      if(rendered.wx!==wKey)renderReadings(now,sv,tv,av,rows);
+      rendered={traffic:aKey,nws:nKey,wx:wKey};
+      const states=[tv,sv,nv,av];
+      const health=states.every(v=>v==='LOADING')?'LOADING':states.every(v=>v==='FAILED')?'OFFLINE':
+        states.some(v=>v==='STALE')?'STALE':states.some(v=>v==='FAILED'||v==='NO DATA'||v==='PARTIAL')?'PARTIAL':
+        states.includes('LOADING')?'LOADING':'SYNCED';
+      put('health-text',health);
+      byId('feed-health').dataset.level=health==='SYNCED'?'ok':health==='LOADING'?'loading':'warn';
+      byId('feed-health').title='Incidents '+tv+' · Palisade station '+sv+' · NWS '+nv+' · Fruita model '+av+'. Corridor speeds unavailable.';
+    }
+
+
 
     function switchSubtab(name) {
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
@@ -755,7 +1029,6 @@
         const found = CAMERAS.find(c => c.id === camId);
         if (rect.bottom > -120 && rect.top < window.innerHeight + 120 && found) setCameraThumbnail(img, found);
       });
-      updatePollStamp();
     }
 
     function openCameraModal(id) {
@@ -803,17 +1076,19 @@
       if (scUrl(scanner, cfg) !== previousUrl) stopScanner();
       closeModal('settings-modal');
       renderScanners();
-      if (cfg.proxy !== previousProxy) fetchLiveCotrip();
+      if (cfg.proxy !== previousProxy) resetRoadFeeds();
     }
 
     function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
     function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
     function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
     function updateClocks() {
-      const now = new Date();
-      document.getElementById('clock-display').textContent = `${now.toLocaleTimeString('en-US', { timeZone: 'America/Denver', hour12: false })} MST | ${now.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false })} UTC`;
+      const now=new Date();
+      const opts={hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'};
+      const time=zone=>now.toLocaleTimeString('en-US',{...opts,timeZone:zone});
+      put('clock-display',time('America/Denver')+' | '+time('UTC'));
+      put('screen-size',innerWidth+' × '+innerHeight);
     }
-    function updatePollStamp() { document.getElementById('last-poll').textContent = `POLL: ${new Date().toLocaleTimeString('en-US', { timeZone: 'America/Denver', hour12: false })}`; }
 
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.subtab-btn').forEach(btn => btn.addEventListener('click', () => switchSubtab(btn.dataset.subtab)));
@@ -841,8 +1116,15 @@
           volumeControls.forEach(other => { other.value = control.value; });
         });
       });
-      switchSubtab('hub'); renderCameras(); renderScanners(); renderCorridorsAlertsAndWx(); fetchLiveCotrip(); updateClocks(); updatePollStamp();
-      setInterval(updateClocks, 1000); setInterval(refreshAllCameras, 15000); setInterval(fetchLiveCotrip, 120000);
+      switchSubtab('hub'); renderCameras(); renderScanners(); renderCorridors(); updateClocks(); renderAll();
+      checkDue();
+      setInterval(updateClocks,1000);
+      setInterval(refreshAllCameras,15000);
+      setInterval(checkDue,5000);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden) checkDue()});
+      window.addEventListener('online',()=>checkDue(true));
+      window.addEventListener('pageshow',()=>checkDue());
+
     });
   </script>
 </body>
