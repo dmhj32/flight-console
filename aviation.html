@@ -172,6 +172,7 @@ footer a{color:var(--blue);text-decoration:underline}
   .summary{margin:0 6px 8px;flex:auto;max-height:235px}.summary td,.summary td:nth-child(2),.summary th{font-size:12px}
   td span{min-width:42px}#reportBody pre{font-size:16px}#reportBody table{min-width:410px}#reportBody{overflow:auto}
 }
+.ageTime{display:flex;gap:0.625rem;align-items:baseline}#age{color:#9de4ff;font-weight:600;font-size:0.8125rem}#age.warning{color:#ffd28b}#compare:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;padding:0.75rem 0;border-top:var(--rule)}#compareText{white-space:pre-line;line-height:1.5;color:#c9d9ea}#compareButton{border:1px solid #436384;color:var(--blue);height:2.75rem}@media(max-width:690px){.ageTime{align-items:flex-end;flex-direction:column;gap:2px}#age{font-size:11px}}
 
 </style>
 </head>
@@ -223,7 +224,7 @@ footer a{color:var(--blue);text-decoration:underline}
         </div>
         <div id="frameBox"></div>
       </section>
-      <section class="metrics card" aria-label="METAR readings">
+      <section class="metrics card" aria-label="Observation readings">
         <div class="fact"><div class="statlabel"><svg class="ico eye" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12q11-16 22 0-11 16-22 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Visibility</div><div class="val" id="vis"></div></div>
         <div class="fact"><div class="statlabel"><svg class="ico cloud" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19a5 5 0 1 1 .6-10A6 6 0 0 1 18 10a4.5 4.5 0 1 1 0 9H6Z"/></svg>Sky</div><div class="val" id="sky"></div></div>
         <div class="fact"><div class="statlabel"><svg class="ico temp" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 9v9m-1-1h2"/></svg>Temperature</div><div class="val" id="temp"></div></div>
@@ -231,10 +232,10 @@ footer a{color:var(--blue);text-decoration:underline}
       </section>
     </div>
     <aside aria-label="Airport reports">
-      <section class="card metar" aria-label="METAR">
-        <button class="section" data-report="metar" aria-label="Expand METAR">
-          <span class="row title">METAR<span class="tag" id="metarState">Loading</span></span>
-          <span class="stamp row"><b id="observed"></b><span class="magnify"><svg class="ico full" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></span></span>
+      <section class="card metar" aria-label="Weather observation">
+        <button class="section" id="obButton" data-report="metar" aria-label="Expand METAR">
+          <span class="row title"><span id="obKind">METAR</span><span class="tag" id="metarState">Loading</span></span>
+          <span class="stamp row"><span class="ageTime"><b id="observed"></b><span id="age"></span></span><span class="magnify"><svg class="ico full" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></span></span>
         </button>
         <button class="raw" id="metar" data-report="metar" title="View complete METAR"></button>
         <div class="winds">
@@ -348,13 +349,14 @@ footer a{color:var(--blue);text-decoration:underline}
 <dialog id="report" aria-labelledby="heading">
   <div class="row dialoghead"><h2 id="heading"></h2><button id="close" class="btn" autofocus>Close ×</button></div>
   <div id="reportBody"></div>
+  <div id="compare" hidden><div id="compareText" role="status"></div><button class="btn" id="compareButton">Check NWS</button></div>
   <footer>For situational awareness. Check official weather and notices before flight.
     <a href="https://aviationweather.gov/" target="_blank" rel="noopener noreferrer">Aviation Weather Center ↗</a>
   </footer>
 </dialog>
 <script>
 'use strict';
-// Flight Console • Aviation R3. Station metadata only. All weather comes from the feeds.
+// Flight Console • Aviation R3.1. Station metadata only. All weather comes from the feeds.
 const stations = {
   KGJT: { name:'Grand Junction Regional', elevation:4861, lat:39.1267, lon:-108.5267 },
   KRIL: { name:'Rifle Garfield County', elevation:5537, lat:39.5263, lon:-107.7269 },
@@ -484,7 +486,7 @@ function fact(key,value,unit='') {
 function paintObservation(ob,showingOld) {
   const body = ob?.raw.split(/\sRMK\b/)[0] || '';
   const row = ob?.row || {};
-  const wind = windOf(body);
+  const wind = ob?.sensor ? ob.wind : windOf(body);
   const cat = categories.has(row.fltCat) ? row.fltCat : '';
   set('category',cat || '—');
   id('category').dataset.category=cat || 'unknown';
@@ -502,7 +504,7 @@ function paintObservation(ob,showingOld) {
     needle.removeAttribute('transform');
   }
   id('dial').setAttribute('aria-label',wind ? 'Wind '+wind.dir+' at '+wind.kt+' knots' : 'Wind direction unavailable');
-  fact('vis',visibility(body),'SM');
+  fact('vis',ob?.sensor ? ob.vis : visibility(body),'SM');
   fact('sky',skyText(body) || skyNames.get(row.cover));
   fact('temp',Number.isFinite(row.temp)?Math.round(row.temp*9/5+32):null,'°F');
   const pressure = body.match(/\bA(\d{4})\b/);
@@ -541,7 +543,7 @@ function forecastTable(taf) {
 }
 function showRaw(key,report,missing) {
   const el = id(key);
-  const text = report ? report.raw.replace(/\s+(?=FM\d{6}\b|TEMPO\b|BECMG\b|PROB\d\d\b)/g,'\n') : missing;
+  const text = report?.sensor ? (lastMetar(station) ? 'METAR stale. NWS station readings only.' : 'NWS station readings only. No METAR available.') : report ? report.raw.replace(/\s+(?=FM\d{6}\b|TEMPO\b|BECMG\b|PROB\d\d\b)/g,'\n') : missing;
   el.replaceChildren();
   for (const token of text.split(/(\b\d{6}Z\b|\bFM\d{6}\b)/g)) {
     el.append(/^(\d{6}Z|FM\d{6})$/.test(token) ? make('span',token) : token);
@@ -553,30 +555,181 @@ function badge(key,value,warn) {
   set(key,value);
   id(key).classList.toggle('warning',warn);
 }
+// NWS observations are independent of the primary TAF. Some entries are
+// instrument readings without a published METAR. Never invent a raw report.
+const backups = new Map();
+const inFlight = new Map();
+const nwsRoot = 'https://api.weather.gov/stations/';
+function ageLabel(time,now) {
+  const n = Math.max(0,Math.floor((now-time)/minute));
+  return n===0 ? 'Just now' : n<60 ? n+' min ago' :
+    Math.floor(n/60)+'h '+String(n%60).padStart(2,'0')+'m ago';
+}
+function measurement(q,units) {
+  if (!Number.isFinite(q?.value) || !Object.hasOwn(units,q.unitCode) ||
+      !['V','C','S','G'].includes(q.qualityControl)) return null;
+  return q.value*units[q.unitCode];
+}
+function metarTemperature(raw) {
+  const exact=raw.match(/\bT([01])(\d{3})(?:[01]\d{3})?\b/);
+  if (exact) return (exact[1]==='1'?-1:1)*Number(exact[2])/10;
+  const whole=raw.match(/\s(M?)(\d{2})\/(?:M?\d{2}|\/\/)?(?:\s|$)/);
+  return whole ? (whole[1]?-1:1)*Number(whole[2]) : null;
+}
+function nwsObservation(p,code,now) {
+  if (!p || !(p.stationId || p.station) ||
+      (p.stationId && p.stationId!==code) || (p.station && p.station!==nwsRoot+code)) return null;
+  const time=Date.parse(p.timestamp);
+  if (!Number.isFinite(time) || time>now || now-time>24*60*minute) return null;
+  const raw=clean(p.rawMessage);
+  const temp=measurement(p.temperature,{'wmoUnit:degC':1});
+  if (raw) {
+    const row={icaoId:code,obsTime:time/1000,rawOb:raw,temp:metarTemperature(raw) ?? temp};
+    const ob=metarOf(row,now);
+    if (!ob || ob.time!==time || !/\b(?:VRB|\d{3})\d{2,3}(?:G\d{2,3})?KT\b|\b\d+SM\b/.test(raw)) return null;
+    return {...ob,nws:true};
+  }
+  const speeds={'wmoUnit:km_h-1':1/1.852,'wmoUnit:m_s-1':3.6/1.852,'wmoUnit:kn':1};
+  const speed=measurement(p.windSpeed,speeds);
+  const gust=measurement(p.windGust,speeds);
+  const direction=measurement(p.windDirection,{'wmoUnit:degree_(angle)':1});
+  const meters=measurement(p.visibility,{'wmoUnit:m':1});
+  const vis=meters!==null && meters>=0 ? Math.round(meters/1609.344*10)/10 : null;
+  let wind=null;
+  if (speed!==null && speed>=0 && speed<300) {
+    const bearing=speed>0 && direction!==null && direction>=0 && direction<=360 ? direction : null;
+    const dir=speed===0?'Calm':bearing===null?'Direction unknown':'from '+String(Math.round(bearing)).padStart(3,'0')+'°';
+    wind={kt:speed>0 && speed<0.5?'<1':Math.round(speed),bearing,dir,gust:gust>0?Math.round(gust):null};
+  }
+  if (!wind && temp===null && vis===null) return null;
+  const cover=Array.isArray(p.cloudLayers) && p.cloudLayers.length===1 ? p.cloudLayers[0]?.amount : null;
+  return {nws:true,sensor:true,raw:'',time,wind,vis,row:{temp,cover}};
+}
+function parseNws(data,code,now) {
+  if (!Array.isArray(data?.features)) throw Error('Invalid NWS response');
+  let metar=null,sensor=null;
+  for (const feature of data.features) {
+    const ob=nwsObservation(feature?.properties,code,now);
+    if (!ob) continue;
+    if (ob.sensor) {
+      if (!sensor || ob.time>sensor.time) sensor=ob;
+    } else if (!metar || ob.time>metar.time) metar=ob;
+  }
+  return {metar,sensor};
+}
+function needsBackup(code,now) {
+  const ob=reports.get(code)?.ob;
+  return failed || !ob || now-ob.time>=staleAfter;
+}
+// Cross the stale threshold even when it falls between scheduled FAA checks.
+function checkThreshold(now) {
+  if (pending) return;
+  for (const [code,entry] of reports) {
+    if (!entry.ob) continue;
+    const due=entry.ob.time+staleAfter;
+    const b=backups.get(code);
+    if (now>=due && (b?.attempt || b?.at || 0)<due) checkNws(code);
+  }
+}
+function lastMetar(code) {
+  const primary=reports.get(code)?.ob,other=backups.get(code)?.metar;
+  return other && (!primary || other.time>primary.time)?other:primary;
+}
+function checkNws(code) {
+  if (inFlight.has(code)) return inFlight.get(code);
+  const task=(async()=>{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),10000);
+    const prior=backups.get(code);
+    try {
+      const res=await fetch(nwsRoot+code+'/observations?limit=24',{
+        signal:controller.signal,cache:'no-store',credentials:'omit',
+        headers:{Accept:'application/geo+json'}
+      });
+      if (!res.ok) throw Error('NWS unavailable');
+      const data=await res.json(),at=Date.now();
+      const parsed=parseNws(data,code,at);
+      backups.set(code,{...parsed,at,failed:false});
+    } catch {
+      backups.set(code,{...prior,failed:true,attempt:Date.now()});
+    } finally {
+      clearTimeout(timer);
+      inFlight.delete(code);
+      if (station===code) paint(Date.now(),true);
+    }
+  })();
+  inFlight.set(code,task);
+  if (station===code) paint(Date.now(),true);
+  return task;
+}
+function chooseObservation(code,now) {
+  const primary=reports.get(code)?.ob;
+  const b=backups.get(code);
+  if (!b || !needsBackup(code,now)) return primary;
+  // Prefer a complete, current METAR. Show a sensor-only report separately
+  // when no current METAR exists. The primary wins timestamp ties.
+  let chosen=primary;
+  if (b.metar && (!chosen || b.metar.time>chosen.time)) chosen=b.metar;
+  if (b.sensor && (!chosen || (now-chosen.time>=staleAfter && b.sensor.time>chosen.time))) chosen=b.sensor;
+  return chosen;
+}
+function showComparison(now) {
+  id('compareText').dataset.minute=String(Math.floor(now/minute));
+  const b=backups.get(station);
+  const busy=inFlight.has(station);
+  id('compare').hidden=expandedReport!=='metar';
+  if (expandedReport!=='metar') return;
+  id('compareButton').disabled=busy;
+  const primary=reports.get(station)?.ob;
+  const item=(name,ob)=>name+' '+(ob?when(ob.time)+' ('+ageLabel(ob.time,now)+')':'unavailable');
+  const nwsState=busy?'Checking NWS…':b?.failed?'NWS check failed':!b?'NWS on standby':
+    item('NWS METAR',b.metar)+(b.sensor && (!b.metar || b.sensor.time>b.metar.time)?'\n'+item('NWS sensor',b.sensor):'');
+  set('compareText',item('FAA Proxy',primary)+'\n'+nwsState);
+}
+
 function state(now) {
-  const {ob,taf}=reports.get(station) || {};
-  const loading = pending && !fetchedAt;
-  const cached = Boolean(fetchedAt && (failed || now-fetchedAt>refreshEvery+minute));
+  const {taf}=reports.get(station) || {};
+  const ob=chooseObservation(station,now);
+  const b=backups.get(station);
+  const loading = pending && !fetchedAt && !failed;
+  const tafCached = Boolean(fetchedAt && (failed || now-fetchedAt>refreshEvery+minute));
+  const cached = ob?.nws ? b.failed || now-b.at>refreshEvery+minute : tafCached;
   const old = Boolean(ob && now-ob.time>=staleAfter);
   const expired = Boolean(taf && now>=taf.end);
   const future = Boolean(taf && now<taf.start);
-  const m = !ob ? (loading?'Loading':'Unavailable') : old?'Stale':cached?'Cached':'Observed';
-  const f = !taf ? (loading?'Loading':'Unavailable') : expired?'Expired':cached?'Cached':future?'Upcoming':'Forecast';
-  const source = loading?'FAA Proxy · Loading':failed?'FAA Proxy · Offline':cached?'FAA Proxy · Cached':
-    !ob && !taf?'FAA Proxy · No reports':old?'FAA Proxy · Stale METAR':
-    !ob || !taf || expired?'FAA Proxy · Partial':'Live FAA Proxy';
-  return {ob,taf,loading,cached,old,expired,future,m,f,source};
+  const checking = inFlight.has(station) && needsBackup(station,now);
+  const m = !ob ? (loading || checking?'Loading':'Unavailable') : old?'Stale':cached?'Cached':'Observed';
+  const f = !taf ? (loading?'Loading':'Unavailable') : expired?'Expired':tafCached?'Cached':future?'Upcoming':'Forecast';
+  const primarySource = loading?'FAA Proxy · Loading':failed?'FAA Proxy · Offline':tafCached?'FAA Proxy · Cached':
+    !reports.get(station)?.ob && !taf?'FAA Proxy · No reports':!reports.get(station)?.ob || !taf || expired?'FAA Proxy · Partial':'Live FAA Proxy';
+  const source = ob?.nws ? 'NWS backup'+(old?' · Stale':cached?' · Cached':'') :
+    checking?'Checking NWS…':old?'FAA Proxy · Stale METAR':primarySource;
+  return {ob,taf,loading,cached,tafCached,old,expired,future,m,f,source,primarySource};
 }
+function updateAge(ob,now) {
+  const value=ob?ageLabel(ob.time,now):'';
+  if (value!==id('age').textContent) set('age',value);
+  if (expandedReport==='metar') {
+    if (id('fullAge') && id('fullAge').textContent!==value) set('fullAge',value);
+    if (id('compareText').dataset.minute!==String(Math.floor(now/minute))) showComparison(now);
+  }
+}
+
 function paint(now=Date.now(),force=false) {
   const s = state(now);
   const {ob,taf,m,f,source,old,cached,expired,loading} = s;
-  const key = [station,m,f,source,fetchedAt,failed].join('|');
+  updateAge(ob,now);
+  const key = [station,m,f,source,fetchedAt,failed,ob?.time,ob?.sensor].join('|');
   if (!force && key===previousState) return;
   previousState=key;
   set('feed',source);
   id('feed').parentElement.classList.toggle('warning',source!=='Live FAA Proxy' && !loading);
   badge('metarState',m,m!=='Observed');
-  badge('tafState',f,!taf || expired || cached);
+  badge('tafState',f,!taf || expired || s.tafCached);
+  set('obKind',ob?.sensor?'NWS Obs':'METAR');
+  id('obButton').setAttribute('aria-label',ob?.sensor?'Expand NWS observation':'Expand METAR');
+  id('metar').title=ob?.sensor?'View NWS observation':'View complete METAR';
+  id('age').classList.toggle('warning',old || cached);
   set('observed',ob ? stamp(ob.time) : '');
   id('observed').title=ob ? when(ob.time)+' / '+utcWhen(ob.time) : '';
   set('issued',taf ? 'Issued '+stamp(taf.time) : '');
@@ -597,20 +750,33 @@ function fillReport(s) {
   const body = id('reportBody');
   const isTaf = expandedReport==='taf';
   const report = isTaf?s.taf:s.ob;
-  set('heading',station+' · '+expandedReport.toUpperCase()+' · '+(isTaf?s.f:s.m));
-  body.replaceChildren(make('p',s.source+(fetchedAt?' · Last received '+when(fetchedAt):'')));
+  showComparison(Date.now());
+  set('heading',station+' · '+(!isTaf && report?.sensor?'NWS observation':expandedReport.toUpperCase())+' · '+(isTaf?s.f:s.m));
+  const provider = isTaf ? 'FAA Proxy' : report?.nws ? 'National Weather Service · Backup' : 'FAA Proxy';
+  const received=report?.nws ? backups.get(station).at : fetchedAt;
+  body.replaceChildren(make('p',provider+(received?' · Last received '+when(received):'')));
   if (!report) {
     body.append(make('p',s.loading?'Loading…':'No matching report available.'));
     return;
   }
-  body.append(make('p',(isTaf?'Issued ':'Observed ')+when(report.time)+' / '+utcWhen(report.time)));
+  const times=make('p',(isTaf?'Issued ':'Observed ')+when(report.time)+' / '+utcWhen(report.time));
+  if (!isTaf) {
+    const age=make('b',ageLabel(report.time,Date.now()));
+    age.id='fullAge';
+    times.append(' · ',age);
+  }
+  body.append(times);
   if (isTaf) body.append(make('p','Forecast period '+when(report.start)+' to '+when(report.end)));
   body.append(make('pre',id(expandedReport).textContent));
   if (isTaf && !s.expired) {
     body.append(forecastTable(report),make('p','The table summarizes selected fields. Check the complete TAF above for changes, hazards and cloud heights.'));
   } else if (!isTaf) {
     body.append(make('p', ['category','speed','unit','direction'].map(k=>id(k).textContent).join(' ')+' · Gusts '+id('gust').textContent));
-    body.append(make('p','This dashboard marks METAR observations 90 minutes or older as stale.'));
+    body.append(make('p','Observations are marked stale at 90 minutes. The forecast is supplied separately by the FAA proxy.'));
+    if (report.sensor) {
+      const last=lastMetar(station);
+      if (last) body.append(make('p','Older METAR · '+when(last.time)),make('pre',last.raw));
+    }
   }
 }
 function refreshButton() {
@@ -641,6 +807,9 @@ async function refresh() {
     failed=true;
   } finally {
     clearTimeout(timer);
+    paint(Date.now(),true);
+    // NWS failures at one airport must not affect other observations or any TAF.
+    await Promise.all(Object.keys(stations).filter(code=>needsBackup(code,Date.now())).map(checkNws));
     pending=false;
     refreshButton();
     paint(Date.now(),true);
@@ -702,12 +871,14 @@ document.addEventListener('keydown',event=>{
   if (event.key==='Escape' && document.body.classList.contains('expanded')) expandMap(false);
 });
 id('refresh').addEventListener('click',refresh);
+id('compareButton').addEventListener('click',()=>checkNws(station));
 function update() {
   if (document.hidden) return;
   const now=Date.now();
   clocks(now);
   paint(now);
   if (now-attemptedAt>=refreshEvery) refresh();
+  else checkThreshold(now);
 }
 clocks(Date.now());
 refresh();
