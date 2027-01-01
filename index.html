@@ -450,7 +450,7 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
           <div class="kicker" id="netWhen">Next scheduled net</div>
           <h3 id="netTitle">Checking schedule</h3>
 
-          <p class="remaining"><svg><use href="#clock"/></svg><b id="count">--:--:--</b> <em>to go</em></p>
+          <p class="remaining"><svg><use href="#clock"/></svg><b id="count">--:--:--</b> <em id="netSuffix">to go</em></p>
         </div>
         <svg class="meter" id="wave" viewBox="0 0 144 144" aria-hidden="true"></svg>
       </div>
@@ -480,7 +480,7 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
   <p>10 m model wind, checked every 5 min. The higher of sustained wind and gusts sets the wind-only indicator. GO below 15 kt, CAUTION from 15 to 20.8 kt, NO-GO above 20.8 kt. Check actual conditions, winds aloft and airspace before flight.</p>
   <p><strong>COtrip incidents</strong> · <a href="https://www.cotrip.org/" target="_blank" rel="noopener">Open COtrip</a><br><span id="roadDetail">Loading</span></p>
   <p>Checked every 2 min. Reports west of 106.5° W take priority, then statewide reports. Full closures rank first, then severity, restrictions and distance from Fruita. Card times show the last successful check.</p>
-  <p><strong>Ham Ops schedule</strong><br><span id="netDetail">Loading</span><br>Scheduled starts in Mountain time. On-air activity is unconfirmed.</p>
+  <p><strong>Ham Ops schedule</strong><br><span id="netDetail">Loading</span><br>Mountain time. End times are estimates. On-air activity is unconfirmed. Western Slope Swap Net (Sun 8 PM) is unverified and excluded from countdowns.</p>
   <button id="refreshFeeds" type="button">Refresh feeds</button>
   <p><strong>Auto</strong> changes scenes at the displayed sunrise and sunset. These times are calculated offline for Fruita, Colorado. Nearby ridges and atmospheric conditions can change when you actually see the sun.</p>
   <p>Day and Night hold a preview until you choose Auto or reload. Tap the sun or moon to see calculated daylight, twilight and lunar information. The moon shading follows the estimated phase.</p>
@@ -488,7 +488,7 @@ h3{font-size:1.26rem}.info p{font-size:.93rem}.cap{gap:.6em}.cap h2{font-size:1.
   <p>The northeast view is an illustration. The markers, sky positions, traffic, contrails and radio signals are illustrative. Open the relevant console and check current conditions before making flight or travel decisions.</p>
   <p>Tap a console to open its live page. Use your browser’s Back button to return.</p>
 </dialog>
-<script src="ham-nets.js"></script>
+<script src="ham-nets.js?v=20270101-5"></script>
 <script>
 "use strict";
 if (location.hash.toLowerCase() !== "#aviation") {
@@ -1510,16 +1510,19 @@ function badge(id,text,issue=false){
 function netTick(now){
   const top=window.upcomingNets?.(now)?.[0];
   if(!top){
-    badge('hamAge','Offline',true);put('netTitle','Unavailable');put('netDetail','Schedule unavailable. Reload to retry.');
+    put('netWhen','Schedule offline');put('count','--:--:--');put('netSuffix','');badge('hamAge','Offline',true);put('netTitle','Unavailable');put('netDetail','Schedule unavailable. Reload to retry.');
     return;
   }
-  const secs=Math.max(0,Math.ceil((top.next-now)/1000));
-  if(netTick.slot!==+top.next){
-    netTick.slot=+top.next;
-    badge('hamAge','Scheduled');
-    put('netWhen',(top.offset?'Tomorrow':'Next net')+' · '+top.when);
+  const secs=Math.max(0,Math.ceil(((top.active ? top.end : top.next)-now)/1000));
+  const slot=top.name+':'+(+top.next)+':'+top.active;
+  if(netTick.slot!==slot){
+    netTick.slot=slot;
+    const when=top.next.toLocaleString('en-US',{timeZone:'America/Denver',weekday:'short',hour:'numeric',minute:'2-digit'})+' MT';
+    badge('hamAge',top.active?'Time slot':'Scheduled');
+    put('netWhen',(top.active?'Start':'Next')+' · '+when);
     put('netTitle',top.name);
-    put('netDetail',top.name+' · '+top.when+' · '+top.freq);
+    put('netSuffix',top.active?'est. left':'to go');
+    put('netDetail',top.name+' · '+when+' · '+top.freq);
   }
   put('count',two(Math.floor(secs/3600))+':'+two(Math.floor(secs/60)%60)+':'+two(secs%60));
 }

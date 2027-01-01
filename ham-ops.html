@@ -125,7 +125,7 @@
       <!-- ACTIVE / UPCOMING NET -->
       <div class="glass-card p-3">
         <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
-          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Active / Upcoming Nets</h2>
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Net Schedule · MT</h2>
           <span class="text-[10px] text-cyan-200">Copy + open EchoLink ↗</span>
           <span id="netStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">TRACKING</span>
         </div>
@@ -160,7 +160,7 @@
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Solar &amp; HF Propagation</h2>
           <div class="flex items-center gap-2">
-            <span id="solarUpdated" class="text-[10px] font-mono text-slate-400">Live NOAA / N0NBH</span>
+            <span id="solarUpdated" class="text-[10px] font-mono text-slate-400">Checking source</span>
             <button onclick="fetchSolar()" class="text-[10px] font-mono text-cyan-300 hover:text-cyan-200 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-400/30">↻</button>
           </div>
         </div>
@@ -344,6 +344,7 @@
     </div>
   </div>
 
+  <script src="ham-nets.js?v=20270101-5"></script>
   <script>
     const DEFAULT_PROXY = "https://faa-proxy.dmhj32.workers.dev";
     const proxyUrl = () => localStorage.getItem("ham_proxy_url") || DEFAULT_PROXY;
@@ -351,15 +352,15 @@
     // --- STATIC DATA: WESTERN SLOPE REPEATERS ---
     const REPEATERS = [
       {
-        name: "Colorado Connection",
+        name: "Local Repeater",
         freq: "146.940 MHz",
         offset: "-0.600",
-        tone: "PL 88.5",
-        site: "Grand Mesa / Western Slope",
-        mode: "Analog · Linked",
-        status: "ACTIVE",
+        tone: "PL 107.2",
+        site: "Black Ridge / Grand Junction",
+        mode: "Analog FM · Local",
+        status: "W0RRZ",
         broadcastify: "https://www.broadcastify.com/listen/feed/20608",
-        notes: "Statewide linked repeater network. Hosts daily nets and connects Front Range to Western Slope."
+        notes: "W0RRZ · Western Colorado Amateur Radio Club local repeater. The separate Colorado Connection network uses 145.355 MHz in Grand Junction (−0.600 MHz, TX 88.5 Hz, RX 123.0 Hz). The audio link below is for that statewide network."
       },
       {
         name: "WestCO Black Ridge",
@@ -368,7 +369,7 @@
         tone: "PL 107.2",
         site: "Black Ridge / Fruita",
         mode: "Analog · Local",
-        status: "STANDBY",
+        status: "WESTCO",
         notes: "Strong coverage across Fruita, Grand Junction, and the Grand Valley floor."
       },
       {
@@ -378,7 +379,7 @@
         tone: "PL 100.0",
         site: "Western Slope Linked",
         mode: "AllStar / DMR / EchoLink",
-        status: "LINKED",
+        status: "NETWORK",
         notes: "Wide-area linked amateur radio network covering Colorado and surrounding regions."
       }
     ];
@@ -393,7 +394,7 @@
       { callsign: "*CANONCTY*", node: "", location: "CO ARES / Connection", type: "Conferences", status: "ON", note: "Linked to Colorado Connection & Fun Machine · Sun 8 PM MT ARES · Daily 7 PM MT Traffic" },
       { callsign: "W0UPS-R", node: "4236", location: "NCARC Horsetooth 447.275", type: "Repeaters", status: "ON", note: "Mon 6 PM Tech · Wed 6:30 PM Club · Thu 7 PM ARES MT (skip 3rd Thu · 1st Thu DMR TG-721)" },
       { callsign: "*DODROPIN*", node: "355800", location: "DoDropIn Conference", type: "Conferences", status: "ON", note: "24/7 rotating nets · Overflow: *DoDropN2* (605013)" },
-      { callsign: "57780", node: "57780", location: "East Coast Reflector (Primary)", type: "Links", status: "ON", note: "Tue 6–8 PM MT Tech/Swap · Mon–Fri 5 AM MT Morning Brew" },
+      { callsign: "57780", node: "57780", location: "East Coast Reflector (Primary)", type: "Links", status: "ON", note: "Tue 6–8 PM MT Tech/Swap · Mon-Fri 5-7 AM MT Morning Brew except holidays" },
       { callsign: "375103", node: "375103", location: "East Coast Reflector (Alt)", type: "Links", status: "ON", note: "Alternate EchoLink gateway for East Coast Reflector" }
     ];
 
@@ -441,52 +442,13 @@
         </div>
         <p class="text-slate-300">${r.notes}</p>
         <div class="text-[11px] font-mono text-slate-400">Mode: ${r.mode} · Site: ${r.site}</div>
-        ${r.broadcastify ? `<a href="${r.broadcastify}" target="_blank" rel="noopener" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-bold">🔊 Listen Live on Broadcastify</a>` : ""}
+        ${r.broadcastify ? `<a href="${r.broadcastify}" target="_blank" rel="noopener" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-bold">🔊 Colorado Connection audio · Broadcastify ↗</a>` : ""}
       `;
       showModal();
     }
 
     // --- NET COUNTDOWN ---
-    // Ten scheduled Ham Ops nets. Main Hub continues to use the shared schedule.
-    const hamNets = [
-      { name: "Colorado Section ARES State VHF/UHF FM Net", day: 0, hour: 20, min: 0, duration: 60, freq: "Colorado Connection / Fun Machine", gateways: [["*CANONCTY*","*CANONCTY*"]], topic: "Statewide emergency comms readiness, formal check-ins, district announcements." },
-      { name: "SkyHubLink Digital Learning Net", day: 3, hour: 19, min: 0, duration: 90, from: Date.UTC(2027, 0, 6), freq: "SkyHubLink", gateways: [["W0SKY-L","985839"]], topic: "Digital repeaters, hotspots, codeplugs, YSF, DMR, WIRES-X Q&A." },
-      { name: "NCARC Monday Tech Net", day: 1, hour: 18, min: 0, duration: 60, freq: "Horsetooth 447.275", gateways: [["W0UPS-R","4236"]], topic: "Open Q&A for radios, antennas, and projects." },
-      { name: "NCARC Wednesday Club Net", day: 3, hour: 18, min: 30, duration: 60, freq: "Horsetooth 447.275", gateways: [["W0UPS-R","4236"]], topic: "Formal check-ins, board Q&A, informal ragchew." },
-      { name: "NCARC ARES Net (Region 1 District 1)", day: 4, hour: 19, min: 0, duration: 60, district: true, freq: "Horsetooth 447.275", gateways: [["W0UPS-R","4236"]], topic: "Regional emergency comms net. No 3rd Thu · 1st Thu on DMR TG-721." },
-      { name: "Colorado Traffic Net", day: -1, hour: 19, min: 0, duration: 45, freq: "Colorado Connection (RF: 88.5 Hz TX / 123.0 Hz RX)", gateways: [["*CANONCTY*","*CANONCTY*"]], topic: "Formal message-handling/traffic net." },
-      { name: "Colorado Connection Repeater Net", day: 4, hour: 20, min: 0, duration: 60, freq: "Colorado Connection", gateways: [["*CANONCTY*","*CANONCTY*"]], topic: "System-wide weekly check-in and announcements." },
-      { name: "Colorado Preparedness Net", day: 6, hour: 9, min: 30, duration: 60, freq: "Colorado Connection", gateways: [["*CANONCTY*","*CANONCTY*"]], topic: "Emergency preparedness, gear, readiness discussion." },
-      { name: "East Coast Reflector Tech / Swap Net", day: 2, hour: 18, min: 0, duration: 120, freq: "East Coast Reflector", gateways: [["57780","57780"],["375103","375103"]], topic: "New-to-net check-ins, Q&A, Swap & Shop, general check-ins." },
-      { name: "East Coast Reflector Morning Brew Net", day: -1, weekdays: true, hour: 5, min: 0, duration: 60, freq: "East Coast Reflector", gateways: [["57780","57780"],["375103","375103"]], topic: "Informal morning commuter/coffee chat." }
-    ];
-    const mtParts = new Intl.DateTimeFormat('en-US', { timeZone:'America/Denver', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', hourCycle:'h23' });
     const mtLabel = new Intl.DateTimeFormat('en-US', { timeZone:'America/Denver', weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
-    // Treat Denver wall-clock fields as a calendar coordinate, then correct for DST at the event.
-    function wallTime(date) {
-      const p = Object.fromEntries(mtParts.formatToParts(date).map(x => [x.type, +x.value]));
-      return Date.UTC(p.year, p.month-1, p.day, p.hour, p.minute);
-    }
-    function hamSchedule(now) {
-      const today = Math.floor(wallTime(now) / 86400000) * 86400000;
-      const rows = hamNets.map(n => {
-        for (let d = Math.max(today, n.from || 0); ; d += 86400000) {
-          const date = new Date(d), day = date.getUTCDay(), week = Math.ceil(date.getUTCDate()/7);
-          if (n.day !== -1 && n.day !== day) continue;
-          if (n.weekdays && (day === 0 || day === 6)) continue;
-          if (n.district && week === 3) continue;
-          const target = d + (60*n.hour+n.min)*60000;
-          const guess = target + 7*3600000;
-          const next = new Date(guess + target - wallTime(guess));
-          const end = +next + n.duration*60000;
-          if (end <= now) continue;
-          const active = next <= now;
-          const freq = n.district && week === 1 ? 'DMR TG-721 · First Thursday' : n.freq;
-          return {...n, freq, next, active, end, first:n.from === d && !active};
-        }
-      });
-      return rows.sort((a,b) => a.next - b.next);
-    }
     const shortMT = new Intl.DateTimeFormat('en-US', {timeZone:'America/Denver', weekday:'short', hour:'numeric', minute:'2-digit'});
     function netCard(n, index) {
       const hero = index === 0;
@@ -495,24 +457,32 @@
         const label = call === node ? call : call + ' · ' + node;
         return `<button type="button" aria-label="Copy ${node} and open EchoLink for ${n.name}" onclick="copyNodeAndLaunch('${node}', '${call}')">${label} ↗</button>`;
       }).join('');
-      return `<article ${hero ? 'id="nextNetCard"' : ''} class="net-tile ${n.active ? 'live' : ''}" title="${n.freq} · ${n.topic}">
+      return `<article ${hero ? 'id="nextNetCard"' : ''} class="net-tile ${n.active ? 'live' : ''}" title="${n.freq} · ${n.topic} Scheduled times only. End times estimated.">
         <strong>${n.name}</strong>
         <div class="net-info"><span>${when}</span><span class="net-timer"></span></div>
         ${n.first ? '<b class="text-cyan-200">Starts Jan 6, 2027</b>' : ''}
         ${hero || n.freq.startsWith('DMR') ? '<span class="text-xs text-slate-300">' + n.freq + '</span>' : ''}
         ${hero ? '<div class="h-1 rounded bg-slate-800"><div id="netProgressBar" class="h-full rounded bg-cyan-400"></div></div>' : ''}
-        <div class="net-links">${buttons}</div>
+        <div class="net-links">${buttons || (n.freq.startsWith("DMR") || hero ? "By radio" : n.freq + " · By radio")}</div>
       </article>`;
     }
     let currentNets, netMinute, timerFields;
     function updateNets() {
       const now = new Date(), minute = Math.floor(+now/60000);
       if (minute !== netMinute) {
-        const rows = hamSchedule(now);
+        const rows = window.upcomingNets?.(now);
+        if (!rows?.length) {
+          document.getElementById('netStatusBadge').textContent = 'OFFLINE';
+          document.getElementById('netHero').textContent = 'Schedule unavailable. Reload to retry.';
+          document.getElementById('netList').textContent = '';
+          document.getElementById('footerNet').textContent = 'Schedule unavailable';
+          currentNets = undefined;
+          return;
+        }
         if (!currentNets || rows.some((n,i) => +n.next !== +currentNets[i].next || n.active !== currentNets[i].active)) {
           document.getElementById('netHero').innerHTML = netCard(rows[0],0);
           document.getElementById('netList').innerHTML = rows.slice(1).map((n,i) => netCard(n,i+1)).join('');
-          document.getElementById('netStatusBadge').textContent = rows[0].active ? 'LIVE NOW · MT' : 'UP NEXT · MT';
+          document.getElementById('netStatusBadge').textContent = rows[0].active ? 'TIME SLOT' : 'UP NEXT';
           timerFields = document.querySelectorAll('.net-timer');
         }
         currentNets = rows;
@@ -525,10 +495,10 @@
         const clock = [hours,mins,seconds%60].map(v => String(v).padStart(2,'0')).join(':');
         const compact = days ? days + 'd ' + hours + 'h' : hours ? hours + 'h ' + mins + 'm' : mins + 'm ' + seconds%60 + 's';
         const value = i ? compact : (days ? days + 'd ' : '') + clock;
-        const text = n.active ? (i ? 'LIVE · ' : '') + value + ' left' : 'in ' + value;
+        const text = n.active ? '≈' + value + ' left' : 'in ' + value;
         if (timerFields[i].textContent !== text) timerFields[i].textContent = text;
         if (!i) {
-          document.getElementById('footerNet').textContent = (n.active ? 'LIVE: ' : 'NEXT: ') + n.name + ' · ' + text;
+          document.getElementById('footerNet').textContent = (n.active ? 'SCHEDULED: ' : 'NEXT: ') + n.name + ' · ' + text;
           const progress = 1 - seconds / (n.active ? n.duration*60 : 86400);
           document.getElementById('netProgressBar').style.width = Math.max(0,100*progress) + '%';
         }
@@ -557,7 +527,7 @@
           document.getElementById("solarA").textContent = d.aindex || "--";
           document.getElementById("solarXray").textContent = d.xray || "--";
           document.getElementById("footerKp").textContent = `Kp: ${d.kindex || "--"}`;
-          document.getElementById("solarUpdated").textContent = "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          document.getElementById("solarUpdated").textContent = d.updated || "Source time unknown";
           const bandKeys = ["80m-40m", "30m-20m", "17m-15m", "12m-10m"];
           document.getElementById("hfBands").innerHTML = bandKeys.map(k => {
             const b = (d.bands && d.bands[k]) || { day: "--", night: "--" };
@@ -575,9 +545,10 @@
         const arr = await r.json();
         const latest = arr[arr.length - 1];
         const kp = latest ? latest[1] : "--";
+        document.getElementById("solarUpdated").textContent = latest ? "Kp " + latest[0].slice(0,16) + " UTC" : "Time unknown";
         document.getElementById("solarK").textContent = kp;
         document.getElementById("footerKp").textContent = `Kp: ${kp} (NOAA)`;
-      } catch (e) {}
+      } catch (e) { document.getElementById("solarUpdated").textContent = "Unavailable"; }
     }
     fetchSolar();
 
@@ -890,8 +861,8 @@
       document.getElementById("modalTitle").textContent = "ARES / Emergency Quick Reference";
       document.getElementById("modalBody").innerHTML = `
         <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 font-mono">
-          <div class="text-rose-300 font-bold">MRA / Mesa County ARES</div>
-          <div>146.940 MHz (-0.600, PL 88.5) — CO-Conn</div>
+          <div class="text-rose-300 font-bold">Local and regional repeaters</div>
+          <div>146.940 MHz (-0.600, PL 107.2) - Local repeater W0RRZ</div>
           <div>147.240 MHz (+0.600, PL 107.2) — Black Ridge</div>
         </div>
         <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 font-mono">
