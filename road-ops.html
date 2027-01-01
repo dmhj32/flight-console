@@ -807,12 +807,14 @@
         const codes=Array.isArray(p.geocode?.UGC)?p.geocode.UGC:[];
         // State-filtered NWS alerts from the Grand Junction office, plus overlapping western zones.
         if(!/Grand Junction/i.test(p.senderName)&&!codes.some(c=>/^COZ(00[1-9]|01\d|02[01])$/.test(c)))continue;
-        const end=Math.min(stamp(p.expires),stamp(p.ends)||Infinity);
+        // CAP expires is the bulletin deadline. The hazard may end after that deadline.
+        const expires=stamp(p.expires), eventEnd=stamp(p.ends), onset=stamp(p.onset);
+        const end=Math.min(expires,eventEnd||Infinity);
         if(end<=now)continue;
         const start=stamp(p.effective)||stamp(p.sent), id=p.id||f.id||[p.event,p.areaDesc,end].join('|');
         if(!start||!text(p.areaDesc))throw Error('Missing NWS location or date');
         const score={Extreme:4,Severe:3,Moderate:2,Minor:1}[p.severity]||0;
-        rows.set(id,{id,title:p.event,area:p.areaDesc,detail:[p.description,p.instruction].filter(text).join('\n\n'),onset:stamp(p.onset),start,end,score});
+        rows.set(id,{id,title:p.event,area:p.areaDesc,detail:[p.description,p.instruction].filter(text).join('\n\n'),onset,eventEnd,expires,start,end,score});
       }
       return [...rows.values()].sort((a,b)=>b.score-a.score||a.end-b.end);
     }
@@ -948,8 +950,12 @@
       for(const r of rows){
         const d=document.createElement('details');
         d.className='p-3 rounded-xl bg-amber-500/10 border border-amber-400/40';d.dataset.alert=r.id;d.open=open.has(r.id);
-        const when=(r.onset>now?'Starts '+dated(r.onset)+' · ':'')+'Until '+dated(r.end);
-        d.innerHTML='<summary class="font-mono text-xs font-extrabold text-amber-300">'+esc(r.title)+'<span class="block text-slate-200 mt-1">'+esc(r.area)+'</span><span class="block text-slate-300 mt-1">'+esc(when)+'</span></summary><p>'+esc(r.detail||'See NWS for details.')+'</p>';
+        const timing=[];
+        if(r.onset)timing.push((r.onset>now?'Starts ':'Started ')+dated(r.onset));
+        if(r.eventEnd&&r.eventEnd>r.onset)timing.push('Ends '+dated(r.eventEnd));
+        else timing.push('Event end unspecified');
+        const when=timing.join(' · ');
+        d.innerHTML='<summary class="font-mono text-xs font-extrabold text-amber-300">'+esc(r.title)+'<span class="block text-slate-200 mt-1">'+esc(r.area)+'</span><span class="block text-slate-300 mt-1">'+esc(when)+'</span></summary><p>'+esc('Bulletin expires '+dated(r.expires)+'.\n\n'+(r.detail||'See NWS for details.'))+'</p>';
         list.appendChild(d);
       }
     }
