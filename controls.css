@@ -1,0 +1,64 @@
+/* Shared interaction styles. Leave the individual panel grids and navigation order intact. */
+:root{--target:34px;--active-line:#83deff;--focus-ring:#ffdc79}
+@media(min-width:1500px) and (min-height:900px),(any-pointer:coarse) and (min-width:1150px){:root{--target:44px}}
+:is(button,a[href],input,select,summary,.import-action){touch-action:manipulation;scroll-margin-block:12px}
+:is(button,a[href],input,select,summary,[tabindex]):focus-visible{outline:3px solid var(--focus-ring)!important;outline-offset:-3px}
+:is(.road-ui,.ham-ui,.air-ui) header nav a[aria-current=page],
+:is(.ham-ui,.road-ui) :is(button,[data-route])[aria-pressed=true]{box-shadow:inset 0 -3px var(--active-line)}
+:is(.road-ui,.ham-ui) :is(button,a[href],input:not([type=file]),summary,.import-action){
+  min-height:var(--target);min-width:var(--target)
+}
+:is(.road-ui,.ham-ui) :is(header nav a,footer a,.import-action,#modal-cotrip-link,#scanner-provider,#modalBody a,#nws-list a,#wx-meters a,#incidents-list a){display:inline-flex;align-items:center;justify-content:center}
+:is(.road-ui,.ham-ui) header nav a{white-space:nowrap}
+:is(.road-ui,.ham-ui) footer{height:max(40px,calc(var(--target) + 4px));flex-shrink:0}
+:is(.road-ui,.ham-ui) footer button{padding-inline:10px;border-radius:7px;background:#132237;color:#bdeeff}
+:is(.road-ui,.ham-ui) [role=dialog]>.glass-card{max-height:calc(100dvh - 52px);overflow:auto;overscroll-behavior:contain}
+:is(.road-ui,.ham-ui) [role=dialog] button[aria-label^="Close"]{font-size:12px;font-weight:700;color:#d6ebff;padding-inline:12px;border-radius:8px;background:#1e3047}
+.road-ui :is(#view-hub .col-span-3 span a,#view-hub .shrink-0 button:not(#alerts-mini button)){
+  display:inline-flex;align-items:center;justify-content:center;padding-inline:7px;border-radius:7px;border:1px solid #334155;background:#112239;font-weight:700
+}
+.road-ui header a[href*="open-meteo"]{display:inline-flex;align-items:center;margin-block:calc((1.25em - var(--target))/2);vertical-align:middle}
+.road-ui button.group .top-0{background:linear-gradient(#030712ef,#0307129e 85%,transparent);align-items:flex-start}
+.road-ui button.group .top-0 .truncate{white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}
+.road-ui button.group .bottom-0{background:linear-gradient(transparent,#030712dc)}
+.road-ui #corridor-list a{display:flex;flex-direction:column;justify-content:center}
+.road-ui :is(#alerts-mini button, #view-scanners a){white-space:normal;overflow-wrap:anywhere}
+.road-ui input[type=range]{display:block;margin-top:0}
+.road-ui #modal-cotrip-link,.road-ui #expand-modal button{white-space:nowrap}
+.road-ui #modal-title{overflow-wrap:anywhere}
+.road-ui #view-hub .col-span-3 .glass-card>.flex:first-child{gap:4px;flex-wrap:wrap}
+.road-ui #view-hub .col-span-3 .glass-card.shrink-0{padding-block:8px}
+.road-ui #view-hub .col-span-3 .glass-card.shrink-0>.flex:first-child{margin-bottom:4px}
+.road-ui #alerts-mini{max-height:clamp(112px,19vh,230px);overflow-y:auto}
+.road-ui #view-hub .col-span-3.flex-col:not(.glass-card){overflow-y:auto}
+.road-ui #view-hub .col-span-3.flex-col:not(.glass-card)>.flex-1{min-height:125px}
+.road-ui #alerts-count-btn{font-weight:700}
+.road-ui #view-hub .route-filter{padding-inline:12px}
+.road-ui #subtab-bar [aria-pressed=true]{color:#d4f7ff;background:#12354d;border-color:#3984a0}
+.ham-ui header{height:calc(var(--target) + 12px);flex-shrink:0}
+.ham-ui button[onclick="fetchSolar()"]{font-size:11px;white-space:nowrap;padding-inline:9px}
+.ham-ui #solarUpdated{text-align:right}
+.ham-ui .import-action,.ham-ui button[onclick^=export]{font-size:11px;padding-inline:10px}
+.ham-ui [id^=elTab-][aria-pressed=true],.ham-ui .band-btn[aria-pressed=true],.ham-ui .mode-btn[aria-pressed=true]{font-weight:700;color:#effaff}
+.ham-ui :is(main,footer) :is(button,a,input,.import-action){scroll-margin-top:calc(var(--target) + 18px)}
+.ham-ui #elSelectedStatus{white-space:normal;overflow-wrap:anywhere}
+.ham-ui #solarUpdated{min-width:0}
+.ham-ui #elView{min-height:130px}
+.ham-ui .net-links button,.ham-ui .rf-chip{min-height:44px}
+.air-ui #windyLink,.air-ui .btn{min-height:var(--target)}
+@media (min-width:1500px) and (min-height:900px){
+  :is(.road-ui,.ham-ui) header nav a,.ham-ui header button,.ham-ui .import-action,
+  .ham-ui button[onclick^=export],.ham-ui [id^=elTab-],.road-ui #view-hub .route-filter,
+  .road-ui #view-hub button[onclick="refreshAllCameras()"],.ham-ui button[onclick="fetchSolar()"]{font-size:13px}
+  .ham-ui header nav a{padding-inline:18px}
+}
+@media (max-width:1499px) {
+  .road-ui #view-hub .col-span-3 .glass-card h2{letter-spacing:.045em;font-size:11px}
+  .road-ui #road-stamp{font-size:10px}
+  .road-ui #view-hub .col-span-3 .glass-card>.flex:first-child{column-gap:3px}
+  .road-ui footer{font-size:11px;letter-spacing:0}
+  .road-ui footer>div{gap:10px}
+  .ham-ui #solarUpdated{font-size:10px;line-height:1.2}
+}
+@media(forced-colors:active){[aria-current=page],[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:3px}}
+

@@ -2,26 +2,15 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KE0DON — Ham Radio Console</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b1118" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="panels.css?v=6">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-          }
-        }
-      }
-    };
-  </script>
+  <script src="dialog-focus.js?v=6" defer></script>
   <style>
     :root {
       --bg: #0b1118;
@@ -83,8 +72,9 @@
     }
     @media(max-width:500px) { #netList { grid-template-columns:1fr } }
   </style>
+  <link rel="stylesheet" href="controls.css?v=6">
 </head>
-<body class="min-h-screen flex flex-col select-none">
+<body class="ham-ui min-h-screen flex flex-col select-none">
 
   <!-- TOP HEADER (~44px) -->
   <header class="h-11 px-3 flex items-center justify-between border-b border-slate-800/80 bg-[#0b1118]/90 backdrop-blur-md sticky top-0 z-40">
@@ -99,11 +89,11 @@
     </div>
 
     <!-- 4-WAY CONSOLE SWITCHER -->
-    <nav class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60">
+    <nav aria-label="Dashboard" class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60">
       <a href="./" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">MAIN HUB</a>
       <a href="aviation.html" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">AVIATION</a>
       <a href="road-ops.html" class="px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">ROAD &amp; OPS</a>
-      <a href="ham-ops.html" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-sm">HAM OPS</a>
+      <a aria-current="page" href="ham-ops.html" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-sm">HAM OPS</a>
     </nav>
 
     <div class="flex items-center gap-2.5">
@@ -161,7 +151,7 @@
           <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Solar &amp; HF Propagation</h2>
           <div class="flex items-center gap-2">
             <span id="solarUpdated" class="text-[10px] font-mono text-slate-400">Checking source</span>
-            <button onclick="fetchSolar()" class="text-[10px] font-mono text-cyan-300 hover:text-cyan-200 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-400/30">↻</button>
+            <button onclick="fetchSolar()" class="text-[10px] font-mono text-cyan-300 hover:text-cyan-200 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-400/30" aria-label="Refresh solar data">↻ Refresh</button>
           </div>
         </div>
         <div class="grid grid-cols-4 gap-2 mb-2 font-mono tabular">
@@ -263,7 +253,7 @@
 
         <div class="space-y-2">
           <div class="flex gap-1.5">
-            <input id="qsoCall" type="text" placeholder="CALLSIGN (e.g. K0WSC)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-sm uppercase focus:outline-none focus:border-cyan-400" />
+            <input aria-label="Contact callsign" id="qsoCall" type="text" placeholder="CALLSIGN (e.g. K0WSC)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-sm uppercase focus:outline-none focus:border-cyan-400" />
             <button onclick="lookupCallsign()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-cyan-300 text-xs font-bold hover:border-cyan-400">QRZ</button>
           </div>
 
@@ -291,10 +281,10 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <input id="qsoRstSent" type="text" value="59" placeholder="RST Sent" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs text-center" />
-            <input id="qsoRstRcvd" type="text" value="59" placeholder="RST Rcvd" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs text-center" />
+            <input aria-label="Signal report sent" id="qsoRstSent" type="text" value="59" placeholder="RST Sent" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs text-center" />
+            <input aria-label="Signal report received" id="qsoRstRcvd" type="text" value="59" placeholder="RST Rcvd" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs text-center" />
           </div>
-          <input id="qsoNotes" type="text" placeholder="Notes / Freq / Node (e.g. CO-Conn Net)" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-xs" />
+          <input aria-label="Contact notes or frequency" id="qsoNotes" type="text" placeholder="Notes / Freq / Node (e.g. CO-Conn Net)" class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-xs" />
 
           <button onclick="logQso()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs tracking-wide uppercase hover:opacity-95 transition">
             + Log QSO (UTC Timestamp)
@@ -307,10 +297,10 @@
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Recent QSOs</h2>
           <div class="flex items-center gap-1">
-            <button onclick="exportAdif()" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-cyan-300 hover:border-cyan-400">ADIF</button>
-            <button onclick="exportCsv()" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-emerald-300 hover:border-emerald-400">CSV</button>
-            <label class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-amber-300 cursor-pointer hover:border-amber-400">
-              IMP
+            <button title="Export contacts as ADIF" onclick="exportAdif()" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-cyan-300 hover:border-cyan-400">ADIF</button>
+            <button title="Export contacts as CSV" onclick="exportCsv()" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-emerald-300 hover:border-emerald-400">CSV</button>
+            <label role="button" tabindex="0" aria-label="Import contacts" onkeydown="if (event.key===&quot;Enter&quot; || event.key===&quot; &quot;) {event.preventDefault();this.querySelector(&quot;input&quot;).click()}" class="import-action px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-mono text-amber-300 cursor-pointer hover:border-amber-400">
+              Import
               <input type="file" accept=".json,.csv" onchange="importCsv(event)" class="hidden" />
             </label>
           </div>
@@ -329,16 +319,16 @@
     </div>
     <div class="flex items-center gap-3 shrink-0">
       <span id="footerMic" class="text-slate-400">QTH: FRUITA, CO</span>
-      <button onclick="toggleFullscreen()" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 hover:text-white">⛶</button>
+      <button onclick="toggleFullscreen()" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 hover:text-white" aria-label="Toggle fullscreen">⛶ Fullscreen</button>
     </div>
   </footer>
 
   <!-- CENTERED MODAL OVERLAY -->
-  <div id="modalOverlay" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4" onclick="closeModal()">
+  <div role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalOverlay" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4" onclick="closeModal()">
     <div class="glass-card max-w-lg w-full p-4 border-cyan-400/30" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between mb-3">
         <h3 id="modalTitle" class="text-sm font-bold text-white uppercase tracking-wide">Details</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-lg leading-none" aria-label="Close dialog">Close ×</button>
       </div>
       <div id="modalBody" class="text-xs text-slate-200 space-y-2"></div>
     </div>
@@ -573,6 +563,7 @@
       elFilterType = "";
       ["Stations", "Favorites", "Search", "Safety"].forEach(t => {
         const btn = document.getElementById("elTab-" + t);
+        btn.setAttribute("aria-pressed",String(t===tab));
         if (t === tab) {
           btn.className = "py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/30";
         } else {
@@ -633,7 +624,7 @@
 
       if (currentElTab === "Search") {
         box.innerHTML = `
-          <input id="elSearchInput" oninput="filterElSearch(this.value)" type="text" placeholder="Search callsign, city, or CO..." class="w-full px-3 py-2 mb-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-cyan-400" />
+          <input aria-label="Search EchoLink stations" id="elSearchInput" oninput="filterElSearch(this.value)" type="text" placeholder="Search callsign, city, or CO..." class="w-full px-3 py-2 mb-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-cyan-400" />
           <div id="elSearchResults" class="space-y-1.5 text-[11px] text-slate-400">Type to filter ${elStations.length || "live"} stations...</div>
         `;
         return;
@@ -748,6 +739,7 @@
       selectedBand = b;
       document.querySelectorAll(".band-btn").forEach(el => {
         const active = el.textContent.trim() === b;
+        el.setAttribute("aria-pressed",String(active));
         el.className = active
           ? "band-btn py-1.5 rounded-lg text-xs font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40"
           : "band-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700";
@@ -757,6 +749,7 @@
       selectedMode = m;
       document.querySelectorAll(".mode-btn").forEach(el => {
         const active = el.textContent.trim() === m;
+        el.setAttribute("aria-pressed",String(active));
         el.className = active
           ? "mode-btn py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
           : "mode-btn py-1.5 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-400 border border-slate-700";
@@ -851,11 +844,13 @@
       const m = document.getElementById("modalOverlay");
       m.classList.remove("hidden");
       m.classList.add("flex");
+      openDialogFocus(m);
     }
     function closeModal() {
       const m = document.getElementById("modalOverlay");
       m.classList.add("hidden");
       m.classList.remove("flex");
+      restoreDialogFocus();
     }
     function toggleAresModal() {
       document.getElementById("modalTitle").textContent = "ARES / Emergency Quick Reference";
@@ -880,7 +875,7 @@
       document.getElementById("modalTitle").textContent = "Feeds & Endpoint Config";
       document.getElementById("modalBody").innerHTML = `
         <label class="block text-[11px] text-slate-400">Cloudflare Worker Proxy URL (saved locally in browser)</label>
-        <input id="cfgProxy" type="text" value="${proxyUrl()}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs text-white" />
+        <input aria-label="Cloudflare Worker proxy URL" id="cfgProxy" type="text" value="${proxyUrl()}" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs text-white" />
         <button onclick="localStorage.setItem('ham_proxy_url', document.getElementById('cfgProxy').value.trim()); closeModal(); fetchSolar(); fetchEchoLink();" class="mt-2 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-bold">Save &amp; Reload Feeds</button>
       `;
       showModal();
@@ -892,7 +887,9 @@
 
     // INIT
     renderRepeaters();
-    renderElView();
+    selectBand(selectedBand);
+    selectMode(selectedMode);
+    setElTab(currentElTab);
     renderQsos();
   </script>
 </body>
