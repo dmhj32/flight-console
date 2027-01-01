@@ -366,14 +366,14 @@
 
   <script>
     const CAMERAS = [
-      { id: "i70-2550-eb", route: "I-70", label: "I-70 MP 025.50 EB · US 6 / I-70BL", cameraId: 31134, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31134", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E02550CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg", isPriority: true, priorityOrder: 1 },
-      { id: "cotrip-947", route: "US-50", label: "US 50 MP 040.80 EB at 1st St in Whitewater", cameraId: 947, view: "Looking East", cotripUrl: "https://www.cotrip.org/camera-modal/947?layers=cameras&lat=39.0206&lng=-108.5726&zoom=11.64", imageUrl: "https://cocam.carsprogram.org/Cellular/050E04080CAM1RHS.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg", isPriority: true, priorityOrder: 2 },
+      { id: "i70-2550-eb", route: "I-70", label: "I-70 MP 025.50 EB at US 6/I-70BL in Grand Junction", cameraId: 31134, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31134", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E02550CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg", isPriority: true, priorityOrder: 1 },
+      { id: "cotrip-947", route: "US-50", label: "US 50 MP 040.80 EB at 1st St in Whitewater", cameraId: 947, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/947?layers=cameras&lat=39.0206&lng=-108.5726&zoom=11.64", imageUrl: "https://cocam.carsprogram.org/Cellular/050E04080CAM1RHS.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg", isPriority: true, priorityOrder: 2 },
       { id: "cotrip-27410", route: "I-70", label: "I-70 MP 215.60 EB : 0.3 miles E of Eisenhower Tunnel", cameraId: 31279, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31279", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E21560CAM1GP2.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg", isPriority: true, priorityOrder: 3 },
       { id: "cotrip-27275", route: "I-70", label: "I-70 MP 189.45 EB : 0.7 miles W of Vail Pass Summit", cameraId: 31144, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31144", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E18945CAM1LHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg", isPriority: true, priorityOrder: 4 },
       { id: "cotrip-9284", route: "I-70", label: "I-70 MP 014.70 EB at Loma Port of Entry", cameraId: 9284, view: "Looking West", cotripUrl: "https://www.cotrip.org/camera-modal/9284?view=Looking%20West", imageUrl: "https://cocam.carsprogram.org/Cellular/070E01470CAM1RP2-W.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-1010", route: "I-70", label: "I-70 MP 015.00 WB at CO 139 in Loma", cameraId: 1010, view: "Looking West", cotripUrl: "https://www.cotrip.org/camera-modal/1010?view=Looking%20West", imageUrl: "https://cocam.carsprogram.org/Cellular/070W01500CAM1RP1-W.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-1010-looking-north", route: "I-70", label: "I-70 MP 015.00 WB at CO 139 in Loma", cameraId: 1010, view: "Looking North", cotripUrl: "https://www.cotrip.org/camera-modal/1010?view=Looking%20North", imageUrl: "https://cocam.carsprogram.org/Cellular/070W01500CAM1RP1-N.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "i70-2310-eb", route: "I-70", label: "I-70 MP 023.10 EB · RIVER RD", cameraId: 1009, view: "Looking West", cotripUrl: "https://www.cotrip.org/camera-modal/1009?layers=cameras&lat=39.1520&lng=-108.7008&zoom=12.06&view=Looking%20West", imageUrl: "https://cocam.carsprogram.org/Cellular/070E02310CAM1GP2-W.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
+      { id: "i70-2310-eb", route: "I-70", label: "I-70 MP 023.10 EB : 2.7 miles W of River Rd in Grand Junction", cameraId: 1009, view: "Looking West", cotripUrl: "https://www.cotrip.org/camera-modal/1009?layers=cameras&lat=39.1520&lng=-108.7008&zoom=12.06&view=Looking%20West", imageUrl: "https://cocam.carsprogram.org/Cellular/070E02310CAM1GP2-W.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-1009-looking-east", route: "I-70", label: "I-70 MP 023.10 EB : 2.7 miles W of River Rd in Grand Junction", cameraId: 1009, view: "Looking East", cotripUrl: "https://www.cotrip.org/camera-modal/1009?view=Looking%20East", imageUrl: "https://cocam.carsprogram.org/Cellular/070E02310CAM1GP2-E.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-26874", route: "I-70", label: "I-70 MP 032.35 EB : 1.1 miles E of Horizon Dr in Grand Junction", cameraId: 30744, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/30744?view=I-70%20MP%20032.35%20EB%20%3A%201.1%20miles%20E%20of%20Horizon%20Dr%20in%20Grand%20Junction", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E03235CAM1GP2.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-27260", route: "I-70", label: "I-70 MP 043.75 EB at US 6 in Palisade", cameraId: 31129, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31129?view=I-70%20MP%20043.75%20EB%20at%20US%206%20in%20Palisade", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E04375CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
@@ -394,12 +394,12 @@
       { id: "cotrip-27160", route: "I-70", label: "I-70 MP 178.45 EB at East Central Vail Chain Station", cameraId: 31029, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31029?view=I-70%20MP%20178.45%20EB%20at%20East%20Central%20Vail%20Chain%20Station", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E17845CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-26594", route: "I-70", label: "I-70 MP 178.65 EB at East Vail Chain Station", cameraId: 30464, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/30464", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E17865CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-26610", route: "I-70", label: "I-70 MP 179.90 WB at Big Horn Rd in Vail", cameraId: 30480, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/30480", imageUrl: "https://cocam.carsprogram.org/Snapshots/070W17990CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "cotrip-27495", route: "I-70", label: "I-70 MP 180.45 WB : 0.6 miles E of Big Horn Rd in Vail", cameraId: 31364, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31364", imageUrl: "https://cocam.carsprogram.org/Snapshots/070W18045CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
+      { id: "cotrip-27495", route: "I-70", label: "I-70 MP 180.45 WB : 0.6 miles E of Big Horn Rd in Vail", cameraId: 31381, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31381", imageUrl: "https://cocam.carsprogram.org/Snapshots/070W18045CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-26639", route: "I-70", label: "I-70 MP 182.15 WB : 2.2 miles E of Big Horn Rd in Vail", cameraId: 30509, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/30509", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E18215CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-26685", route: "I-70", label: "I-70 MP 182.80 EB : 2.6 miles E of Big Horn Rd in Vail", cameraId: 30555, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/30555", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E18280CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-26681", route: "I-70", label: "I-70 MP 183.65 EB : 4.5 miles E of Big Horn Rd in Vail", cameraId: 30551, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/30551", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E18365CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-27299", route: "I-70", label: "I-70 MP 185.00 WB : 4.8 miles W of Vail Pass Summit", cameraId: 31168, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31168", imageUrl: "https://cocam.carsprogram.org/Snapshots/070W18500CAM1MED.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "cotrip-27496", route: "I-70", label: "I-70 MP 185.60 WB : 4.2 miles W of Vail Pass Summit", cameraId: 31365, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31365", imageUrl: "https://cocam.carsprogram.org/Snapshots/070W18560CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
+      { id: "cotrip-27496", route: "I-70", label: "I-70 MP 185.60 WB : 4.2 miles W of Vail Pass Summit", cameraId: 31382, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31382", imageUrl: "https://cocam.carsprogram.org/Snapshots/070W18560CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-26679", route: "I-70", label: "I-70 MP 186.10 EB : 3.5 miles W of Vail Pass Summit", cameraId: 30549, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/30549", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E18610CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-27162", route: "I-70", label: "I-70 MP 186.35 EB : 3.3 miles W of Vail Pass Summit", cameraId: 31031, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31031", imageUrl: "https://cocam.carsprogram.org/Snapshots/070E18635CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-27273", route: "I-70", label: "I-70 MP 186.80 WB : 3.1 miles W of Vail Pass Summit", cameraId: 31142, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/31142", imageUrl: "https://cocam.carsprogram.org/Snapshots/070W18680CAM1RHS.flv.png", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
@@ -433,14 +433,14 @@
       { id: "cotrip-940-looking-east", route: "US-50", label: "US 50 MP 082.65 EB at 5th St/CO 348 in Olathe", cameraId: 940, view: "Looking East", cotripUrl: "https://www.cotrip.org/camera-modal/940?view=Looking%20East", imageUrl: "https://cocam.carsprogram.org/Cellular/050E08265CAM1RP1-E.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-9286", route: "US-50", label: "US 50 MP 135.50 EB at CR 26 Blue Mesa Reservoir", cameraId: 9286, view: "Looking North", cotripUrl: "https://www.cotrip.org/camera-modal/9286?view=Looking%20North", imageUrl: "https://cocam.carsprogram.org/Cellular/050E13550CAM1RHS-RoadSurface.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-9311", route: "US-50", label: "US 50 MP 158.05 EB : 0.8 miles E of N Main St/CO 135 in Gunnison", cameraId: 9311, view: "Looking at Roadway", cotripUrl: "https://www.cotrip.org/camera-modal/9311?view=Looking%20at%20Roadway", imageUrl: "https://cocam.carsprogram.org/Cellular/050E15805CAM1GP1-ROAD.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "cotrip-944-east", route: "US-50", label: "US 50 MP 199.35 EB at Monarch Pass · Looking East", cameraId: 944, view: "Looking East", cotripUrl: "https://www.cotrip.org/camera-modal/944?view=Looking%20East", imageUrl: "https://cocam.carsprogram.org/Cellular/050W19935CAM1RHS-E.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "cotrip-944-west", route: "US-50", label: "US 50 MP 199.35 EB at Monarch Pass · Looking West", cameraId: 944, view: "Looking West", cotripUrl: "https://www.cotrip.org/camera-modal/944?view=Looking%20West", imageUrl: "https://cocam.carsprogram.org/Cellular/050W19935CAM1RHS-W.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
+      { id: "cotrip-944-east", route: "US-50", label: "US 50 MP 199.35 EB at Monarch Pass", cameraId: 944, view: "Looking East", cotripUrl: "https://www.cotrip.org/camera-modal/944?view=Looking%20East", imageUrl: "https://cocam.carsprogram.org/Cellular/050W19935CAM1RHS-E.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
+      { id: "cotrip-944-west", route: "US-50", label: "US 50 MP 199.35 EB at Monarch Pass", cameraId: 944, view: "Looking West", cotripUrl: "https://www.cotrip.org/camera-modal/944?view=Looking%20West", imageUrl: "https://cocam.carsprogram.org/Cellular/050W19935CAM1RHS-W.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-955-looking-south", route: "US-550", label: "US 550 MP 124.60 SB at Riverside Rd/6600 Rd in Montrose", cameraId: 955, view: "Looking South", cotripUrl: "https://www.cotrip.org/camera-modal/955?view=Looking%20South", imageUrl: "https://cocam.carsprogram.org/Cellular/550S12460CAM1GP1-S.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-955-looking-north", route: "US-550", label: "US 550 MP 124.60 SB at Riverside Rd/6600 Rd in Montrose", cameraId: 955, view: "Looking North", cotripUrl: "https://www.cotrip.org/camera-modal/955?view=Looking%20North", imageUrl: "https://cocam.carsprogram.org/Cellular/550S12460CAM1GP1-N.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "cotrip-30407", route: "US-550", label: "US 550 MP 103.70 at Sherman St in Ridgway", cameraId: 30407, view: "Looking South", cotripUrl: "https://www.cotrip.org/camera-modal/30407?view=Looking%20South", imageUrl: "https://cocam.carsprogram.org/Cellular/550S10370CAM1SWC.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "cotrip-20372-looking-north", route: "US-550", label: "US 550 MP 087.95 NB : 2.2 miles N of Ironton Red Mountain Pass", cameraId: 20372, view: "Looking North", cotripUrl: "https://www.cotrip.org/camera-modal/20372?view=Looking%20North", imageUrl: "https://cocam.carsprogram.org/Cellular/550N08795CAM1RHS-N.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "cotrip-20372-looking-south", route: "US-550", label: "US 550 MP 087.95 NB : 2.2 miles N of Ironton Red Mountain Pass", cameraId: 20372, view: "Looking South", cotripUrl: "https://www.cotrip.org/camera-modal/20372?view=Looking%20South", imageUrl: "https://cocam.carsprogram.org/Cellular/550N08795CAM1RHS-S.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
-      { id: "cotrip-20372-looking-at-road-surface", route: "US-550", label: "US 550 MP 087.95 NB : 2.2 miles N of Ironton Red Mountain Pass", cameraId: 20372, view: "Looking at Road Surface", cotripUrl: "https://www.cotrip.org/camera-modal/20372?view=Looking%20at%20Road%20Surface", imageUrl: "https://cocam.carsprogram.org/Cellular/550N08795CAM1RHS-Roadway.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
+      { id: "cotrip-30407", route: "US-550", label: "US 550 MP 103.70 SB at Sherman St in Ridgway", cameraId: 30407, view: null, cotripUrl: "https://www.cotrip.org/camera-modal/30407?view=Looking%20South", imageUrl: "https://cocam.carsprogram.org/Cellular/550S10370CAM1SWC.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
+      { id: "cotrip-20372-looking-north", route: "US-550", label: "US 550 MP 087.95 NB : 2.2 miles N of Ironton Red Mountain Pass", cameraId: 20372, view: "Looking North", cotripUrl: "https://www.cotrip.org/camera-modal/20372?view=Looking%20North", imageUrl: "https://cocam.carsprogram.org/Cellular/550N08795CAM1RHS-N.jpg", status: "WARN", age: "Verify age", fallback: "makePlaceholderCamSvg" },
+      { id: "cotrip-20372-looking-south", route: "US-550", label: "US 550 MP 087.95 NB : 2.2 miles N of Ironton Red Mountain Pass", cameraId: 20372, view: "Looking South", cotripUrl: "https://www.cotrip.org/camera-modal/20372?view=Looking%20South", imageUrl: "https://cocam.carsprogram.org/Cellular/550N08795CAM1RHS-S.jpg", status: "WARN", age: "Verify age", fallback: "makePlaceholderCamSvg" },
+      { id: "cotrip-20372-looking-at-road-surface", route: "US-550", label: "US 550 MP 087.95 NB : 2.2 miles N of Ironton Red Mountain Pass", cameraId: 20372, view: "Looking at Road Surface", cotripUrl: "https://www.cotrip.org/camera-modal/20372?view=Looking%20at%20Road%20Surface", imageUrl: "https://cocam.carsprogram.org/Cellular/550N08795CAM1RHS-Roadway.jpg", status: "WARN", age: "Verify age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-9315-looking-south", route: "CO-139", label: "CO 139 MP 034.85 NB at Douglas Pass", cameraId: 9315, view: "Looking South", cotripUrl: "https://www.cotrip.org/camera-modal/9315?view=Looking%20South", imageUrl: "https://cocam.carsprogram.org/Cellular/139N03485CAM1RHS-S.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" },
       { id: "cotrip-9315-looking-north", route: "CO-139", label: "CO 139 MP 034.85 NB at Douglas Pass", cameraId: 9315, view: "Looking North", cotripUrl: "https://www.cotrip.org/camera-modal/9315?view=Looking%20North", imageUrl: "https://cocam.carsprogram.org/Cellular/139N03485CAM1RHS-N.jpg", status: "unknown", age: "Unknown age", fallback: "makePlaceholderCamSvg" }
     ];
@@ -509,65 +509,144 @@
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
-    function setCameraThumbnail(img, camera) {
-      const placeholder = makePlaceholderCamSvg(camera.label, camera.route);
-      img.alt = camera.view ? `${camera.label} · ${camera.view}` : camera.label;
-      img.removeAttribute('crossorigin');
-      img.onerror = null;
-      if (!camera.imageUrl) { img.src = placeholder; return; }
+    // Camera age is a property of the CDOT image. Loading the image cannot establish it.
+    const cameraIndex = new Map(CAMERAS.map(c => [c.id, c]));
+    const lastFrames = new Map();
+    const framePeriod = 15000;
+    let framePass = 0;
+    const mile = c => Number(c.label.match(/\bMP\s+(\d+(?:\.\d+)?)/)?.[1]);
+    const roadOrder = (a,b) => (a.route === 'US-550' ? -1 : 1) * (mile(a) - mile(b));
+    const cameraName = c => c.view ? c.label+' · '+c.view : c.label;
+    const alternateSites = new Set([1010,1009,9298,945,940,9286,9311,944,955,20372,9315]);
+    function viewNote(c) {
+      if(c.cameraId===20372) return 'COtrip flagged this view unavailable Jan 1, 2027. Verify on COtrip before use.';
+      if(c.view && alternateSites.has(c.cameraId)) return 'On COtrip, choose “'+c.view+'” under Alternate Camera Views if needed.';
+      if(!c.view) return 'Roadway direction shown. Camera facing not separately listed.';
+      return '';
+    }
+    function cameraStatus(img,c,failure=false) {
+      const card=img.closest('button');
+      const badge=card?.querySelector('[data-frame-status]');
+      if(badge) {
+        badge.textContent=failure?'Unavailable':c.age;
+        badge.className=failure?badge.dataset.errorStyle:badge.dataset.usualStyle;
+      }
+      if(img.id==='modal-img') {
+        const warning=failure?'Image unavailable':c.age;
+        document.getElementById('modal-meta').textContent=[c.route+' · ID '+c.cameraId,warning,'CDOT / COtrip',viewNote(c)].filter(Boolean).join(' · ');
+      }
+    }
+    function attachLazyThumbnail(img,cam) {
+      img.dataset.camId=cam.id;
+      img.alt=cameraName(cam);
+      img.src=makePlaceholderCamSvg(cam.label,cam.route);
+      cameraObserver?.observe(img);
+    }
+    function requestFrame(img,cam,manual,now) {
+      const same=img.dataset.camId===cam.id;
+      if(same && img.dataset.loading && now-Number(img.dataset.loading)<framePeriod)return;
+      const prev=lastFrames.get(cam.id);
+      const reuse=!manual && prev && now>=prev.at && now-prev.at<framePeriod-500;
+      if(same && reuse && img.dataset.frame===prev.url)return;
+      clearTimeout(img.frameTimeout);
+      img.onload=img.onerror=null;
+      img.dataset.camId=cam.id;
+      img.alt=cameraName(cam);
+      if(!same)img.src=makePlaceholderCamSvg(cam.label,cam.route);
+      const failure=()=>{
+        clearTimeout(img.frameTimeout);
+        img.onload=img.onerror=null;
+        delete img.dataset.loading;
+        delete img.dataset.frame;
+        lastFrames.delete(cam.id);
+        img.src=makePlaceholderCamSvg(cam.label,cam.route);
+        cameraStatus(img,cam,true);
+      };
       let source;
-      try { source = new URL(camera.imageUrl); } catch { img.src = placeholder; return; }
-      if (source.protocol !== 'https:' || source.hostname !== 'cocam.carsprogram.org') { img.src = placeholder; return; }
-      img.onerror = () => { img.onerror = null; img.src = placeholder; };
-      img.src = source.href;
+      try {source=new URL(cam.imageUrl)} catch {failure();return}
+      if(source.protocol!=='https:' || source.hostname!=='cocam.carsprogram.org'){failure();return}
+      // Share one frame per view across the grid and expanded image. Only a due
+      // refresh gets a new URL, so browser cache hits do not freeze the picture.
+      if(!reuse && (manual||prev))source.searchParams.set('fc',String(now));
+      const frame=reuse?prev:{at:now,url:source.href};
+      lastFrames.set(cam.id,frame);
+      img.dataset.frame=frame.url;
+      img.dataset.loading=String(now);
+      img.onerror=failure;
+      img.onload=()=>{
+        clearTimeout(img.frameTimeout);
+        img.onload=img.onerror=null;
+        delete img.dataset.loading;
+        cameraStatus(img,cam);
+      };
+      img.frameTimeout=setTimeout(failure,12000);
+      img.src=frame.url;
+    }
+    function queueCameraCheck() {
+      if(document.hidden||framePass)return;
+      framePass=requestAnimationFrame(()=>{framePass=0;refreshAllCameras(false)});
+    }
+    function refreshAllCameras(manual=true) {
+      if(document.hidden||!byId('settings-modal').classList.contains('hidden'))return;
+      const now=Date.now();
+      if(!byId('expand-modal').classList.contains('hidden')) {
+        const img=byId('modal-img'),cam=cameraIndex.get(img.dataset.camId);
+        if(cam)requestFrame(img,cam,manual,now);
+        return;
+      }
+      const grid=!byId('view-hub').classList.contains('hidden')?byId('camera-grid-hub'):
+        !byId('view-cameras').classList.contains('hidden')?byId('camera-grid-full'):null;
+      if(!grid||!grid.getClientRects().length)return;
+      const box=grid.getBoundingClientRect();
+      const top=Math.max(0,box.top),bottom=Math.min(innerHeight,box.bottom);
+      const left=Math.max(0,box.left),right=Math.min(innerWidth,box.right);
+      if(bottom<=top||right<=left)return;
+      const visible=[...grid.querySelectorAll('img[data-cam-id]')].filter(img=>{
+        const r=img.getBoundingClientRect();
+        return r.width>0&&r.height>0&&r.bottom>top&&r.top<bottom&&r.left<right&&r.right>left;
+      });
+      for(const img of visible){
+        const c=cameraIndex.get(img.dataset.camId);
+        if(c)requestFrame(img,c,manual,now);
+      }
     }
 
-    function attachLazyThumbnail(img, cam, eager = false) {
-      img.src = makePlaceholderCamSvg(cam.label, cam.route);
-      img.alt = cam.view ? `${cam.label} · ${cam.view}` : cam.label;
-      if (eager || !('IntersectionObserver' in window)) { setCameraThumbnail(img, cam); return; }
-      if (!cameraObserver) {
-        cameraObserver = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            const target = entry.target;
-            const found = CAMERAS.find(item => item.id === target.dataset.camId);
-            if (found) setCameraThumbnail(target, found);
-            cameraObserver.unobserve(target);
-          });
-        }, { rootMargin: '180px' });
-      }
-      img.dataset.camId = cam.id;
-      cameraObserver.observe(img);
-    }
 
     function renderCameras() {
-      if (cameraObserver) { cameraObserver.disconnect(); cameraObserver = null; }
+      cameraObserver?.disconnect();
+      cameraObserver='IntersectionObserver' in window?new IntersectionObserver(queueCameraCheck):null;
+      document.querySelectorAll('#camera-grid-hub img, #camera-grid-full img').forEach(img=>{
+        clearTimeout(img.frameTimeout);img.onerror=img.onload=null;
+      });
       const priorityCams = CAMERAS.filter(c => c.isPriority).sort((a, b) => (a.priorityOrder || 99) - (b.priorityOrder || 99));
-      const filtered = activeRoute === 'ALL' ? CAMERAS : CAMERAS.filter(c => c.route === activeRoute);
+      const filtered = activeRoute === 'ALL' ? CAMERAS : CAMERAS.filter(c => c.route === activeRoute).sort(roadOrder);
       const hubCams = activeRoute === 'ALL' ? priorityCams.slice(0, 4) : filtered.slice(0, 4);
       const badgeCls = s => s === 'OK' ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/40'
         : s === 'WARN' ? 'text-amber-300 bg-amber-500/15 border-amber-400/40'
         : s === 'ALERT' ? 'text-rose-300 bg-rose-500/15 border-rose-400/40'
         : 'text-slate-300 bg-slate-800/80 border-slate-600/60';
 
-      const buildCard = (cam, eager = false) => {
+      const buildCard = cam => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'group relative rounded-xl overflow-hidden border border-slate-700/80 hover:border-cyan-400/70 bg-slate-950 text-left cursor-pointer transition min-h-[148px]';
         btn.addEventListener('click', () => openCameraModal(cam.id));
         const img = document.createElement('img');
         img.className = 'w-full h-full object-cover opacity-90 group-hover:scale-[1.02] transition';
-        attachLazyThumbnail(img, cam, eager);
+        attachLazyThumbnail(img, cam);
 
         const topBar = document.createElement('div');
         topBar.className = 'absolute inset-x-0 top-0 p-2 flex items-center justify-between gap-2 bg-gradient-to-b from-black/85 to-transparent';
         const titleSpan = document.createElement('span');
         titleSpan.className = 'font-mono text-[11px] font-bold text-white truncate';
-        titleSpan.textContent = cam.view ? `${cam.label} · ${cam.view}` : cam.label;
+        titleSpan.textContent = cameraName(cam);
         const ageSpan = document.createElement('span');
         ageSpan.className = `font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${badgeCls(cam.status)}`;
-        ageSpan.textContent = cam.age || 'Unknown age';
+        ageSpan.dataset.frameStatus='';
+        ageSpan.dataset.usualStyle=ageSpan.className;
+        ageSpan.dataset.errorStyle=ageSpan.className.replace(badgeCls(cam.status),badgeCls('WARN'));
+        ageSpan.textContent = cam.age;
+        btn.title=[cameraName(cam),viewNote(cam)].filter(Boolean).join(' · ');
         topBar.appendChild(titleSpan);
         topBar.appendChild(ageSpan);
 
@@ -581,11 +660,13 @@
 
       const hubEl = document.getElementById('camera-grid-hub');
       hubEl.innerHTML = '';
-      hubCams.forEach(c => hubEl.appendChild(buildCard(c, true)));
+      hubCams.forEach(c => hubEl.appendChild(buildCard(c)));
 
       const fullEl = document.getElementById('camera-grid-full');
       fullEl.innerHTML = '';
-      const addSection = (heading, list, eagerFirst = false) => {
+      fullEl.scrollTop=0;
+      queueCameraCheck();
+      const addSection = (heading, list) => {
         if (!list.length) return;
         const wrap = document.createElement('div');
         const h = document.createElement('h3');
@@ -593,19 +674,19 @@
         h.innerHTML = `<span>${heading}</span><span class="text-slate-400">${list.length} VIEWS</span>`;
         const grid = document.createElement('div');
         grid.className = 'grid grid-cols-3 gap-3';
-        list.forEach((cam, idx) => grid.appendChild(buildCard(cam, eagerFirst && idx < 6)));
+        list.forEach(cam => grid.appendChild(buildCard(cam)));
         wrap.appendChild(h); wrap.appendChild(grid); fullEl.appendChild(wrap);
       };
 
       if (activeRoute === 'ALL') {
-        addSection('Priority Cameras', priorityCams, true);
+        addSection('Priority Cameras', priorityCams);
         const remaining = CAMERAS.filter(c => !c.isPriority);
         ['I-70', 'US-50', 'US-550', 'CO-139'].forEach(rt => {
           const dirNote = rt === 'I-70' ? 'W→E Ascending MP' : rt === 'US-50' ? 'W→E Ascending MP' : rt === 'US-550' ? 'N→S Descending MP' : 'Douglas Pass';
-          addSection(`${rt} (${dirNote})`, remaining.filter(c => c.route === rt), false);
+          addSection(`${rt} (${dirNote})`, remaining.filter(c => c.route === rt).sort(roadOrder));
         });
       } else {
-        addSection(`${activeRoute} Matching Views`, filtered, true);
+        addSection(`${activeRoute} Matching Views`, filtered);
       }
 
       document.querySelectorAll('.route-filter').forEach(btn => {
@@ -632,19 +713,19 @@
 
     function renderScanners() {
       const config = loadConfig();
-      const cards = openExternal => SCANNERS.map(scanner => {
+      const cards = () => SCANNERS.map(scanner => {
         const selected = scanner.id === activeScannerId;
         const url = scUrl(scanner, config);
         const availability = scanner.externalUrl ? 'OPEN BROADCASTIFY ↗'
           : url ? (url === scanner.defaultUrl ? 'BUILT-IN' : 'CUSTOM STREAM') : (scanner.availability || 'NO STREAM VERIFIED');
-        const launch = openExternal && scanner.externalUrl ? '; toggleAudioPlayback()' : '';
+        const launch = scanner.externalUrl ? '; toggleAudioPlayback()' : '';
         return `<button type="button" data-scanner-id="${scanner.id}" aria-pressed="${selected}" onclick="selectScanner('${scanner.id}')${launch}" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${selected ? 'glass-card-active bg-cyan-950/35' : 'bg-slate-950/55 border-slate-800 hover:border-slate-600'}">
           <div class="font-mono text-xs font-extrabold text-white">${scanner.name}</div>
           <div class="mt-1 font-mono text-[11px] ${scanner.externalUrl ? 'text-cyan-300' : 'text-slate-300'}">${availability}</div>
         </button>`;
       }).join('');
-      document.getElementById('scanner-list-hub').innerHTML = cards(false);
-      document.getElementById('scanner-grid-full').innerHTML = cards(true);
+      document.getElementById('scanner-list-hub').innerHTML = cards();
+      document.getElementById('scanner-grid-full').innerHTML = cards();
       const scanner = currentScanner();
       const url = scUrl(scanner, config);
       const provider = document.getElementById('scanner-provider');
@@ -1019,6 +1100,7 @@
 
 
     function switchSubtab(name) {
+      queueCameraCheck();
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       document.getElementById(`view-${name}`)?.classList.remove('hidden');
       document.querySelectorAll('.subtab-btn').forEach(btn => {
@@ -1027,24 +1109,16 @@
       });
     }
 
-    function refreshAllCameras() {
-      document.querySelectorAll('#camera-grid-hub img, #camera-grid-full img').forEach(img => {
-        const camId = img.dataset.camId;
-        if (!camId) return;
-        const rect = img.getBoundingClientRect();
-        const found = CAMERAS.find(c => c.id === camId);
-        if (rect.bottom > -120 && rect.top < window.innerHeight + 120 && found) setCameraThumbnail(img, found);
-      });
-    }
-
     function openCameraModal(id) {
-      const cam = CAMERAS.find(c => c.id === id);
+      const cam = cameraIndex.get(id);
       if (!cam) return;
-      document.getElementById('modal-title').textContent = cam.view ? `${cam.label} · ${cam.view}` : cam.label;
-      document.getElementById('modal-meta').textContent = `${cam.route} · ID ${cam.cameraId} · ${cam.age || 'Unknown age'} · Source: CDOT / COtrip`;
-      document.getElementById('modal-cotrip-link').href = cam.cotripUrl || 'https://www.cotrip.org/';
-      setCameraThumbnail(document.getElementById('modal-img'), cam);
-      document.getElementById('expand-modal').classList.remove('hidden'); document.getElementById('expand-modal').classList.add('flex');
+      byId('modal-title').textContent=cameraName(cam);
+      byId('modal-cotrip-link').href=cam.cotripUrl || 'https://www.cotrip.org/';
+      const img=byId('modal-img');
+      cameraStatus(img,cam);
+      byId('expand-modal').classList.remove('hidden');
+      byId('expand-modal').classList.add('flex');
+      if(!document.hidden)requestFrame(img,cam,false,Date.now());
     }
 
     function openSettingsModal() {
@@ -1085,7 +1159,11 @@
       if (cfg.proxy !== previousProxy) resetRoadFeeds();
     }
 
-    function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+    function closeModal(id) {
+      const el=document.getElementById(id);
+      el.classList.add('hidden');el.classList.remove('flex');
+      queueCameraCheck();
+    }
     function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
     function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
     function updateClocks() {
@@ -1125,7 +1203,16 @@
       switchSubtab('hub'); renderCameras(); renderScanners(); renderCorridors(); updateClocks(); renderAll();
       checkDue();
       setInterval(updateClocks,1000);
-      setInterval(refreshAllCameras,15000);
+      setInterval(()=>refreshAllCameras(false),framePeriod);
+      byId('camera-grid-full').addEventListener('scroll',queueCameraCheck,{passive:true});
+      window.addEventListener('resize',queueCameraCheck);
+      window.addEventListener('pageshow',queueCameraCheck);
+      document.addEventListener('visibilitychange',()=>{
+        if(document.hidden){
+          if(framePass)cancelAnimationFrame(framePass);
+          framePass=0;
+        } else queueCameraCheck();
+      });
       setInterval(checkDue,5000);
       document.addEventListener('visibilitychange',()=>{if(!document.hidden) checkDue()});
       window.addEventListener('online',()=>checkDue(true));
